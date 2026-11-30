@@ -1,5 +1,6 @@
 require "test_helper"
 require "support/helpers/capybara_custom_assertions"
+require "support/selenium_chrome_reset"
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   include CapybaraCustomAssertions
