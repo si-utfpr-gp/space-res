@@ -26,7 +26,7 @@ testes de cada tarefa rodam separados, e a suíte completa roda na T9.
 - **Objetivo:** existe um ponto único que decide quem administra um campus, e os escopos que a
   entrada, o menu e a visão geral usam.
 - **Requisitos:** RN1, regras de acesso · plano, itens 2 e 4, P3
-- **Passos:** testes → `AdminPolicy#manage_campus?` → `can_manage_campus?` em `Users::BaseController`
+- **Passos:** testes → `AdminPolicy#manage_campus?` → `admin_policy` em `Users::BaseController`
   → `deny_access`, `require_campus_access` e `selectable_campi` em `Admin::BaseController` →
   `Campus.ordered_by_name`, `Building.ordered_by_name` e `Space.counts_by_status`.
 - **Verificação:** `bin/rails test test/policies test/models test/controllers/admin`
@@ -127,7 +127,28 @@ testes de cada tarefa rodam separados, e a suíte completa roda na T9.
   --no-pager`, `bin/importmap audit` → revisão independente → evidências abaixo.
 - **Depende de:** T8
 
+## T10 — Revisão do professor na PR #100
+
+- [x] Status
+- **Objetivo:** atender aos pedidos da revisão de 2026-11-30.
+- **Requisitos:** RF2, RF7, RN10, D9, D10 · CA1, CA5, CA9
+- **Passos:** remover a seção "Cadastros gerais" da entrada e os textos dela → testes de sistema de
+  usuários, departamentos e termos de uso abrindo o endereço direto → frame `spaces_results` sempre
+  presente, com o estado vazio do campus → `admin_policy` memoizada e checagem do campus privada em
+  `Admin::BaseController` → `Admin::CampusSpacesQuery` só com `filters:` → testes → documentação.
+- **Verificação:** `bin/rails test`, os testes de sistema de `test/system/admin` e os linters.
+- **Depende de:** T9
+
 ## Evidências
+
+Verificação de 2026-12-01, depois da revisão do professor (T10), com o branch sobre a `main` atual:
+
+- `bin/rails test`: 506 testes, 0 falhas.
+- `bin/rails test test/system/admin test/system/users`: 75 testes, 0 falhas.
+  `bin/rails test test/system/sessions`: 2 testes, 0 falhas.
+- `bin/rubocop`: 196 arquivos, nenhuma ofensa. `bundle exec erb_lint --lint-all`: nenhum erro.
+- `bundle exec brakeman --no-pager`: nenhum aviso. `bin/importmap audit`: nenhum pacote vulnerável.
+- Revisão independente: nada bloqueante.
 
 Verificação de 2026-11-28, no branch `feat/admin-area-by-campus`:
 
@@ -144,12 +165,12 @@ Verificação de 2026-11-28, no branch `feat/admin-area-by-campus`:
 
 | Critério | Evidência |
 |---|---|
-| CA1 | `test/controllers/admin/home_controller_test.rb` (cartões em ordem, resumo, aviso de indisponíveis, cadastros gerais) · `test/queries/admin/campus_summaries_query_test.rb` · sistema: `manage_campus_test.rb` ("shows the counts of each campus on the entry…") e `manage_campus_on_phone_test.rb` |
+| CA1 | `test/controllers/admin/home_controller_test.rb` (cartões em ordem, resumo, aviso de indisponíveis, sem os cadastros gerais) · `test/queries/admin/campus_summaries_query_test.rb` · sistema: `manage_campus_test.rb` ("shows the counts of each campus on the entry…") e `manage_campus_on_phone_test.rb` |
 | CA2 | `test/controllers/admin/campi_controller_test.rb` (visão geral, menu, resumos, indisponíveis) · `test/components/admin/campus_menu_component_test.rb` · `test/presenters/admin/campus_overview_presenter_test.rb` · sistema: `manage_campus_test.rb` (seletor, seções, campus único) |
 | CA3 | `test/controllers/admin/campi/buildings_controller_test.rb` e `spaces_controller_test.rb` (listagem, cadastro, edição e exclusão sem o campo Campus) · `test/controllers/admin/legacy_routes_test.rb` · sistema: `manage_buildings_test.rb` e `manage_spaces_test.rb` |
 | CA4 | `spaces_controller_test.rb` ("rejects a building of another campus…", "rejects moving a space to a building of another campus") · sistema: `manage_spaces_test.rb` ("the form shows the campus and offers only its buildings") |
-| CA5 | `test/controllers/admin/campi/spaces_filters_test.rb` · `test/forms/admin/space_filters_form_test.rb` · `test/queries/admin/campus_spaces_query_test.rb` · `test/value_objects/comparable_name_test.rb` · sistema: `filter_spaces_test.rb` (frame sem recarregar, filtros no endereço, foco, recarga, limpar) |
+| CA5 | `test/controllers/admin/campi/spaces_filters_test.rb` · `test/forms/admin/space_filters_form_test.rb` · `test/queries/admin/campus_spaces_query_test.rb` · `test/value_objects/comparable_name_test.rb` · sistema: `filter_spaces_test.rb` (frame sem recarregar, filtros no endereço, foco, recarga, limpar, último espaço excluído em outra aba) |
 | CA6 | `test/models/building/building_campus_readonly_test.rb` e `test/models/space/space_campus_readonly_test.rb` · `buildings_controller_test.rb` ("ignores a campus sent with a new building", "keeps the building and its spaces in their campus when another campus is sent") · `spaces_controller_test.rb` ("ignores a campus sent when creating a space", "keeps the campus of a space when another campus is sent") · testes de acesso com `manage_campus?` negado |
 | CA7 | Saíram o callback de movimentação, as chaves `campus_change_hint` e `success_with_spaces` e o `filtered_select_controller.js` (busca sem resultados em `app`, `config`, `lib` e `test`) · `building_campus_readonly_test.rb` ("leaves the spaces of the building in its campus") |
 | CA8 | Sistema: `manage_campus_on_phone_test.rb`, `manage_buildings_on_phone_test.rb` e `manage_spaces_on_phone_test.rb` (320 px, sem rolagem horizontal, alvos de toque de 44 px) · verificação visual acima |
-| CA9 | Todos os testes acima, mais os de acesso: `campi_controller_access_test.rb`, `campi/buildings_controller_access_test.rb`, `campi/spaces_controller_access_test.rb` e `test/policies/admin_policy_test.rb` |
+| CA9 | Todos os testes acima, mais os de acesso: `campi_controller_access_test.rb` (inclusive uma política por requisição), `campi/buildings_controller_access_test.rb`, `campi/spaces_controller_access_test.rb` e `test/policies/admin_policy_test.rb` |

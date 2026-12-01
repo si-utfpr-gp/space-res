@@ -3,7 +3,8 @@
 Issue: #99 · Especificação: [spec.md](spec.md)
 
 Status: aprovado pelo desenvolvedor em 2026-11-27. Os ajustes feitos durante a implementação estão
-em "Ajustes durante a implementação", no fim.
+em "Ajustes durante a implementação", e os da revisão do professor na PR #100, em "Ajustes da revisão
+do professor", no fim.
 
 ## Abordagem técnica
 
@@ -40,8 +41,9 @@ de lugar e sem o campo Campus.
      administra todos os campi. A #93 muda este método para considerar os administradores do campus,
      e ainda precisa separar o que é só do administrador geral (ver Riscos). Segue o padrão de nomes que o professor indicou: `AdminPolicy#access_area?` com
      `can_access_admin_area?`.
-   - `Users::BaseController` ganha o helper `can_manage_campus?(campus)`, ao lado de
-     `can_access_admin_area?`.
+   - `Users::BaseController` guarda a política da requisição em `admin_policy` (memoizada), usada
+     por `can_access_admin_area?`. A checagem do campus não é helper de view: fica privada em
+     `Admin::BaseController#require_campus_access` (revisão do professor).
    - `Admin::BaseController` ganha `require_campus_access`, que nega o acesso quando o usuário não
      pode administrar o campus de `@campus`. A resposta de acesso negado (sem trilha, `shared/forbidden`,
      403) passa para um método `deny_access`, usado pelas duas checagens. O controller ganha também
@@ -89,8 +91,8 @@ de lugar e sem o campo Campus.
      `unavailable_spaces_count`. São quatro consultas, qualquer que seja o número de campi: os campi
      e três `group(:campus_id).count` (espaços, espaços indisponíveis e blocos). Não há N+1.
    - Views: `admin/home/index` renderiza `partials/_campi` (título da seção, "Cadastrar campus", um
-     `_campus_card` por campus ou o estado vazio) e `partials/_general_registrations` (Usuários,
-     Departamentos e Termos de uso, com as descrições atuais). Sai `partials/_registrations`.
+     `_campus_card` por campus ou o estado vazio). Sai `partials/_registrations`. A seção "Cadastros
+     gerais" saiu na revisão do professor (D9 da especificação).
 7. **Página do campus (`Admin::CampiController`, RF3, RF4, RF12).**
    - `index` sai; entra `show`. `layout "admin/campus", only: [ :show, :edit, :update ]`.
      `require_campus_access` em `show`, `edit`, `update` e `destroy`. `campus_section` devolve
@@ -153,10 +155,11 @@ de lugar e sem o campo Campus.
     - `Admin::SpaceFiltersForm < BaseForm` (`app/forms/admin/`), com `campus`, `name`, `building` e
       `status`. Ele normaliza a entrada: nome com `squish`; situação só se for uma das do enum; bloco só
       se for `"none"` ("Sem bloco") ou o id de um bloco do campus. Qualquer outro valor vira "Todos"
-      (RN8). Expõe também as opções dos dois `select` e `any?`, que decide se aparece "Limpar
+      (RN8). Expõe também as opções dos dois `select` e `applied?`, que decide se aparece "Limpar
       filtros".
-    - `Admin::CampusSpacesQuery.new(campus:, filters:).call` (`app/queries/admin/`): parte de
-      `campus.spaces.ordered_by_campus_building_and_name.includes(:department)`, aplica bloco e
+    - `Admin::CampusSpacesQuery.new(filters:).call` (`app/queries/admin/`): parte de
+      `filters.campus.spaces.ordered_by_campus_building_and_name.includes(:department)`, o mesmo
+      campus em que os filtros conferiram o bloco, aplica bloco e
       situação no SQL e o nome em Ruby, com `ComparableName#include?`. Devolve um `Array`. O
       pré-carregamento (bloco e departamento) faz parte do contrato da consulta. A listagem não é
       paginada, então filtrar em Ruby os espaços de um campus custa pouco.
@@ -167,13 +170,14 @@ de lugar e sem o campo Campus.
       `turbo_frame_tag "spaces_results"`. Dentro do frame ficam a contagem, a tabela, "Nenhum espaço
       encontrado com estes filtros." e "Limpar filtros" (com `data-turbo-frame="_top"`, para limpar
       também o formulário). Num campus sem espaços, filtros e tabela dão lugar ao estado vazio
-      "Nenhum espaço cadastrado neste campus."
+      "Nenhum espaço cadastrado neste campus.", dentro do mesmo frame, que existe sempre (D10).
     - O formulário usa `data-turbo-frame="spaces_results"` e `data-turbo-action="advance"`: só a
       tabela é trocada, o foco continua no campo e o endereço guarda os filtros.
     - Controller Stimulus `ui--filter-form` (novo): envia o formulário com `requestSubmit()` ao mudar
       um `select` e 300 ms depois da última tecla no nome; esconde o botão "Filtrar" ao conectar (sem
-      JavaScript, o botão envia o formulário); e, depois de `turbo:frame-load`, copia a contagem para
-      uma região `aria-live="polite"` fora do frame, que já existe na página. Uma região viva criada
+      JavaScript, o botão envia o formulário); e, depois de `turbo:frame-load`, copia o resumo dos
+      resultados (a contagem ou, num campus sem espaços, "Nenhum espaço cadastrado neste campus.")
+      para uma região `aria-live="polite"` fora do frame, que já existe na página. Uma região viva criada
       junto com o conteúdo novo nem sempre é anunciada pelos leitores de tela.
 12. **Textos (pt-BR).** As chaves de `admin.buildings.*` e `admin.spaces.*` vão para
     `admin.campi.buildings.*` e `admin.campi.spaces.*`, acompanhando as views. As chaves
@@ -236,9 +240,9 @@ de lugar e sem o campo Campus.
 | `test/models/space/space_counts_by_status_test.rb` | Modelo | Contagem por situação, só das situações com espaços | CA2 |
 | `test/queries/admin/campus_summaries_query_test.rb` | Unidade | Um resumo por campus, em ordem, com zeros para campus vazio; os indisponíveis contados à parte; número fixo de consultas | CA1 |
 | `test/queries/admin/campus_spaces_query_test.rb` | Unidade | Só os espaços do campus, em ordem; filtros por nome (acentos e maiúsculas), por bloco, por "Sem bloco" e por situação, combinados | CA5 |
-| `test/forms/admin/space_filters_form_test.rb` | Unidade | Normalização; situação desconhecida e bloco de outro campus ignorados; opções dos `select`; `any?` | CA5 |
+| `test/forms/admin/space_filters_form_test.rb` | Unidade | Normalização; situação desconhecida e bloco de outro campus ignorados; opções dos `select`; `applied?` | CA5 |
 | `test/presenters/admin/campus_overview_presenter_test.rb` | Unidade | Frases com singular, plural e situações omitidas; nomes dos blocos | CA2 |
-| `test/controllers/admin/home_controller_test.rb` | Integração | Título, subtítulo e trilha; cartões em ordem, com contagens e o aviso de indisponíveis; estado vazio; Cadastros gerais; sem os atalhos antigos | CA1 |
+| `test/controllers/admin/home_controller_test.rb` | Integração | Título, subtítulo e trilha; cartões em ordem, com contagens e o aviso de indisponíveis; estado vazio; sem os Cadastros gerais; sem os atalhos antigos | CA1 |
 | `test/controllers/admin/campi_controller_test.rb` | Integração | Página do campus (resumos, indisponíveis, botões, trilha, menu com a seção marcada e o seletor); cadastro volta para a entrada; edição volta para a página; exclusão com sucesso e recusada com a mensagem nova; 404 | CA2 |
 | `test/controllers/admin/campi/buildings_controller_test.rb` (movido) | Integração | Listagem só do campus; cadastro e edição sem o campo Campus; `campus_id` forjado ignorado no cadastro e na edição, sem mexer nos espaços; bloco de outro campus → 404 em editar, atualizar e excluir; sem o aviso e a contagem | CA3, CA6, CA7 |
 | `test/controllers/admin/campi/spaces_controller_test.rb` (movido) | Integração | O que já cobre hoje, nos endereços novos; formulário sem Campus, com a linha do campus e só os blocos do campus; `campus_id` forjado ignorado; bloco de outro campus recusado; espaço de outro campus → 404; filtros por parâmetro, com contagem, "Limpar filtros" e valores desconhecidos ignorados | CA3–CA6 |
@@ -276,7 +280,8 @@ de lugar e sem o campo Campus.
 - **O que a #93 precisa mudar além de `manage_campus?`** (achado da revisão independente). Para o
   administrador de campus chegar a `/admin`, `access_area?` vai ficar mais amplo. Então a #93 precisa
   de um predicado só do administrador geral para: cadastrar, editar e excluir campi; os cadastros
-  gerais (usuários, departamentos e termos de uso, enquanto forem gerais) e a seção deles na entrada.
+  gerais (usuários, departamentos e termos de uso, enquanto forem gerais), que já não aparecem na
+  entrada (D9).
   Precisa também restringir aos campi da pessoa os cartões da entrada
   (`Admin::CampusSummariesQuery`) e o seletor (`selectable_campi`), de preferência a partir de um
   único escopo da política. Nesta Issue, só o administrador geral acessa a área, então nada disso
@@ -343,3 +348,23 @@ revisão independente antes de ser dada como concluída.
   acesso negado ao campus para um administrador (página do campus e todas as ações de espaços,
   inclusive o pedido do frame), a busca só com pontuação, o comentário do `attr_readonly` e os riscos
   da #93 acima.
+
+## Ajustes da revisão do professor
+
+Revisão da PR #100 em 2026-11-30.
+
+- **Cadastros gerais.** A seção saiu da entrada, com o partial `_general_registrations` e os textos
+  dela (D9). As telas de usuários, departamentos e termos de uso continuam nos mesmos endereços até a
+  #90, a #91 e a PR do vínculo dos usuários. Os testes de sistema dessas telas passaram a abrir o
+  endereço direto, em vez de clicar no cartão da entrada.
+- **"Content missing" nos filtros.** Num campus sem espaços, a página não tinha o frame
+  `spaces_results`, então a resposta de um filtro enviado depois que o último espaço foi excluído em
+  outra aba não o encontrava. O frame passa a existir sempre, com o estado vazio dentro (D10). O
+  atributo `data-filter-count` virou `data-filter-summary`, para o leitor de tela anunciar também
+  "Nenhum espaço cadastrado neste campus."
+- **Política da requisição.** `admin_policy` memoizada em `Users::BaseController`, usada por
+  `can_access_admin_area?` e por `require_campus_access`.
+- **Checagem do campus fora das views.** O helper `can_manage_campus?` saiu: a única chamada era o
+  `require_campus_access`, que agora chama `admin_policy.manage_campus?(@campus)`.
+- **Campus da consulta.** `Admin::CampusSpacesQuery` recebe só `filters:` e usa `filters.campus`,
+  então a validação do bloco e a busca dos espaços usam sempre o mesmo campus.

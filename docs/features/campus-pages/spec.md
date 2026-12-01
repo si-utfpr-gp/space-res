@@ -3,7 +3,8 @@
 Issue: #99 — Área administrativa organizada por campus
 
 Status: aprovada pelo desenvolvedor em 2026-11-27, com as propostas D4 a D8. A Issue e as respostas
-das decisões em aberto dela foram aprovadas pelo professor em 2026-11-26.
+das decisões em aberto dela foram aprovadas pelo professor em 2026-11-26. Ajustada em 2026-12-01 com
+a revisão do professor na PR #100 (D9 e D10).
 
 Referência: os fluxos e os protótipos aprovados na #89, em
 [`../admin-area-by-campus/`](../admin-area-by-campus/spec.md) (PR #98).
@@ -16,7 +17,7 @@ campo Campus nos formulários.
 
 ## Escopo
 
-- Entrada da área administrativa com um cartão por campus e a seção "Cadastros gerais".
+- Entrada da área administrativa com um cartão por campus, sem a seção "Cadastros gerais" (D9).
 - Página do campus, com menu lateral próprio, seletor de campus e visão geral.
 - Espaços dentro do campus: listagem com filtros, cadastro, edição, página do espaço,
   indisponibilidade, desativação e exclusão.
@@ -52,9 +53,10 @@ campo Campus nos formulários.
    quantidade de espaços indisponíveis quando houver algum ("1 espaço indisponível") e o botão
    "Gerenciar <campus>", que abre a página do campus. Sem campi, a seção informa "Nenhum campus
    cadastrado." e mantém o botão de cadastro.
-2. **RF2 — Cadastros gerais.** Abaixo dos campi, a seção "Cadastros gerais" diz que esses cadastros
-   valem para todos os campi e dá acesso a Usuários, Departamentos e Termos de uso. As telas desses
-   três cadastros não mudam nesta Issue.
+2. **RF2 — Sem cadastros gerais.** A entrada mostra só os campi, sem a seção "Cadastros gerais"
+   (D9). As telas de Usuários, Departamentos e Termos de uso não mudam nesta Issue e continuam
+   abrindo pelo endereço até a #90, a #91 e a PR do vínculo dos usuários levarem esses cadastros para
+   o campus.
 3. **RF3 — Cadastro de campus.** "Cadastrar campus" abre o formulário atual, só com o nome. Ao salvar,
    o administrador volta para a entrada, vê o cartão do novo campus e a mensagem de confirmação.
 4. **RF4 — Página do campus.** `/admin/campi/:id` tem o título "Campus <nome>", o subtítulo "Visão
@@ -69,8 +71,8 @@ campo Campus nos formulários.
 5. **RF5 — Menu lateral do campus.** Nas páginas de um campus, o menu lateral mostra o link de volta
    para "Área administrativa", o campus atual com o seletor de campus, os itens Visão geral, Espaços e
    Blocos, com o item atual destacado, e, separados, Dashboard e Minhas reservas. No celular, o menu
-   abre pelo botão do cabeçalho, como hoje. A entrada e os cadastros gerais continuam com o menu
-   lateral atual.
+   abre pelo botão do cabeçalho, como hoje. A entrada e as telas de usuários, departamentos e termos
+   de uso continuam com o menu lateral atual.
 6. **RF6 — Seletor de campus.** O seletor ("Trocar de campus") lista os campi em ordem alfabética,
    com o atual marcado. Escolher outro campus abre a mesma seção (Visão geral, Espaços ou Blocos) do
    campus escolhido. A partir de um formulário ou da página de um espaço, abre a listagem da seção.
@@ -80,12 +82,14 @@ campo Campus nos formulários.
    reservados." e o botão "Novo espaço". A tabela mostra só os espaços do campus, ordenados pelo bloco
    (os sem bloco por último) e pelo nome, com as colunas Nome (com a situação, quando não está
    disponível), Bloco, Departamento responsável e Aprovação, e as ações Ver, Editar e Excluir. Sem
-   espaços no campus, informa "Nenhum espaço cadastrado neste campus."
+   espaços no campus, informa "Nenhum espaço cadastrado neste campus.", inclusive quando o último
+   espaço é excluído em outra aba e a pessoa filtra a listagem que já estava aberta (D10).
 8. **RF8 — Filtros da listagem de espaços.** Acima da tabela ficam os filtros Nome (busca por parte do
    nome), Bloco ("Todos os blocos", cada bloco do campus e "Sem bloco") e Situação ("Todas as
    situações", "Disponível", "Indisponível" e "Desativado"). Os filtros se combinam. A tabela se
    atualiza ao mudar um filtro, sem tirar o foco do campo, e a quantidade encontrada é anunciada
-   ("7 espaços", "1 espaço"). Sem resultado, a página informa "Nenhum espaço encontrado com estes
+   ("7 espaços", "1 espaço"), ou "Nenhum espaço cadastrado neste campus." se o campus ficou sem
+   espaços (D10). Sem resultado, a página informa "Nenhum espaço encontrado com estes
    filtros." e oferece "Limpar filtros". Os filtros ficam no endereço da página, então recarregar a
    página ou voltar a ela pelo navegador mantém o filtro. Os links para a listagem (trilha, menu e
    depois de salvar) abrem a listagem sem filtros.
@@ -149,8 +153,8 @@ campo Campus nos formulários.
 - **RN9 — Exclusão de campus.** Um campus com blocos ou espaços continua sem poder ser excluído. Como
   blocos e espaços não mudam mais de campus, a mensagem deixa de sugerir a mudança: "Não é possível
   excluir o campus porque ele tem blocos cadastrados. Exclua-os antes."
-- **RN10 — Cadastros gerais.** Departamentos e termos de uso continuam valendo para todos os campi até
-  a #90 e a #91.
+- **RN10 — Departamentos e termos de uso.** Continuam valendo para todos os campi até a #90 e a #91,
+  que os levam para o campus. A entrada não os mostra mais (D9).
 - Todo texto de interface é traduzido em português do Brasil.
 
 ## Regras de acesso
@@ -169,7 +173,7 @@ campo Campus nos formulários.
 
 | ID | Critério (da Issue) | Requisitos e regras |
 | --- | --- | --- |
-| CA1 | A entrada mostra um cartão por campus, com o resumo e o botão "Gerenciar", e a seção "Cadastros gerais". | RF1–RF3, RN6 |
+| CA1 | A entrada mostra um cartão por campus, com o resumo e o botão "Gerenciar". A seção "Cadastros gerais" saiu na revisão do professor (D9). | RF1–RF3, RN6 |
 | CA2 | A página do campus tem o menu lateral com o seletor de campus e a visão geral com o resumo dos cadastros e os espaços indisponíveis. | RF4–RF6, RF12, RF13, RN6, RN9 |
 | CA3 | Blocos e espaços são listados, cadastrados, editados e excluídos dentro da página do campus, sem o campo Campus. | RF7, RF9–RF11, RF14, RN1, RN3, RN5 |
 | CA4 | O formulário de espaço lista só os blocos do campus. | RF9, RN4 |
@@ -184,9 +188,8 @@ campo Campus nos formulários.
 ### Positivos
 
 - Com Guarapuava (7 espaços, 3 blocos, 1 indisponível) e Pato Branco (sem cadastros), o administrador
-  abre a área administrativa e vê os dois cartões, em ordem alfabética, com as quantidades, o aviso "1
-  espaço indisponível" só em Guarapuava, e os Cadastros gerais com Usuários, Departamentos e Termos de
-  uso.
+  abre a área administrativa e vê os dois cartões, em ordem alfabética, com as quantidades e o aviso
+  "1 espaço indisponível" só em Guarapuava, sem a seção "Cadastros gerais".
 - O administrador cadastra o campus Toledo e volta para a entrada, com o cartão de Toledo e a mensagem
   de confirmação.
 - Em "Gerenciar Guarapuava", ele vê "5 disponíveis, 1 indisponível e 1 desativado", "Bloco B, Bloco
@@ -235,6 +238,9 @@ campo Campus nos formulários.
 - Num campus sem blocos, o campo Bloco do formulário e o filtro de bloco só oferecem "Sem bloco"
   (além de "Todos os blocos", no filtro).
 - Filtros sem resultado mostram "Nenhum espaço encontrado com estes filtros." e "Limpar filtros".
+- Com a listagem aberta em duas abas, o único espaço do campus é excluído numa delas. Ao digitar no
+  filtro Nome da outra, sem recarregar, a listagem mostra "Nenhum espaço cadastrado neste campus.", e
+  não "Content missing" (D10).
 - Uma busca só com espaços ou só com pontuação não filtra.
 - Uma situação desconhecida, ou um bloco de outro campus, no endereço da listagem é ignorado.
 - Um campus inexistente no endereço responde HTTP 404 ao administrador e HTTP 403 ao usuário comum.
@@ -244,7 +250,8 @@ campo Campus nos formulários.
 ## Decisões
 
 D1 a D3 vieram da Issue e foram respondidas pelo professor em 2026-11-26. D4 a D8 foram propostas
-desta especificação, aprovadas pelo desenvolvedor em 2026-11-27.
+desta especificação, aprovadas pelo desenvolvedor em 2026-11-27. D9 e D10 vieram da revisão do
+professor na PR #100, em 2026-11-30.
 
 | # | Pergunta | Decisão |
 | --- | --- | --- |
@@ -256,6 +263,8 @@ desta especificação, aprovadas pelo desenvolvedor em 2026-11-27.
 | D6 | Depois de cadastrar um campus, para onde vai o administrador? | Proposta: para a entrada, onde vê o cartão do novo campus (fluxo G1 da #89). |
 | D7 | A busca por nome ignora acentos? | Proposta: sim, com a mesma comparação dos nomes de campi e blocos. |
 | D8 | O endereço do campus fica no singular, como no exemplo do professor (`/admin/campus/1`)? | Proposta: manter `/admin/campi/1`, no plural como os outros endereços e como na #89. |
+| D9 | A entrada continua com a seção "Cadastros gerais"? | Não, a seção sai. Departamentos e termos de uso passam a ser do campus (#90 e #91). Os usuários serão vinculados como administradores do campus ou de departamentos, numa relação n:n com data de início e de fim do vínculo, em outra PR. O administrador geral gerencia todos os campi pela mesma interface do administrador de campus. Substitui a D2 da #89. |
+| D10 | O que a listagem mostra ao filtrar depois que o último espaço do campus foi excluído em outra aba? | "Nenhum espaço cadastrado neste campus." O quadro dos resultados passa a existir sempre na página, então a resposta do filtro sempre o encontra. |
 
 ## Checklist de usabilidade
 
@@ -278,6 +287,8 @@ desta especificação, aprovadas pelo desenvolvedor em 2026-11-27.
   administradores", o item Administradores no menu, "Definir administradores" e a entrada direta de
   quem administra um só campus.
 - Mudanças na tela de usuários.
+- O vínculo dos usuários como administradores do campus ou de departamentos, com data de início e de
+  fim (D9), que fica para outra PR.
 - Mover blocos ou espaços entre campi.
 - Paginação das listagens.
 - Fluxo de liberação das reservas.
