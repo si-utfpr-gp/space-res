@@ -111,6 +111,23 @@ class FilterSpacesTest < ApplicationSystemTestCase
     assert_link "Limpar filtros"
   end
 
+  test "filtering after the last space was deleted in another tab tells the campus has no spaces" do
+    campus = create(:campus, name: "Toledo")
+    space = create(:space, campus: campus, name: "Sala T1")
+    visit admin_campus_spaces_path(campus)
+    assert_selector "#spaces_count", text: "1 espaço"
+    mark_page
+
+    space.destroy!
+    fill_in "Nome", with: "sala"
+
+    assert_text "Nenhum espaço cadastrado neste campus."
+    assert_no_text "Content missing"
+    assert_no_selector "table"
+    assert_selector "[aria-live='polite']", text: "Nenhum espaço cadastrado neste campus.", visible: :all
+    assert_page_not_reloaded
+  end
+
   test "the filter button is hidden when JavaScript runs" do
     visit admin_campus_spaces_path(@campus)
 

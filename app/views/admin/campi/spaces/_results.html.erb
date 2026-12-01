@@ -1,7 +1,7 @@
 <%# locals: (campus:, spaces:, filters:) %>
 <div class="space-y-4">
   <div class="flex flex-wrap items-center justify-between gap-2">
-    <p id="spaces_count" class="text-sm text-gray-600" data-filter-count>
+    <p id="spaces_count" class="text-sm text-gray-600" data-filter-summary>
       <%= t("admin.campi.spaces.filters.count", count: spaces.size) %>
     </p>
     <% if filters.applied? %>

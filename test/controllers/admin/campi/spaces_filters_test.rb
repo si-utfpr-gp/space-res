@@ -101,7 +101,7 @@ class Admin::Campi::SpacesFiltersTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#spaces_results" do
-      assert_select "#spaces_count", text: "1 espaço"
+      assert_select "#spaces_count[data-filter-summary]", text: "1 espaço"
       assert_select "tbody tr", count: 1, text: /Planetário/
     end
   end
@@ -112,7 +112,21 @@ class Admin::Campi::SpacesFiltersTest < ActionDispatch::IntegrationTest
     get admin_campus_spaces_path(empty_campus)
 
     assert_select "form[role='search']", count: 0
-    assert_select "p", text: "Nenhum espaço cadastrado neste campus."
+    assert_select "turbo-frame#spaces_results [data-filter-summary] p", text: "Nenhum espaço cadastrado neste campus."
+  end
+
+  # The listing was open with the filters when the last space was deleted in another tab.
+  test "answers a request of the results frame for a campus without spaces with the empty campus message" do
+    empty_campus = create(:campus, name: "Pato Branco")
+
+    get admin_campus_spaces_path(empty_campus, filters: { name: "sala" }), headers: { "Turbo-Frame" => "spaces_results" }
+
+    assert_response :success
+    assert_select "turbo-frame#spaces_results" do
+      assert_select "[data-filter-summary] p", text: "Nenhum espaço cadastrado neste campus."
+      assert_select "#spaces_count", count: 0
+      assert_select "table", count: 0
+    end
   end
 
   private

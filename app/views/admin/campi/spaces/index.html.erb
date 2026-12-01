@@ -12,11 +12,16 @@
 
   <% if @campus_has_spaces %>
     <%= render "filters", campus: @campus, filters: @filters %>
-    <%# Links in the results open the whole page; only the filter form targets this frame. %>
-    <%= turbo_frame_tag "spaces_results", target: "_top" do %>
+  <% end %>
+  <%# Always rendered: a filter sent after the last space was deleted elsewhere still finds the frame. %>
+  <%# Links in the results open the whole page; only the filter form targets this frame. %>
+  <%= turbo_frame_tag "spaces_results", target: "_top" do %>
+    <% if @campus_has_spaces %>
       <%= render "results", campus: @campus, spaces: @spaces, filters: @filters %>
+    <% else %>
+      <div data-filter-summary>
+        <%= render "shared/empty_state", icon_name: :door, message: t(".empty") %>
+      </div>
     <% end %>
-  <% else %>
-    <%= render "shared/empty_state", icon_name: :door, message: t(".empty") %>
   <% end %>
 </div>
