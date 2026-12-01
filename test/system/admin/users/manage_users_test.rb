@@ -10,8 +10,7 @@ class ManageUsersTest < ApplicationSystemTestCase
   test "admin sets, changes and removes the department of a user" do
     create(:user, name: "Ana Lima")
 
-    visit admin_root_path
-    click_on "Usuários"
+    visit admin_users_path
     assert_selector "tbody tr", text: "Admin Demo"
     assert_selector "tbody tr", text: /Ana Lima.*Sem departamento/m
 

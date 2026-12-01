@@ -78,14 +78,13 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "main a[href='#{new_admin_campus_path}']", text: "Cadastrar campus"
   end
 
-  test "links to the general registrations" do
+  test "has no general registrations section" do
     get admin_root_path
 
-    assert_select "h2", text: "Cadastros gerais"
-    assert_select "section p", text: "Valem para todos os campi. Só o administrador geral vê esta seção."
-    assert_select "main a[href='#{admin_users_path}']", text: /Usuários/
-    assert_select "main a[href='#{admin_departments_path}']", text: /Departamentos/
-    assert_select "main a[href='#{admin_usage_terms_path}']", text: /Termos de uso/
+    assert_select "h2", text: "Cadastros gerais", count: 0
+    assert_select "main a[href='#{admin_users_path}']", count: 0
+    assert_select "main a[href='#{admin_departments_path}']", count: 0
+    assert_select "main a[href='#{admin_usage_terms_path}']", count: 0
   end
 
   test "keeps the main menu in the sidebar" do

@@ -2,7 +2,4 @@
 <% provide :head_title, t(".title") %>
 <% provide :head_subtitle, t(".subtitle") %>
 
-<div class="space-y-8 sm:space-y-10">
-  <%= render "admin/home/partials/campi", campus_summaries: @campus_summaries %>
-  <%= render "admin/home/partials/general_registrations" %>
-</div>
+<%= render "admin/home/partials/campi", campus_summaries: @campus_summaries %>

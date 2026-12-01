@@ -135,14 +135,6 @@ pt-BR:
           one: 1 espaço indisponível
           other: "%{count} espaços indisponíveis"
         manage: Gerenciar %{campus}
-        general_registrations: Cadastros gerais
-        general_registrations_description: Valem para todos os campi. Só o administrador geral vê esta seção.
-        users: Usuários
-        users_description: Defina o departamento de cada usuário
-        departments: Departamentos
-        departments_description: Cadastre os departamentos responsáveis pelos espaços
-        usage_terms: Termos de uso
-        usage_terms_description: Cadastre os termos de uso e responsabilidade dos espaços
     campi:
       show:
         title: Campus %{name}

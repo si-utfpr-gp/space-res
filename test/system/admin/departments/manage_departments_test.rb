@@ -6,8 +6,7 @@ class ManageDepartmentsTest < ApplicationSystemTestCase
   end
 
   test "admin creates, edits and deletes a department" do
-    visit admin_root_path
-    click_on "Departamentos"
+    visit admin_departments_path
 
     click_on "Novo departamento"
     fill_in "Nome", with: "Departamento de Educação"
