@@ -13,9 +13,10 @@ class Admin::BaseController < Users::BaseController
       deny_access unless can_access_admin_area?
     end
 
-    # Runs after @campus is loaded, so an administrator gets not found for a missing campus.
+    # Runs after @campus is loaded, so an administrator gets not found for a missing campus. Not a
+    # view helper: only the controllers of a campus check it.
     def require_campus_access
-      deny_access unless can_manage_campus?(@campus)
+      deny_access unless admin_policy.manage_campus?(@campus)
     end
 
     # The application layout, without the campus menu: access to the campus was not granted.

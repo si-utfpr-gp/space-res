@@ -8,16 +8,17 @@ class Users::BaseController < ActionController::Base
 
   add_flash_types :success, :warning
 
-  helper_method :can_access_admin_area?, :can_manage_campus?
+  helper_method :can_access_admin_area?
 
   private
 
     def can_access_admin_area?
-      AdminPolicy.new(Current.user).access_area?
+      admin_policy.access_area?
     end
 
-    def can_manage_campus?(campus)
-      AdminPolicy.new(Current.user).manage_campus?(campus)
+    # One policy per request, shared by the access checks and the menu.
+    def admin_policy
+      @admin_policy ||= AdminPolicy.new(Current.user)
     end
 
     def default_breadcrumbs

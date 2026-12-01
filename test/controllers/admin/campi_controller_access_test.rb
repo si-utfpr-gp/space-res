@@ -74,6 +74,17 @@ class Admin::CampiControllerAccessTest < ActionDispatch::IntegrationTest
     assert_campi_unchanged
   end
 
+  test "checks the area and the campus with one policy per request" do
+    admin = create(:user, :admin)
+    sign_in admin
+    policy = AdminPolicy.new(admin)
+    AdminPolicy.expects(:new).with(admin).once.returns(policy)
+
+    get admin_campus_path(@campus)
+
+    assert_response :success
+  end
+
   private
 
     def each_campi_request(&)
