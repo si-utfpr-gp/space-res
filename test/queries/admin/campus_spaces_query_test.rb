@@ -62,6 +62,6 @@ class Admin::CampusSpacesQueryTest < ActiveSupport::TestCase
   private
 
     def spaces(**filters)
-      Admin::CampusSpacesQuery.new(campus: @campus, filters: Admin::SpaceFiltersForm.new(campus: @campus, **filters)).call
+      Admin::CampusSpacesQuery.new(filters: Admin::SpaceFiltersForm.new(campus: @campus, **filters)).call
     end
 end

@@ -4,7 +4,7 @@ class Admin::Campi::SpacesController < Admin::Campi::BaseController
 
   def index
     @filters = Admin::SpaceFiltersForm.new(campus: @campus, **filter_params)
-    @spaces = Admin::CampusSpacesQuery.new(campus: @campus, filters: @filters).call
+    @spaces = Admin::CampusSpacesQuery.new(filters: @filters).call
     @campus_has_spaces = @campus.spaces.exists?
   end
 
