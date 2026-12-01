@@ -2,4 +2,4 @@
 <% provide :head_title, t(".title") %>
 <% provide :head_subtitle, t(".subtitle") %>
 
-<%= render "admin/home/partials/registrations" %>
+<%= render "admin/home/partials/campi", campus_summaries: @campus_summaries %>

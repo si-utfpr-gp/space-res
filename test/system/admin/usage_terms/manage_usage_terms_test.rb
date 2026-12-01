@@ -6,8 +6,7 @@ class ManageUsageTermsTest < ApplicationSystemTestCase
   end
 
   test "admin creates, edits and deletes a usage term from its page" do
-    visit admin_root_path
-    click_on "Termos de uso"
+    visit admin_usage_terms_path
 
     click_on "Novo termo"
     fill_in "Título", with: "Termo da quadra"

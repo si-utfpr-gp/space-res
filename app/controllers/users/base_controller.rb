@@ -13,7 +13,12 @@ class Users::BaseController < ActionController::Base
   private
 
     def can_access_admin_area?
-      AdminPolicy.new(Current.user).access_area?
+      admin_policy.access_area?
+    end
+
+    # One policy per request, shared by the access checks and the menu.
+    def admin_policy
+      @admin_policy ||= AdminPolicy.new(Current.user)
     end
 
     def default_breadcrumbs
