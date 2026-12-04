@@ -26,9 +26,10 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Guarapuava", "Pato Branco" ], css_select("article h3").map { |title| title.text.strip }
   end
 
-  test "summarizes the spaces and buildings of each campus" do
+  test "summarizes the spaces, buildings and departments of each campus" do
     campus = create(:campus, name: "Guarapuava")
     create_list(:building, 3, campus: campus)
+    create_list(:department, 2, campus: campus)
     create_list(:space, 5, campus: campus)
     create(:space, :unavailable, campus: campus)
     create(:space, :deactivated, campus: campus)
@@ -36,8 +37,8 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
     get admin_root_path
 
     assert_select "##{dom_id(campus)}" do
-      assert_select "dl div", text: /Espaços\s+7/
-      assert_select "dl div", text: /Blocos\s+3/
+      assert_equal [ [ "Espaços", "7" ], [ "Blocos", "3" ], [ "Departamentos", "2" ] ],
+                   css_select("dl div").map { |row| [ row.at("dt").text.strip, row.at("dd").text.strip ] }
       assert_select "p", text: "1 espaço indisponível"
       assert_select "a[href='#{admin_campus_path(campus)}']", text: "Gerenciar Guarapuava"
     end
@@ -60,6 +61,7 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(campus)}" do
       assert_select "dl div", text: /Espaços\s+0/
       assert_select "dl div", text: /Blocos\s+0/
+      assert_select "dl div", text: /Departamentos\s+0/
       assert_select "p", text: /indispon/, count: 0
     end
   end
@@ -83,7 +85,7 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "h2", text: "Cadastros gerais", count: 0
     assert_select "main a[href='#{admin_users_path}']", count: 0
-    assert_select "main a[href='#{admin_departments_path}']", count: 0
+    assert_select "main a[href^='/admin/departments']", count: 0
     assert_select "main a[href='#{admin_usage_terms_path}']", count: 0
   end
 

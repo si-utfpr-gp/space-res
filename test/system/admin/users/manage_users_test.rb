@@ -3,8 +3,10 @@ require "application_system_test_case"
 class ManageUsersTest < ApplicationSystemTestCase
   setup do
     sign_in_as create(:user, :admin, name: "Admin Demo")
-    create(:department, name: "Biblioteca")
-    create(:department, name: "Departamento de Educação")
+    @guarapuava = create(:campus, name: "Guarapuava")
+    create(:department, campus: @guarapuava, name: "Biblioteca")
+    create(:department, campus: @guarapuava, name: "Departamento de Educação")
+    create(:department, campus: create(:campus, name: "Pato Branco"), name: "Biblioteca")
   end
 
   test "admin sets, changes and removes the department of a user" do
@@ -15,18 +17,18 @@ class ManageUsersTest < ApplicationSystemTestCase
     assert_selector "tbody tr", text: /Ana Lima.*Sem departamento/m
 
     within("tbody tr", text: "Ana Lima") { click_on "Editar" }
-    select "Biblioteca", from: "Departamento"
+    select_department "Biblioteca", of: "Pato Branco"
     click_on "Salvar"
 
     assert_flash_message "Usuário atualizado com sucesso."
-    assert_selector "tbody tr", text: /Ana Lima.*Biblioteca/m
+    assert_selector "tbody tr", text: /Ana Lima.*Biblioteca \(Pato Branco\)/m
 
     within("tbody tr", text: "Ana Lima") { click_on "Editar" }
-    assert_select "Departamento", selected: "Biblioteca"
+    assert_selector "optgroup[label='Pato Branco'] option[selected]", text: "Biblioteca"
     select "Departamento de Educação", from: "Departamento"
     click_on "Salvar"
 
-    assert_selector "tbody tr", text: /Ana Lima.*Departamento de Educação/m
+    assert_selector "tbody tr", text: /Ana Lima.*Departamento de Educação \(Guarapuava\)/m
 
     within("tbody tr", text: "Ana Lima") { click_on "Editar" }
     select "Sem departamento", from: "Departamento"
@@ -36,8 +38,8 @@ class ManageUsersTest < ApplicationSystemTestCase
   end
 
   test "admin cannot delete a department that has users" do
-    create(:user, name: "Ana Lima", department: Department.find_by!(name: "Biblioteca"))
-    visit admin_departments_path
+    create(:user, name: "Ana Lima", department: @guarapuava.departments.find_by!(name: "Biblioteca"))
+    visit admin_campus_departments_path(@guarapuava)
 
     accept_confirm "Excluir o departamento Biblioteca?" do
       within("tbody tr", text: "Biblioteca") { click_on "Excluir" }
@@ -47,4 +49,20 @@ class ManageUsersTest < ApplicationSystemTestCase
                          "Troque ou remova o departamento desses usuários antes."
     assert_selector "tbody tr", text: "Biblioteca"
   end
+
+  test "the department field groups the departments by campus" do
+    visit edit_admin_user_path(create(:user))
+
+    within("select#user_department_id") do
+      assert_equal [ "Guarapuava", "Pato Branco" ], all("optgroup").map { |group| group[:label] }
+      assert_equal [ "Biblioteca", "Departamento de Educação" ], all("optgroup[label='Guarapuava'] option").map(&:text)
+    end
+  end
+
+  private
+
+    # Two campi have a "Biblioteca", so the option is picked inside the group of its campus.
+    def select_department(name, of:)
+      find("select#user_department_id optgroup[label='#{of}'] option", text: name, exact_text: true).select_option
+    end
 end

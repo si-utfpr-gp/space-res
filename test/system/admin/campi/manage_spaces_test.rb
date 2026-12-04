@@ -8,7 +8,8 @@ class ManageSpacesTest < ApplicationSystemTestCase
     @bloco_b = create(:building, campus: @guarapuava, name: "Bloco B")
     create(:building, campus: @guarapuava, name: "Bloco C")
     create(:building, campus: @pato_branco, name: "Bloco V")
-    create(:department, name: "Biblioteca")
+    create(:department, campus: @guarapuava, name: "Biblioteca")
+    create(:department, campus: @pato_branco, name: "Arquivo")
     create(:usage_term, title: "Termo do laboratório")
   end
 
@@ -66,6 +67,17 @@ class ManageSpacesTest < ApplicationSystemTestCase
 
     assert_selector "#space_campus", text: "Campus Pato Branco"
     assert_equal [ "Sem bloco", "Bloco V" ], building_options
+  end
+
+  test "the form offers only the departments of the campus" do
+    visit new_admin_campus_space_path(@guarapuava)
+
+    assert_equal [ "Sem departamento", "Biblioteca" ], all("#space_department_id option").map(&:text)
+    assert_text "Só aparecem os departamentos deste campus."
+
+    visit new_admin_campus_space_path(@pato_branco)
+
+    assert_equal [ "Sem departamento", "Arquivo" ], all("#space_department_id option").map(&:text)
   end
 
   test "offers only the option without building for a campus without buildings" do

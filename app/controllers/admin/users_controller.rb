@@ -1,9 +1,9 @@
 class Admin::UsersController < Admin::BaseController
   before_action :set_user, only: [ :edit, :update ]
-  before_action :set_departments, only: [ :edit, :update ]
+  before_action :set_campi_with_departments, only: [ :edit, :update ]
 
   def index
-    @users = User.includes(:department).ordered_by_name
+    @users = User.includes(department: :campus).ordered_by_name
   end
 
   def edit
@@ -23,9 +23,10 @@ class Admin::UsersController < Admin::BaseController
       @user = User.find(params.expect(:id))
     end
 
-    # Lazy relation: only queried when the form is rendered, not on a successful redirect.
-    def set_departments
-      @departments = Department.sorted
+    # Lazy relation: only queried when the form is rendered, not on a successful redirect. A user may
+    # have a department of any campus until users are linked to campi and departments.
+    def set_campi_with_departments
+      @campi_with_departments = Campus.having_departments_ordered_by_name
     end
 
     # Only the department: the admin flag, name, e-mail and password are never changed from here.

@@ -17,6 +17,10 @@
         <dt class="text-gray-600"><%= t("admin.home.index.buildings") %></dt>
         <dd class="font-semibold text-dark"><%= summary.buildings_count %></dd>
       </div>
+      <div class="flex items-center justify-between gap-3 py-1.5">
+        <dt class="text-gray-600"><%= t("admin.home.index.departments") %></dt>
+        <dd class="font-semibold text-dark"><%= summary.departments_count %></dd>
+      </div>
     </dl>
 
     <% if summary.unavailable_spaces_count.positive? %>

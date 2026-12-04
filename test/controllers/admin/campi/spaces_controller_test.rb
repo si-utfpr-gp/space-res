@@ -31,7 +31,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "shows the building, the department and the approval of each space" do
-    department = create(:department, name: "Biblioteca")
+    department = create(:department, campus: @guarapuava, name: "Biblioteca")
     lab = create(:space, :requiring_approval, campus: @guarapuava, building: @bloco_b, department: department, name: "Laboratório")
     quadra = create(:space, campus: @guarapuava, name: "Quadra")
 
@@ -129,10 +129,10 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "does not run one query per space to list them" do
-    create(:space, :with_building, campus: @guarapuava, department: create(:department))
+    create(:space, :with_building, campus: @guarapuava, department: create(:department, campus: @guarapuava))
     get admin_campus_spaces_path(@guarapuava)
     queries_for_one = count_queries { get admin_campus_spaces_path(@guarapuava) }
-    3.times { create(:space, :with_building, campus: @guarapuava, department: create(:department)) }
+    3.times { create(:space, :with_building, campus: @guarapuava, department: create(:department, campus: @guarapuava)) }
 
     assert_equal queries_for_one, count_queries { get admin_campus_spaces_path(@guarapuava) }
   end
@@ -140,7 +140,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
   # Space page
 
   test "shows a space with all its data, breadcrumbs and actions" do
-    department = create(:department, name: "Biblioteca")
+    department = create(:department, campus: @guarapuava, name: "Biblioteca")
     usage_term = create(:usage_term, title: "Termo do laboratório")
     space = create(:space, :requiring_approval, campus: @guarapuava, building: @bloco_b, department: department,
                    usage_term: usage_term, name: "Laboratório B3", description: "20 computadores.\n1º andar.")
@@ -237,7 +237,9 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
   test "shows the new space form with the campus line and the fields in the order of the task" do
     create(:building, campus: @guarapuava, name: "Bloco A")
     create(:building, campus: @pato_branco, name: "Bloco V")
-    department = create(:department, name: "Biblioteca")
+    department = create(:department, campus: @guarapuava, name: "Biblioteca")
+    create(:department, campus: @guarapuava, name: "Assessoria de Comunicação")
+    create(:department, campus: @pato_branco, name: "Arquivo")
     usage_term = create(:usage_term, title: "Termo do laboratório")
 
     get new_admin_campus_space_path(@guarapuava)
@@ -265,9 +267,13 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[name='space[name]'][placeholder='Ex.: Laboratório de Informática B3']"
       assert_select "textarea[name='space[description]']"
       assert_select "select[name='space[department_id]']" do
+        assert_equal [ "Sem departamento", "Assessoria de Comunicação", "Biblioteca" ],
+                     css_select("select[name='space[department_id]'] > option").map { |option| option.text.strip }
         assert_select "option[value='']", text: "Sem departamento"
         assert_select "option[value='#{department.id}']", text: "Biblioteca"
+        assert_select "option", text: "Arquivo", count: 0
       end
+      assert_select ".space_department_id p", text: "Só aparecem os departamentos deste campus."
       assert_select "input[type='checkbox'][name='space[requires_approval]']:not([checked])"
       assert_select "label[for='space_requires_approval']", text: "A reserva precisa de aprovação"
       assert_select ".space_requires_approval p", text: /Sem departamento, só os administradores/
@@ -295,7 +301,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "creates a space in a building and shows a confirmation on the list" do
-    department = create(:department, name: "Biblioteca")
+    department = create(:department, campus: @guarapuava, name: "Biblioteca")
     usage_term = create(:usage_term)
 
     assert_difference("Space.count", 1) do
@@ -407,6 +413,28 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_field_error :usage_term_id, "Selecione um termo de uso cadastrado."
   end
 
+  test "rejects a department of another campus sent directly" do
+    department = create(:department, campus: @pato_branco, name: "Biblioteca")
+
+    assert_no_difference("Space.count") do
+      post admin_campus_spaces_path(@guarapuava), params: { space: { name: "Sala 1", description: "Térreo", department_id: department.id } }
+    end
+
+    assert_response :unprocessable_content
+    assert_field_error :department_id, "Selecione um departamento deste campus."
+  end
+
+  test "rejects moving a space to a department of another campus" do
+    space = create(:space, campus: @guarapuava, name: "Sala 1")
+    department = create(:department, campus: @pato_branco, name: "Biblioteca")
+
+    patch admin_campus_space_path(@guarapuava, space), params: { space: { department_id: department.id } }
+
+    assert_response :unprocessable_content
+    assert_field_error :department_id, "Selecione um departamento deste campus."
+    assert_nil space.reload.department
+  end
+
   test "rejects a blank approval flag sent directly" do
     assert_no_difference("Space.count") do
       post admin_campus_spaces_path(@guarapuava), params: { space: { name: "Sala 1", requires_approval: "" } }
@@ -445,7 +473,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
   # Editing
 
   test "shows the edit form with the current values" do
-    department = create(:department, name: "Biblioteca")
+    department = create(:department, campus: @guarapuava, name: "Biblioteca")
     space = create(:space, :requiring_approval, campus: @guarapuava, building: @bloco_b, department: department,
                    name: "Laboratório B3", description: "20 computadores.")
 
@@ -469,7 +497,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "updates a space and shows a confirmation on the list" do
-    department = create(:department, name: "Biblioteca")
+    department = create(:department, campus: @guarapuava, name: "Biblioteca")
     space = create(:space, campus: @guarapuava, building: @bloco_b, name: "Sala 1")
 
     patch admin_campus_space_path(@guarapuava, space), params: { space: { name: "Sala 2", building_id: "", department_id: department.id, requires_approval: "1" } }

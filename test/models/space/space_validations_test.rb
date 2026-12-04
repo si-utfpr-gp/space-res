@@ -149,6 +149,32 @@ class SpaceValidationsTest < ActiveSupport::TestCase
     assert_equal [ "Selecione um termo de uso cadastrado." ], space.errors[:usage_term]
   end
 
+  test "accepts a department of its campus" do
+    assert build(:space, campus: @campus, department: create(:department, campus: @campus)).valid?
+  end
+
+  test "rejects a department of another campus" do
+    space = build(:space, campus: @campus, department: create(:department, campus: create(:campus, name: "Pato Branco")))
+
+    assert_not space.valid?
+    assert_equal [ "Selecione um departamento deste campus." ], space.errors[:department]
+  end
+
+  test "rejects changing to a department of another campus" do
+    other_department = create(:department, campus: create(:campus, name: "Pato Branco"))
+
+    assert_not @space.update(department: other_department)
+    assert_equal [ "Selecione um departamento deste campus." ], @space.errors[:department]
+    assert_nil @space.reload.department
+  end
+
+  test "reports only the missing campus when the campus is missing and a department is chosen" do
+    space = build(:space, campus: nil, department: create(:department))
+
+    assert_not space.valid?
+    assert_equal [ :campus ], space.errors.attribute_names
+  end
+
   test "accepts an existing department and usage term" do
     assert build(:space, department: create(:department), usage_term: create(:usage_term)).valid?
   end

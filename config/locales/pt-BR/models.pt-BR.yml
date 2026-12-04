@@ -48,8 +48,11 @@ pt-BR:
         <<: *defaults
         buildings: Blocos
         spaces: Espaços
+        departments: Departamentos
       department:
         <<: *defaults
+        campus: Campus
+        campus_id: Campus
         users: Usuários
         spaces: Espaços
       space:

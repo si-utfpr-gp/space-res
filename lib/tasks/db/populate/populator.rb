@@ -74,8 +74,8 @@ module Db
     private
 
       def reset_records
-        # Spaces first, and users before departments: records in use cannot be destroyed.
-        [ Space, Building, Campus, User, Department, UsageTerm ].each(&:destroy_all)
+        # Spaces first, users before departments and campi last: records in use cannot be destroyed.
+        [ Space, Building, User, Department, Campus, UsageTerm ].each(&:destroy_all)
       end
 
       def seed_plans
@@ -84,7 +84,7 @@ module Db
       end
 
       def setup_users
-        department = Department.find_by!(name: DEMO_USER_DEPARTMENT)
+        department = Campus.find_by!(name: "Guarapuava").departments.find_by!(name: DEMO_USER_DEPARTMENT)
         User.create_with(name: "User Demo", password: "123456", password_confirmation: "123456", department: department)
             .find_or_create_by!(email_address: "demo@utfpr.edu.br")
 
@@ -105,7 +105,9 @@ module Db
       end
 
       def setup_departments
-        DEPARTMENTS.each { |name| Department.find_or_create_by!(name: name) }
+        campus = Campus.find_by!(name: "Guarapuava")
+
+        DEPARTMENTS.each { |name| campus.departments.find_or_create_by!(name: name) }
       end
 
       def setup_usage_terms
@@ -119,7 +121,7 @@ module Db
           campus.spaces.create!(
             space.except(:building, :department, :usage_term).merge(
               building: space[:building] && campus.buildings.find_by!(name: space[:building]),
-              department: space[:department] && Department.find_by!(name: space[:department]),
+              department: space[:department] && campus.departments.find_by!(name: space[:department]),
               usage_term: space[:usage_term] && UsageTerm.find_by!(title: space[:usage_term])
             )
           )

@@ -1,7 +1,8 @@
 <% provide :title, t(".title", name: @campus.name) %>
 <% provide :head_title, t(".title", name: @campus.name) %>
 <% provide :head_subtitle, t(".subtitle") %>
-<% presenter = Admin::CampusOverviewPresenter.new(space_counts: @space_counts, building_names: @building_names) %>
+<% presenter = Admin::CampusOverviewPresenter.new(space_counts: @space_counts, building_names: @building_names,
+                                                  departments_count: @departments_count) %>
 
 <div class="space-y-4 sm:space-y-6">
   <%= render "actions", campus: @campus %>
@@ -17,6 +18,10 @@
                             count: presenter.buildings_count, description: presenter.buildings_summary,
                             index_path: admin_campus_buildings_path(@campus), index_label: t(".buildings_summary.view_all_html"),
                             new_path: new_admin_campus_building_path(@campus), new_label: t(".buildings_summary.new_html") %>
+      <%= render "summary", id: "departments_summary", title: t(".departments_summary.title"), icon_name: :users,
+                            count: presenter.departments_count, description: presenter.departments_summary,
+                            index_path: admin_campus_departments_path(@campus), index_label: t(".departments_summary.view_all_html"),
+                            new_path: new_admin_campus_department_path(@campus), new_label: t(".departments_summary.new_html") %>
     </ul>
   </section>
 

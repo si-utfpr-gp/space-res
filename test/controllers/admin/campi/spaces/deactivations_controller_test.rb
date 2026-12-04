@@ -29,7 +29,7 @@ class Admin::Campi::Spaces::DeactivationsControllerTest < ActionDispatch::Integr
   end
 
   test "keeps all the data of a space when it is deactivated" do
-    department = create(:department)
+    department = create(:department, campus: @campus)
     space = create(:space, :requiring_approval, :with_building, campus: @campus, department: department, name: "Laboratório",
                    description: "20 computadores.")
 

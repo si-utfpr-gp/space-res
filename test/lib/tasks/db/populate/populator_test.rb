@@ -10,7 +10,7 @@ class Db::PopulatorTest < ActiveSupport::TestCase
   end
 
   test "replaces the campi with the Guarapuava campus" do
-    create(:campus, name: "Pato Branco")
+    create(:department, campus: create(:campus, name: "Pato Branco"))
 
     assert_output(/Database populated/) { Db::Populator.new.call }
 
@@ -32,6 +32,7 @@ class Db::PopulatorTest < ActiveSupport::TestCase
     assert_output(/Database populated/) { Db::Populator.new.call }
 
     assert_equal 25, Department.count
+    assert_equal [ "Guarapuava" ], Department.includes(:campus).map { |department| department.campus.name }.uniq
     assert_not Department.exists?(name: "Departamento de Física")
     assert Department.exists?(name: "Departamento Acadêmico de Engenharia")
     assert Department.exists?(name: "Núcleo de Acompanhamento Psicopedagógico e Assistência Estudantil")
@@ -41,8 +42,9 @@ class Db::PopulatorTest < ActiveSupport::TestCase
   test "links the demo user to the TSI course coordination and keeps the admin without department" do
     assert_output(/Database populated/) { Db::Populator.new.call }
 
-    assert_equal "Coordenação do Curso de Tecnologia em Sistemas para a Internet",
-                 User.find_by!(email_address: "demo@utfpr.edu.br").department.name
+    department = User.find_by!(email_address: "demo@utfpr.edu.br").department
+    assert_equal [ "Guarapuava", "Coordenação do Curso de Tecnologia em Sistemas para a Internet" ],
+                 [ department.campus.name, department.name ]
     assert_nil User.find_by!(email_address: "admin@utfpr.edu.br").department
   end
 
@@ -90,7 +92,7 @@ class Db::PopulatorTest < ActiveSupport::TestCase
 
     lab = Space.find_by!(name: "Laboratório de Informática C3")
     assert lab.requires_approval?
-    assert_equal "Coordenadoria de Tecnologia da Informação", lab.department.name
+    assert_equal [ "Guarapuava", "Coordenadoria de Tecnologia da Informação" ], [ lab.department.campus.name, lab.department.name ]
     assert_equal "Termo de uso do laboratório de informática", lab.usage_term.title
 
     auditorium = Space.find_by!(name: "Auditório")
