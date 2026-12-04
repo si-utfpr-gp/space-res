@@ -9,7 +9,7 @@ class ManageSpacesOnPhoneTest < ApplicationSystemTestCase
     sign_in_as create(:user, :admin)
     @campus = create(:campus, name: "Guarapuava")
     @building = create(:building, campus: @campus, name: "Bloco B")
-    @department = create(:department, name: LONG_DEPARTMENT)
+    @department = create(:department, campus: @campus, name: LONG_DEPARTMENT)
     page.current_window.resize_to(320, 640)
   end
 
