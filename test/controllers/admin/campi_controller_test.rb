@@ -60,6 +60,21 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "summarizes the departments of the campus after the buildings" do
+    create_list(:department, 2, campus: @campus)
+    create(:department)
+
+    get admin_campus_path(@campus)
+
+    assert_select "#departments_summary" do
+      assert_select "p", text: "2"
+      assert_select "p", text: "Respondem pelos espaços e liberam as reservas."
+      assert_select "a[href='#{admin_campus_departments_path(@campus)}']", text: "Ver todos os departamentos"
+      assert_select "a[href='#{new_admin_campus_department_path(@campus)}']", text: "Cadastrar departamento"
+    end
+    assert_equal %w[ spaces_summary buildings_summary departments_summary ], css_select("main li article").map { |summary| summary["id"] }
+  end
+
   test "lists the unavailable spaces of the campus with the reason" do
     building = create(:building, campus: @campus, name: "Bloco B")
     space = create(:space, :unavailable, campus: @campus, building: building, name: "Sala B102")
@@ -92,6 +107,7 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#spaces_summary p", text: "Nenhum espaço cadastrado."
     assert_select "#buildings_summary p", text: "Nenhum bloco cadastrado."
+    assert_select "#departments_summary p", text: "Nenhum departamento cadastrado."
     assert_select "#unavailable_spaces p", text: "Nenhum espaço indisponível."
   end
 
@@ -222,6 +238,18 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_campus_path(@campus)
     follow_redirect!
     assert_alert_toast "Não é possível excluir o campus porque ele tem espaços cadastrados. Exclua-os antes."
+  end
+
+  test "refuses to delete a campus that has departments and stays on its page" do
+    create(:department, campus: @campus)
+
+    assert_no_difference([ "Campus.count", "Department.count" ]) do
+      delete admin_campus_path(@campus)
+    end
+
+    assert_redirected_to admin_campus_path(@campus)
+    follow_redirect!
+    assert_alert_toast "Não é possível excluir o campus porque ele tem departamentos cadastrados. Exclua-os antes."
   end
 
   test "responds not found for a campus that does not exist" do

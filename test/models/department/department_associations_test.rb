@@ -1,8 +1,9 @@
 require "test_helper"
 
 class DepartmentAssociationsTest < ActiveSupport::TestCase
-  subject { create(:department) }
+  subject { build(:department) }
 
+  should belong_to(:campus)
   should have_many(:users).dependent(:restrict_with_error)
   should have_many(:spaces).dependent(:restrict_with_error)
 

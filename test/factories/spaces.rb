@@ -1,6 +1,8 @@
 FactoryBot.define do
   factory :space do
-    campus
+    # A space with a department sits in the campus of that department.
+    department { nil }
+    campus { department&.campus || association(:campus) }
     sequence(:name) { |n| "Sala #{n}" }
     description { Faker::Lorem.sentence }
 

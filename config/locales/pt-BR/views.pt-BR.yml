@@ -33,6 +33,7 @@ pt-BR:
           overview: Visão geral
           spaces: Espaços
           buildings: Blocos
+          departments: Departamentos
     page:
       breadcrumbs:
         label: Trilha de navegação
@@ -131,6 +132,7 @@ pt-BR:
         no_campi: Nenhum campus cadastrado.
         spaces: Espaços
         buildings: Blocos
+        departments: Departamentos
         unavailable_spaces:
           one: 1 espaço indisponível
           other: "%{count} espaços indisponíveis"
@@ -164,6 +166,12 @@ pt-BR:
           empty: Nenhum bloco cadastrado.
           view_all_html: Ver todos<span class="sr-only"> os blocos</span>
           new_html: Cadastrar<span class="sr-only"> bloco</span>
+        departments_summary:
+          title: Departamentos
+          description: Respondem pelos espaços e liberam as reservas.
+          empty: Nenhum departamento cadastrado.
+          view_all_html: Ver todos<span class="sr-only"> os departamentos</span>
+          new_html: Cadastrar<span class="sr-only"> departamento</span>
         unavailable_spaces:
           title: Espaços indisponíveis
           description: Aparecem na reserva, mas não podem ser reservados até voltarem a ficar disponíveis.
@@ -207,6 +215,29 @@ pt-BR:
           success: Bloco atualizado com sucesso.
         destroy:
           success: Bloco excluído com sucesso.
+      departments:
+        index:
+          title: Departamentos
+          subtitle: Gerencie os departamentos do campus %{campus}, que respondem pelos espaços e liberam as reservas.
+          breadcrumb: Departamentos
+          new: Novo departamento
+          empty: Nenhum departamento cadastrado neste campus.
+          actions: Ações
+          confirm_destroy: Excluir o departamento %{name}?
+        new:
+          title: Novo departamento
+          subtitle: Preencha as informações do novo departamento do campus %{campus}.
+          breadcrumb: Novo
+        edit:
+          title: Editar departamento
+          subtitle: Altere as informações do departamento do campus %{campus}.
+          breadcrumb: Editar
+        create:
+          success: Departamento cadastrado com sucesso.
+        update:
+          success: Departamento atualizado com sucesso.
+        destroy:
+          success: Departamento excluído com sucesso.
       spaces:
         confirm_destroy: Excluir o espaço %{name}? A exclusão não pode ser desfeita. Para só tirar o espaço de uso, desative-o na página do espaço.
         confirm_deactivation: Desativar o espaço %{name}? Ele deixará de aparecer na reserva. Para impedir as reservas só por um tempo, use "Marcar como indisponível".
@@ -265,6 +296,7 @@ pt-BR:
           breadcrumb: Editar
         form:
           building_hint: Só aparecem os blocos deste campus. Escolha "Sem bloco" para espaços fora de blocos, como a quadra e o planetário.
+          department_hint: Só aparecem os departamentos deste campus.
           approval_hint: Com departamento responsável, os usuários do departamento liberam as reservas. Sem departamento, só os administradores.
           usage_term_hint: Quem reservar o espaço precisará aceitar este termo.
         create:
@@ -294,29 +326,6 @@ pt-BR:
             success: Espaço desativado. Ele deixa de aparecer na reserva.
           destroy:
             success: Espaço reativado. Ele volta a aparecer na reserva e pode ser reservado.
-    departments:
-      index:
-        title: Departamentos
-        subtitle: Gerencie os departamentos que respondem pelos espaços e liberam as reservas.
-        breadcrumb: Departamentos
-        new: Novo departamento
-        empty: Nenhum departamento cadastrado.
-        actions: Ações
-        confirm_destroy: Excluir o departamento %{name}?
-      new:
-        title: Novo departamento
-        subtitle: Preencha as informações do novo departamento.
-        breadcrumb: Novo
-      edit:
-        title: Editar departamento
-        subtitle: Altere as informações do departamento.
-        breadcrumb: Editar
-      create:
-        success: Departamento cadastrado com sucesso.
-      update:
-        success: Departamento atualizado com sucesso.
-      destroy:
-        success: Departamento excluído com sucesso.
     usage_terms:
       confirm_destroy: Excluir o termo %{title}?
       index:
@@ -343,6 +352,7 @@ pt-BR:
       destroy:
         success: Termo de uso excluído com sucesso.
     users:
+      department_with_campus: "%{department} (%{campus})"
       index:
         title: Usuários
         subtitle: Veja os usuários do sistema e defina o departamento de cada um.

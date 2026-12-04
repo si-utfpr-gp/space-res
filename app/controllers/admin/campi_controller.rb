@@ -7,6 +7,7 @@ class Admin::CampiController < Admin::BaseController
   def show
     @space_counts = @campus.spaces.counts_by_status
     @building_names = @campus.buildings.ordered_by_name.pluck(:name)
+    @departments_count = @campus.departments.count
     @unavailable_spaces = @campus.spaces.unavailable.ordered_by_campus_building_and_name
   end
 

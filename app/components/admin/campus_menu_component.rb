@@ -3,7 +3,7 @@
 # The side menu of the pages of one campus: the way back to the entry, the campus selector and the
 # sections of the campus.
 class Admin::CampusMenuComponent < ViewComponent::Base
-  SECTIONS = { overview: :gauge, spaces: :door, buildings: :building_office }.freeze
+  SECTIONS = { overview: :gauge, spaces: :door, buildings: :building_office, departments: :users }.freeze
 
   def initialize(campus:, campi:, section:)
     @campus = campus
@@ -35,6 +35,7 @@ class Admin::CampusMenuComponent < ViewComponent::Base
     when :overview then admin_campus_path(campus)
     when :spaces then admin_campus_spaces_path(campus)
     when :buildings then admin_campus_buildings_path(campus)
+    when :departments then admin_campus_departments_path(campus)
     else raise ArgumentError, "Unknown campus section: #{section.inspect}"
     end
   end
