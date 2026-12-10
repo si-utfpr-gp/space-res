@@ -34,7 +34,7 @@ class Admin::Campi::SpacesControllerAccessTest < ActionDispatch::IntegrationTest
   end
 
   test "denies users of the department that answers for the space" do
-    department = create(:department)
+    department = create(:department, campus: @space.campus)
     @space.update!(department: department)
     sign_in create(:user, department: department)
 

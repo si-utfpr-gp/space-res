@@ -16,11 +16,11 @@ class ManageUsersOnPhoneTest < ApplicationSystemTestCase
   test "fits long names, e-mails and departments on a 320px wide screen" do
     create(:user, name: "Maria Aparecida dos Santos Albuquerque Ferreira",
                   email_address: "maria.aparecida.santos.albuquerque@utfpr.edu.br",
-                  department: create(:department, name: LONGEST_DEPARTMENT))
+                  department: create(:department, campus: create(:campus, name: "Campo Mourão"), name: LONGEST_DEPARTMENT))
     visit admin_users_path
 
     within("tbody tr", text: "Maria Aparecida") do
-      assert_text LONGEST_DEPARTMENT
+      assert_text "#{LONGEST_DEPARTMENT} (Campo Mourão)"
       assert_link "Editar"
     end
     assert_operator page.evaluate_script("document.querySelector('table').getBoundingClientRect().right"),

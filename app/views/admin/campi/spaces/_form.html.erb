@@ -8,7 +8,8 @@
                autofocus: true, hint: t(".building_hint") %>
   <%= f.input :name, placeholder: true %>
   <%= f.input :description, type: :textarea, rows: 3, placeholder: true %>
-  <%= f.select :department_id, departments.pluck(:name, :id), { include_blank: t("admin.campi.spaces.no_department") } %>
+  <%= f.select :department_id, departments.pluck(:name, :id), { include_blank: t("admin.campi.spaces.no_department") },
+               hint: t(".department_hint") %>
   <%= f.checkbox :requires_approval, hint: t(".approval_hint") %>
   <%= f.select :usage_term_id, usage_terms.pluck(:title, :id), { include_blank: t("admin.campi.spaces.no_usage_term") },
                hint: t(".usage_term_hint") %>

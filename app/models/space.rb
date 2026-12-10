@@ -33,6 +33,7 @@ class Space < ApplicationRecord
   # A blank value from a hand-made request becomes nil, which the column refuses.
   validates :requires_approval, inclusion: { in: [ true, false ] }
   validate :building_belongs_to_campus, if: -> { building_id_changed? || campus_id_changed? }
+  validate :department_belongs_to_campus, if: -> { department_id_changed? || campus_id_changed? }
   validates :unavailability_reason, presence: true, length: { maximum: UNAVAILABILITY_REASON_MAX_LENGTH }, if: :unavailable?
 
   # The reason only means something while the space is unavailable.
@@ -78,6 +79,12 @@ class Space < ApplicationRecord
       return if building.nil? || campus.nil? || building.campus_id == campus_id
 
       errors.add(:building, :other_campus)
+    end
+
+    def department_belongs_to_campus
+      return if department.nil? || campus.nil? || department.campus_id == campus_id
+
+      errors.add(:department, :other_campus)
     end
 
     def forget_unavailability_reason

@@ -1,4 +1,4 @@
-<%# locals: (user:, departments:) %>
+<%# locals: (user:, campi_with_departments:) %>
 <%= form_with model: [ :admin, user ], class: "rounded-xl border border-gray-200 bg-white p-4 sm:p-6" do |f| %>
   <dl class="mb-4 space-y-3 text-sm">
     <div>
@@ -11,8 +11,8 @@
     </div>
   </dl>
 
-  <%= f.select :department_id, departments.pluck(:name, :id), { include_blank: t(".no_department") },
-               autofocus: true, hint: t(".department_hint") %>
+  <%= f.grouped_collection_select :department_id, campi_with_departments, :departments, :name, :id, :name,
+                                  { include_blank: t(".no_department") }, autofocus: true, hint: t(".department_hint") %>
 
   <div class="mt-6 flex flex-col-reverse gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:justify-between">
     <%= link_to t("actions.cancel"), admin_users_path, class: "btn btn-md btn-outline w-full no-underline sm:w-auto" %>

@@ -20,6 +20,14 @@ class Admin::CampusMenuComponentTest < ViewComponent::TestCase
     assert_selector "a[href='#{admin_campus_path(@guarapuava)}']", text: "Visão geral"
     assert_selector "a[href='#{admin_campus_spaces_path(@guarapuava)}']", text: "Espaços"
     assert_selector "a[href='#{admin_campus_buildings_path(@guarapuava)}']", text: "Blocos"
+    assert_selector "a[href='#{admin_campus_departments_path(@guarapuava)}']", text: "Departamentos"
+  end
+
+  test "lists departments after buildings" do
+    render_menu(section: :overview)
+
+    assert_equal [ "Visão geral", "Espaços", "Blocos", "Departamentos" ],
+                 page.all("nav > ul:first-of-type a").map { |link| link.text.squish }
   end
 
   test "marks the current section" do
@@ -41,6 +49,13 @@ class Admin::CampusMenuComponentTest < ViewComponent::TestCase
     render_menu(section: :spaces)
 
     assert_selector "details#campus_selector a[href='#{admin_campus_spaces_path(@pato_branco)}']", text: "Pato Branco", visible: :all
+  end
+
+  test "marks the departments section and opens another campus on its departments" do
+    render_menu(section: :departments)
+
+    assert_selector "a.active[aria-current='page']", count: 1, text: "Departamentos"
+    assert_selector "details#campus_selector a[href='#{admin_campus_departments_path(@pato_branco)}']", text: "Pato Branco", visible: :all
   end
 
   test "opens another campus on the overview from the overview" do

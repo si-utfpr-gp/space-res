@@ -42,9 +42,23 @@ class Admin::CampusOverviewPresenterTest < ActiveSupport::TestCase
     assert_equal "Nenhum bloco cadastrado.", overview.buildings_summary
   end
 
+  test "tells what the departments do" do
+    overview = presenter(departments_count: 25)
+
+    assert_equal 25, overview.departments_count
+    assert_equal "Respondem pelos espaços e liberam as reservas.", overview.departments_summary
+  end
+
+  test "tells when there are no departments" do
+    overview = presenter(departments_count: 0)
+
+    assert_equal 0, overview.departments_count
+    assert_equal "Nenhum departamento cadastrado.", overview.departments_summary
+  end
+
   private
 
-    def presenter(space_counts: {}, building_names: [])
-      Admin::CampusOverviewPresenter.new(space_counts:, building_names:)
+    def presenter(space_counts: {}, building_names: [], departments_count: 0)
+      Admin::CampusOverviewPresenter.new(space_counts:, building_names:, departments_count:)
     end
 end

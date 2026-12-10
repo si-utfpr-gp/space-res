@@ -1,5 +1,5 @@
 <%# locals: (user:) %>
-<% department_name = user.department&.name || t("admin.users.index.no_department") %>
+<% department_name = Admin::UserPresenter.new(user).department_name %>
 <tr id="<%= dom_id(user) %>">
   <td class="px-4 py-3">
     <div class="flex flex-wrap items-center gap-2">

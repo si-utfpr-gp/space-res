@@ -22,9 +22,11 @@ pt-BR:
           restrict_dependent_destroy:
             has_many: Não é possível excluir o departamento porque ele tem %{record} vinculados. Troque ou remova o departamento desses %{record} antes.
           attributes:
+            campus:
+              required: Selecione o campus.
             name:
               blank: Informe o nome do departamento.
-              taken: Já existe um departamento cadastrado com este nome.
+              taken: Já existe um departamento com este nome neste campus.
         space:
           attributes:
             campus:
@@ -34,6 +36,7 @@ pt-BR:
               other_campus: Selecione um bloco deste campus.
             department:
               blank: Selecione um departamento cadastrado.
+              other_campus: Selecione um departamento deste campus.
             usage_term:
               blank: Selecione um termo de uso cadastrado.
             name:

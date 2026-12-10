@@ -50,7 +50,7 @@ class Admin::Campi::SpacesController < Admin::Campi::BaseController
     # Lazy relations: only queried when a form is rendered, not on a successful redirect.
     def set_form_options
       @buildings = @campus.buildings.ordered_by_name
-      @departments = Department.sorted
+      @departments = @campus.departments.ordered_by_name
       @usage_terms = UsageTerm.ordered_by_title
     end
 
