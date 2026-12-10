@@ -51,16 +51,16 @@ class Admin::Campi::DepartmentsControllerAccessTest < ActionDispatch::Integratio
     end
   end
 
-  test "denies a user who may not manage the campus in the URL" do
+  test "denies every action when the user cannot manage the campus in the URL" do
     sign_in create(:user, :admin)
     AdminPolicy.any_instance.stubs(:manage_campus?).with(@campus).returns(false)
 
-    get admin_campus_departments_path(@campus)
-    assert_response :forbidden
+    each_departments_request do |method, path, params|
+      public_send(method, path, params: params)
 
-    patch admin_campus_department_path(@campus, @department), params: { department: { name: "Arquivo" } }
-    assert_response :forbidden
-    assert_departments_unchanged
+      assert_response :forbidden, "#{method.upcase} #{path}"
+      assert_departments_unchanged
+    end
   end
 
   private
