@@ -16,6 +16,7 @@ SR-UTFPR is an academic environment management and scheduling system. The platfo
 
 - Ana Clara Novak 
 - Gabriel Henrique Ribas (https://github.com/GabrielHenriqueRibas)
+- Guilherme Bondezan (https://github.com/guibndz)
 
 ### License
 
