@@ -1,8 +1,8 @@
 # #119: PostgreSQL e fuso horário
 
-- **Situação:** implementada e verificada localmente; aguardando a aprovação do autor para o envio ao GitHub.
+- **Situação:** PR #161 aberto para a `ambientesutf`; aguardando o merge.
 - **Branch:** `feat/LuizGustavoSantiagoo/119-postgresql-e-fuso-horario`, a partir da `ambientesutf`.
-- **PR:** ainda não aberto.
+- **PR:** #161, aberto em 2026-12-24.
 - **Requisitos:** RNF01; stack da seção 8 da especificação.
 
 ## Objetivo
@@ -11,7 +11,7 @@ Trocar o SQLite pelo PostgreSQL em desenvolvimento, teste e CI, e usar o fuso `A
 
 ## Critérios de aceitação
 
-- [ ] Desenvolvimento, teste e CI rodam em PostgreSQL (falta a primeira execução do CI, que depende do envio).
+- [x] Desenvolvimento, teste e CI rodam em PostgreSQL.
 - [x] A suíte existente passa no novo banco.
 - [x] O fuso da aplicação é `America/Sao_Paulo`.
 
@@ -44,7 +44,7 @@ Fora do escopo: tabelas novas e implantação em produção.
 - [x] 5. Trocar a gem `sqlite3` por `pg`, ajustar o `database.yml` e adicionar o PostgreSQL ao Docker local.
 - [x] 6. Recriar o banco pelas migrations, rodar a suíte e corrigir o que quebrar.
 - [x] 7. Adicionar o PostgreSQL aos dois jobs de teste do CI.
-- [ ] 8. Mostrar o resultado ao autor e, com a aprovação, enviar e abrir o PR para a `ambientesutf`.
+- [x] 8. Mostrar o resultado ao autor e, com a aprovação, enviar e abrir o PR para a `ambientesutf`.
 
 ## Registro do que foi feito
 
@@ -57,7 +57,7 @@ Fora do escopo: tabelas novas e implantação em produção.
 | 2026-12-24 | Fuso configurado em `config/application.rb` | Os 2 testes passaram; suíte no SQLite com 547 testes, 0 falhas |
 | 2026-12-24 | Gem `sqlite3` trocada por `pg`; `config/database.yml`, `Dockerfile` e Docker local ajustados | A conexão usa as variáveis `PGHOST`, `PGUSER` e `PGPASSWORD`, sem senha no repositório |
 | 2026-12-24 | Banco recriado pelas migrations | `db/schema.rb` com chaves estrangeiras `bigint` e as expressões no formato do PostgreSQL |
-| 2026-12-24 | Serviço PostgreSQL 18 nos dois jobs de teste do CI | Ainda não executado no GitHub |
+| 2026-12-24 | Serviço PostgreSQL 18 nos dois jobs de teste do CI | Executado no PR #161: todos os jobs passaram |
 | 2026-12-24 | Dados de exemplo recriados com `db:populate` | 2 usuários e 7 espaços |
 
 ## Problemas encontrados
