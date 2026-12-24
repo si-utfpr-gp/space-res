@@ -34,7 +34,7 @@ class SpaceConstraintsTest < ActiveSupport::TestCase
   test "database rejects an unknown status" do
     space = create(:space)
 
-    assert_raises(ActiveRecord::StatementInvalid) { Space.where(id: space.id).update_all(status: "closed") }
+    assert_check_violation { Space.where(id: space.id).update_all(status: "closed") }
     assert space.reload.available?
   end
 
@@ -42,10 +42,10 @@ class SpaceConstraintsTest < ActiveSupport::TestCase
     available = create(:space)
     unavailable = create(:space, :unavailable)
 
-    assert_raises(ActiveRecord::StatementInvalid) { Space.where(id: available.id).update_all(status: "unavailable") }
-    assert_raises(ActiveRecord::StatementInvalid) { Space.where(id: available.id).update_all(unavailability_reason: "Sala em reforma") }
-    assert_raises(ActiveRecord::StatementInvalid) { Space.where(id: unavailable.id).update_all(unavailability_reason: nil) }
-    assert_raises(ActiveRecord::StatementInvalid) { Space.where(id: unavailable.id).update_all(status: "deactivated") }
+    assert_check_violation { Space.where(id: available.id).update_all(status: "unavailable") }
+    assert_check_violation { Space.where(id: available.id).update_all(unavailability_reason: "Sala em reforma") }
+    assert_check_violation { Space.where(id: unavailable.id).update_all(unavailability_reason: nil) }
+    assert_check_violation { Space.where(id: unavailable.id).update_all(status: "deactivated") }
   end
 
   test "database rejects a repeated name in the same building, ignoring letter case" do
@@ -82,4 +82,11 @@ class SpaceConstraintsTest < ActiveSupport::TestCase
 
     assert build(:space, campus: space.campus, name: "Sala 101").save!(validate: false)
   end
+
+  private
+
+    # The savepoint keeps the test transaction usable: PostgreSQL refuses every command after an error.
+    def assert_check_violation(&update)
+      assert_raises(ActiveRecord::CheckViolation) { Space.transaction(requires_new: true, &update) }
+    end
 end

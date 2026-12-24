@@ -57,3 +57,17 @@ Registro das issues concluídas, usado como base para o texto do TCC 2.
 **Desvios em relação ao plano:** nenhum.
 
 **Verificação:** a issue continha apenas documentação e não teve testes automatizados. Um script conferiu que o documento tem uma seção para cada conceito do primeiro critério de aceitação, que todas as colunas e tabelas do `db/schema.rb` aparecem na comparação, que os requisitos da issue são citados e que nenhuma tabela nova tem coluna de campus. O diagrama foi renderizado com a ferramenta oficial do Mermaid, e uma revisão independente conferiu o documento contra a especificação e as decisões do autor.
+
+## #119 — PostgreSQL e fuso horário
+
+**O que foi implementado:** o SQLite foi substituído pelo PostgreSQL 18 em desenvolvimento, teste e integração contínua, e a aplicação passou a usar o fuso `America/Sao_Paulo`. A configuração de produção foi ajustada, sem implantação. O detalhamento está em `issues/119-postgresql-e-fuso-horario.md`.
+
+**Decisões técnicas**
+
+- O SQLite não foi mantido em paralelo, para que desenvolvimento, teste e produção usem o mesmo banco.
+- O endereço, o usuário e a senha do banco vêm de variáveis de ambiente, sem senha de produção no repositório.
+- O esquema foi gerado de novo pelas migrations existentes; nenhuma tabela foi criada.
+
+**Desvios em relação ao plano:** nenhum.
+
+**Verificação:** dois testes novos conferem o fuso. A suíte que já existia no repositório foi executada antes e depois da troca, sem falhas: 545 testes comuns e 85 de sistema. Dois testes de restrição do banco precisaram de ajuste, porque o PostgreSQL recusa novos comandos depois de um erro na mesma transação.
