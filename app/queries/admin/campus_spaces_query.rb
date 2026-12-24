@@ -1,7 +1,7 @@
 # The spaces of the campus of the filters, for its listing, in building and name order, narrowed by
 # the filters. The campus comes only from the filters, the same one they checked the building
 # against. Building and status are filtered in SQL; the name is compared in Ruby with
-# ComparableName, so case and accents are ignored on SQLite as well. Preloads the campus, the
+# ComparableName, so case and accents are ignored. Preloads the campus, the
 # building and the department, which the listing shows.
 class Admin::CampusSpacesQuery
   def initialize(filters:)

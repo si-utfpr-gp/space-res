@@ -11,6 +11,9 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[8.1].define(version: 2026_12_04_133033) do
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "pg_catalog.plpgsql"
+
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.string "name", null: false
     t.text "body"
@@ -50,7 +53,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_133033) do
   end
 
   create_table "buildings", force: :cascade do |t|
-    t.integer "campus_id", null: false
+    t.bigint "campus_id", null: false
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -68,12 +71,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_133033) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "campus_id", null: false
+    t.bigint "campus_id", null: false
     t.index ["campus_id", "name"], name: "index_departments_on_campus_id_and_name", unique: true
   end
 
   create_table "sessions", force: :cascade do |t|
-    t.integer "user_id", null: false
+    t.bigint "user_id", null: false
     t.string "token"
     t.string "ip_address"
     t.string "user_agent"
@@ -83,10 +86,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_133033) do
   end
 
   create_table "spaces", force: :cascade do |t|
-    t.integer "campus_id", null: false
-    t.integer "building_id"
-    t.integer "department_id"
-    t.integer "usage_term_id"
+    t.bigint "campus_id", null: false
+    t.bigint "building_id"
+    t.bigint "department_id"
+    t.bigint "usage_term_id"
     t.string "name", null: false
     t.text "description", null: false
     t.boolean "requires_approval", default: false, null: false
@@ -94,20 +97,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_133033) do
     t.string "unavailability_reason"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "building_id, LOWER(name)", name: "index_spaces_on_building_id_and_lower_name", unique: true
-    t.index "campus_id, LOWER(name)", name: "index_spaces_on_campus_id_and_lower_name_without_building", unique: true, where: "building_id IS NULL"
+    t.index "building_id, lower((name)::text)", name: "index_spaces_on_building_id_and_lower_name", unique: true
+    t.index "campus_id, lower((name)::text)", name: "index_spaces_on_campus_id_and_lower_name_without_building", unique: true, where: "(building_id IS NULL)"
     t.index ["campus_id"], name: "index_spaces_on_campus_id"
     t.index ["department_id"], name: "index_spaces_on_department_id"
     t.index ["usage_term_id"], name: "index_spaces_on_usage_term_id"
-    t.check_constraint "(status = 'unavailable') = (unavailability_reason IS NOT NULL)", name: "spaces_unavailability_reason_matches_status"
-    t.check_constraint "status IN ('available', 'unavailable', 'deactivated')", name: "spaces_status_known"
+    t.check_constraint "(status::text = 'unavailable'::text) = (unavailability_reason IS NOT NULL)", name: "spaces_unavailability_reason_matches_status"
+    t.check_constraint "status::text = ANY (ARRAY['available'::character varying, 'unavailable'::character varying, 'deactivated'::character varying]::text[])", name: "spaces_status_known"
   end
 
   create_table "usage_terms", force: :cascade do |t|
     t.string "title", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index "LOWER(title)", name: "index_usage_terms_on_lower_title", unique: true
+    t.index "lower((title)::text)", name: "index_usage_terms_on_lower_title", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -117,7 +120,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_133033) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "admin", default: false, null: false
-    t.integer "department_id"
+    t.bigint "department_id"
     t.index ["department_id"], name: "index_users_on_department_id"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end

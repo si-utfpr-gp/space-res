@@ -3,7 +3,6 @@ require "test_helper"
 class UsageTermValidationsTest < ActiveSupport::TestCase
   subject { @usage_term }
   setup do
-    # SQLite's LOWER() only folds ASCII letters, so the matcher's swapped case needs an ASCII title.
     @usage_term = create(:usage_term, title: "Termo da Quadra")
   end
 
