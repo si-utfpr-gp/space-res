@@ -31,3 +31,29 @@ Registro das issues concluídas, usado como base para o texto do TCC 2.
 **Desvios em relação ao plano:** nenhum.
 
 **Verificação:** a issue continha apenas documentação e não teve testes automatizados. Um comando conferiu a presença dos requisitos RF01 a RF20 no documento, as tabelas foram comparadas com a seção 2, as regras de negócio e o Quadro 3.3 da especificação, a sintaxe do diagrama foi validada, e uma revisão independente conferiu o documento contra a especificação.
+
+## #118 — Modelo de domínio
+
+**O que foi implementado:** o documento `modelo-de-dominio.md` define as entidades de um campus, os dados de cada uma e as relações entre elas, em um diagrama de entidades em Mermaid e em uma seção por conceito. Uma tabela compara o modelo com o banco atual e dá a cada tabela e coluna a decisão de manter, alterar ou remover. Nenhuma migration foi feita; o esquema é a #120.
+
+**Decisões técnicas**
+
+- O modelo cobre um campus só, como o TCC aprovado. O orientador sugeriu levar o sistema a vários campi; como ainda não está confirmado que isso deve ser feito, o autor decidiu, em 2026-12-24, deixar o multicampi para o final. As tabelas novas não têm coluna de campus, para não fechar essa possibilidade.
+- A estrutura por campus que a equipe já tinha (tabela de campi e coluna do campus em blocos, espaços e departamentos) foi mantida, com um campus cadastrado, para não reescrever as telas administrativas existentes.
+- O perfil é um campo só, com três níveis cumulativos. Duas marcas separadas criariam combinações ambíguas, e uma tabela de tipos seria desnecessária para três níveis fixos.
+- Ambiente e subambiente ficam na mesma tabela; o subambiente aponta para o ambiente.
+- Os períodos de aula são uma lista fixa no código, como o repositório já fazia; só o horário institucional é tabela.
+- A solicitação guarda o primeiro e o último período, já que os períodos são consecutivos do mesmo turno, e a decisão vigente; o histórico de decisões fica na auditoria.
+
+**Desvios em relação ao TCC, decididos pelo autor entre 2026-12-22 e 2026-12-24**
+
+- Editar os parâmetros de um espaço vale para as solicitações em análise, com um aviso antes de salvar. A RN13 diz o contrário; guardar uma cópia dos parâmetros e do termo em cada solicitação foi considerado pesado demais.
+- Há vários termos de uso, e cada ambiente tem o seu, obrigatório. O subambiente usa o do ambiente.
+- Cada edição de termo gera uma versão imutável, usada só para a auditoria, e a solicitação aponta para a versão aceita.
+- O departamento fica na base, sem efeito nas regras.
+
+**Ajustes do código da equipe ao TCC:** saem a liberação por departamento, a aprovação opcional e a situação "indisponível"; o espaço fica só ativo ou inativo.
+
+**Desvios em relação ao plano:** nenhum.
+
+**Verificação:** a issue continha apenas documentação e não teve testes automatizados. Um script conferiu que o documento tem uma seção para cada conceito do primeiro critério de aceitação, que todas as colunas e tabelas do `db/schema.rb` aparecem na comparação, que os requisitos da issue são citados e que nenhuma tabela nova tem coluna de campus. O diagrama foi renderizado com a ferramenta oficial do Mermaid, e uma revisão independente conferiu o documento contra a especificação e as decisões do autor.
