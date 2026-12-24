@@ -1,6 +1,6 @@
 # #119: PostgreSQL e fuso horário
 
-- **Situação:** PR #161 aberto para a `ambientesutf`; aguardando o merge.
+- **Situação:** concluída em 2026-12-24, com o merge do PR #161 na `ambientesutf`.
 - **Branch:** `feat/LuizGustavoSantiagoo/119-postgresql-e-fuso-horario`, a partir da `ambientesutf`.
 - **PR:** #161, aberto em 2026-12-24.
 - **Requisitos:** RNF01; stack da seção 8 da especificação.
