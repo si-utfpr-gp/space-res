@@ -7,10 +7,6 @@ module Authentication
   end
 
   class_methods do
-    def allow_unauthenticated_access(**options)
-      skip_before_action :require_authentication, **options
-    end
-
     def allow_only_unauthenticated_access(**options)
       skip_before_action :require_authentication, **options
       before_action :redirect_with_authenticated, **options
@@ -44,7 +40,8 @@ module Authentication
 
     def request_authentication
       session[:return_to_after_authenticating] = request.url
-      redirect_to new_session_path
+      # main_app: the file routes of Active Storage also come through here.
+      redirect_to main_app.new_session_path
     end
 
     def after_authentication_url
