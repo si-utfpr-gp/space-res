@@ -32,13 +32,20 @@ class Users::HomeControllerTest < ActionDispatch::IntegrationTest
                   "[data-ui--toast-message-text-value='Você já está logado.']"
   end
 
-  test "labels the sidebar menu button and links it to the closed sidebar" do
+  test "links the logo to the dashboard" do
+    sign_in create(:user, :admin)
+
+    get admin_root_path
+
+    assert_select "header a[href='#{users_root_path}'] img[alt='UTFPR, ir para o Dashboard']", count: 1
+  end
+
+  test "labels the sidebar menu button and links it to the sidebar" do
     sign_in create(:user)
 
     get users_root_path
 
-    assert_select "button[aria-label='Menu de navegação'][aria-expanded='false'][aria-controls='users-sidebar']",
-                  count: 1
+    assert_select "button[aria-expanded='true'][aria-controls='users-sidebar']", count: 1, text: "Recolher menu"
     assert_select "aside#users-sidebar", count: 1
   end
 

@@ -1,34 +1,29 @@
-<div class="relative" data-controller="ui--dropdown" data-action="click@window->ui--dropdown#close">
-  <%= button_tag id: "user-menu-button",
-                 data: { action: "click->ui--dropdown#toggle" },
-                 class: "flex items-center gap-2 p-1 rounded-full hover:opacity-80 transition",
-                 type: "button" do %>
-    <%= image_tag Current.user.avatar_url,
-          alt: Current.user.name,
-          class: "w-9 h-9 rounded-full border-2 border-secondary object-cover bg-white" %>
-  <% end %>
+<div class="relative flex items-center px-2 md:px-6" data-controller="ui--dropdown"
+     data-action="click@window->ui--dropdown#closeOutside focusout->ui--dropdown#closeOutside keydown.esc->ui--dropdown#close">
+  <button type="button" id="user-menu-button" aria-expanded="false" aria-controls="user-menu"
+          data-ui--dropdown-target="button" data-action="ui--dropdown#toggle ui--sidebar#dismiss"
+          class="group flex min-h-14 cursor-pointer items-center gap-3 rounded-lg px-2 text-ink hover:bg-white/35">
+    <span class="max-w-60 truncate text-sm font-bold max-md:sr-only"><%= t("users.home.layouts.header.hi", name: Current.user.name) %></span>
+    <span class="sr-only"><%= t("users.home.layouts.header.user_menu") %></span>
+    <%= image_tag Current.user.avatar_url, alt: "", class: "h-11 w-11 rounded-full bg-white object-cover" %>
+    <%= icon(:chevron_down, class: "h-4 w-4 shrink-0 group-aria-expanded:rotate-180") %>
+  </button>
 
-  <div data-ui--dropdown-target="menu" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg z-50 overflow-hidden">
-    <div class="flex items-center gap-3 px-4 py-3 border-b border-neutral">
-      <div class="min-w-0">
-        <p class="text-sm font-medium text-dark truncate"><%= Current.user.name %></p>
-        <p class="text-xs text-dark truncate"><%= Current.user.email_address %></p>
-      </div>
+  <div id="user-menu" data-ui--dropdown-target="menu"
+       class="absolute right-2 top-full hidden w-60 rounded-lg border border-outline bg-white p-2 shadow-lg md:right-6">
+    <div class="mb-2 border-b border-outline px-3 pb-2 pt-1">
+      <p class="truncate text-sm font-semibold text-ink"><%= Current.user.name %></p>
+      <p class="truncate text-xs text-dark"><%= Current.user.email_address %></p>
     </div>
 
-    <ul class="py-1">
-      <li>
-        <%= link_to "#", class: "flex items-center gap-2 px-4 py-2 text-sm text-primary hover:bg-primary/10 no-underline" do %>
-          <%= t("users.home.layouts.dropdown.profile") %>
-        <% end %>
-      </li>
-      <li class="border-t border-gray-100 mt-1 pt-1">
-        <%= link_to destroy_session_path,
-              data: { turbo_method: :delete },
-              class: "flex items-center gap-2 px-4 py-2 text-sm text-error hover:bg-error/10 no-underline" do %>
-          <%= t("users.home.layouts.dropdown.sign_out") %>
-        <% end %>
-      </li>
-    </ul>
+    <%= link_to "#", class: "flex min-h-12 items-center gap-4 rounded-lg px-3 py-2 text-base text-ink no-underline hover:bg-neutral" do %>
+      <%= icon(:user, class: "h-6 w-6 shrink-0") %>
+      <%= t("users.home.layouts.dropdown.profile") %>
+    <% end %>
+    <%= button_to destroy_session_path, method: :delete,
+                  class: "flex min-h-12 w-full cursor-pointer items-center gap-4 rounded-lg px-3 py-2 text-base font-medium text-ink hover:bg-neutral" do %>
+      <%= icon(:sign_out, class: "h-6 w-6 shrink-0") %>
+      <%= t("users.home.layouts.dropdown.sign_out") %>
+    <% end %>
   </div>
 </div>

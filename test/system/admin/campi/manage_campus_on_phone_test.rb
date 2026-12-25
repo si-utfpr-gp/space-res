@@ -53,7 +53,7 @@ class ManageCampusOnPhoneTest < ApplicationSystemTestCase
     pato_branco = create(:campus, name: "Pato Branco")
     visit admin_campus_spaces_path(guarapuava)
 
-    click_on "Menu de navegação", enable_aria_label: true
+    click_on "Expandir menu"
     within("nav[aria-label='Menu do campus']") do
       summary = find("#campus_selector summary")
       assert_operator summary.rect.height, :>=, MIN_TOUCH_TARGET

@@ -61,12 +61,16 @@ pt-BR:
       layouts:
         sidebar:
           home: Dashboard
+          label: Menu principal
           reservations: Minhas reservas
+          received_requests: Solicitações recebidas
           admin: Área administrativa
+          collapse: Recolher menu
+          expand: Expandir menu
         header:
           hi: Olá, %{name}
-          welcome: Seja bem-vindo!
-          menu: Menu de navegação
+          logo: UTFPR, ir para o Dashboard
+          user_menu: ", menu do usuário"
         dropdown:
           profile: Meu perfil
           sign_out: Sair
@@ -76,6 +80,12 @@ pt-BR:
         quick_actions: Ações rápidas
         new_scheduling: Novo Agendamento
         new_scheduling_description: Reserve salas ou laboratórios
+    received_requests:
+      index:
+        title: Solicitações recebidas
+        breadcrumb: Solicitações recebidas
+        subtitle: Pedidos de reserva dos espaços que você pode analisar
+        unavailable: A lista de solicitações ainda não está disponível.
     reservations:
       new:
         title: Novo agendamento

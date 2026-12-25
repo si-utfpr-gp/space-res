@@ -1,16 +1,17 @@
-<nav class="flex flex-col flex-1 px-3 py-4 overflow-y-auto">
-  <ul class="space-y-1 text-sm">
+<nav aria-label="<%= t("users.home.layouts.sidebar.label") %>">
+  <ul class="space-y-1">
     <% items = [
          { label: t("users.home.layouts.sidebar.home"), path: users_root_path, icon: :home, active: :exclusive },
          { label: t("users.home.layouts.sidebar.reservations"), path: users_reservations_path, icon: :calendar }
        ] %>
+    <% items << { label: t("users.home.layouts.sidebar.received_requests"), path: users_received_requests_path, icon: :inbox } if Current.user.reviews_requests? %>
     <% items << { label: t("users.home.layouts.sidebar.admin"), path: admin_root_path, icon: :shield_check } if can_access_admin_area? %>
     <% items.each do |item| %>
       <li>
         <%= active_link_to item[:path], active: item[:active],
-                           class: "flex items-center mb-2  gap-2 px-3 py-2 rounded-lg no-underline" do %>
-          <%= icon(item[:icon], class: "w-4 h-4") %>
-          <%= item[:label] %>
+                           class: "flex min-h-12 items-center gap-4 rounded-lg px-3 py-2 no-underline" do %>
+          <%= icon(item[:icon], class: "h-6 w-6 shrink-0") %>
+          <span class="menu-label"><%= item[:label] %></span>
         <% end %>
       </li>
     <% end %>

@@ -100,3 +100,18 @@ Registro das issues concluídas, usado como base para o texto do TCC 2.
 **Desvios em relação ao plano:** nenhum.
 
 **Verificação:** 10 testes novos, escritos antes do código. As suítes completas passaram, com 592 testes comuns e 85 de sistema.
+
+## #122 — Autenticação e menu por perfil
+
+**O que foi implementado:** cada perfil vê no menu só as opções que pode usar, e o servidor recusa o acesso às demais. O responsável ganhou a página "Solicitações recebidas", provisória até a issue #137. O cabeçalho e o menu lateral seguem o Design System da UTFPR, e o menu recolhe até ficar só com os ícones. O detalhamento está em `issues/122-autenticacao-e-menu-por-perfil.md`.
+
+**Decisões técnicas**
+
+- A mesma regra decide o que aparece no menu e o que o servidor permite.
+- Só a tela de login abre sem autenticação, inclusive para os termos de uso e para o envio e a abertura de arquivos, que o Rails deixa públicos. Um teste percorre todas as rotas e acusa qualquer página nova sem proteção.
+- A escolha de recolher o menu fica em um cookie, lido no servidor, para a página não mudar de largura ao carregar.
+- A fonte é servida pelo próprio sistema, sem envio de dados dos usuários a terceiros.
+
+**Desvios em relação ao plano:** a fonte adotada foi a Inter, padrão do Design System da UTFPR para telas, no lugar da Futura MD BT ou de uma geométrica livre, previstas no RNF06. O cabeçalho e a fonte, previstos para a #150, foram antecipados. O menu é lateral por decisão do autor; o Design System prevê menu horizontal.
+
+**Verificação:** 19 testes novos, 16 deles escritos antes do código. As suítes completas passaram, com 604 testes comuns e 92 de sistema.

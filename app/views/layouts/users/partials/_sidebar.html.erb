@@ -1,10 +1,21 @@
-<div data-ui--sidebar-target="backdrop" class="fixed inset-0 z-20 hidden bg-dark/40 lg:hidden"></div>
+<div data-ui--sidebar-target="backdrop" data-action="click->ui--sidebar#close" class="fixed inset-0 z-20 hidden bg-ink/40"></div>
 
-<aside id="users-sidebar" data-ui--sidebar-target="sidebar" class="sidebar absolute inset-y-0 left-0 z-30 w-64 -translate-x-full flex flex-col bg-white shadow-lg shrink-0 transition-transform duration-300 ease-in-out lg:relative lg:w-56 lg:translate-x-0">
-  <%# The pages of a campus fill this with the campus menu. %>
-  <% if content_for?(:sidebar_navigation) %>
-    <%= content_for(:sidebar_navigation) %>
-  <% else %>
-    <%= render "layouts/users/partials/main_navigation" %>
-  <% end %>
-</aside>
+<%# On phones the column keeps the width of the icons, and the expanded menu opens over the page. %>
+<div class="z-30 w-[4.5625rem] shrink-0 md:w-auto">
+  <aside id="users-sidebar" data-ui--sidebar-target="sidebar" data-collapsed="<%= menu_collapsed? %>"
+         class="side-menu sticky top-18 flex h-[calc(100dvh-4.5rem)] flex-col overflow-y-auto border-r border-outline bg-white p-3">
+    <button type="button" aria-expanded="<%= !menu_collapsed? %>" aria-controls="users-sidebar"
+            data-ui--sidebar-target="button" data-action="ui--sidebar#toggle"
+            class="group mb-2 flex min-h-12 w-full shrink-0 cursor-pointer items-center gap-4 rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-neutral">
+      <%= icon(:chevrons_left, class: "h-6 w-6 shrink-0 group-aria-[expanded=false]:rotate-180") %>
+      <span class="menu-label" data-ui--sidebar-target="label"><%= t("users.home.layouts.sidebar.#{menu_collapsed? ? :expand : :collapse}") %></span>
+    </button>
+
+    <%# The pages of a campus fill this with the campus menu. %>
+    <% if content_for?(:sidebar_navigation) %>
+      <%= content_for(:sidebar_navigation) %>
+    <% else %>
+      <%= render "layouts/users/partials/main_navigation" %>
+    <% end %>
+  </aside>
+</div>

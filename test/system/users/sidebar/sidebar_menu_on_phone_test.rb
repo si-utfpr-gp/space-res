@@ -1,6 +1,9 @@
 require "application_system_test_case"
+require "support/helpers/side_menu_assertions"
 
 class SidebarMenuOnPhoneTest < ApplicationSystemTestCase
+  include SideMenuAssertions
+
   setup do
     sign_in_as create(:user)
     page.current_window.resize_to(320, 640)
@@ -13,67 +16,60 @@ class SidebarMenuOnPhoneTest < ApplicationSystemTestCase
 
   # 44 × 44 CSS px is the target size recommended by WCAG 2.5.5 (Target Size).
   test "menu button has a 44 by 44 pixel touch target" do
-    size = find_button("Menu de navegação", enable_aria_label: true).native.size
+    size = find_button("Expandir menu").native.size
 
     assert_operator size.width, :>=, 44
     assert_operator size.height, :>=, 44
   end
 
-  # The open menu's backdrop covers the button, so the second press comes from the keyboard,
-  # as it does for screen reader users.
-  test "menu button tells whether the menu is open" do
-    assert_menu_expanded "false"
+  test "menu button tells whether the menu is expanded" do
+    assert_menu_collapsed
 
-    click_on "Menu de navegação", enable_aria_label: true
-    assert_menu_expanded "true"
+    click_on "Expandir menu"
+    assert_menu_expanded
 
-    find_button("Menu de navegação", enable_aria_label: true).send_keys(:enter)
-    assert_menu_expanded "false"
+    click_on "Recolher menu"
+    assert_menu_collapsed
   end
 
-  test "menu button reports the menu closed after a tap outside it" do
-    click_on "Menu de navegação", enable_aria_label: true
-    assert_menu_expanded "true"
+  test "the menu collapses after a tap outside it" do
+    click_on "Expandir menu"
+    assert_menu_expanded
 
     tap_outside_menu
-    assert_menu_expanded "false"
+    assert_menu_collapsed
   end
 
-  test "closed menu keeps its links out of keyboard reach" do
-    assert_selector "#users-sidebar[inert]", visible: :all
+  test "the expanded menu keeps the page it covers out of keyboard reach" do
+    assert_no_selector "main[inert]"
 
-    click_on "Menu de navegação", enable_aria_label: true
-    assert_no_selector "#users-sidebar[inert]", visible: :all
+    click_on "Expandir menu"
+    assert_selector "main[inert]"
 
-    find_button("Menu de navegação", enable_aria_label: true).send_keys(:enter)
-    assert_selector "#users-sidebar[inert]", visible: :all
+    click_on "Recolher menu"
+    assert_no_selector "main[inert]"
   end
 
-  test "sidebar links become reachable once the screen is wide" do
-    assert_selector "#users-sidebar[inert]", visible: :all
+  test "the menu expands once the screen is wide" do
+    assert_menu_collapsed
 
     page.current_window.resize_to(1400, 1400)
 
-    assert_no_selector "#users-sidebar[inert]", visible: :all
+    assert_menu_expanded
   end
 
-  test "escape closes the menu and returns focus to the menu button" do
-    click_on "Menu de navegação", enable_aria_label: true
-    find_link("Dashboard").send_keys(:escape)
+  test "escape collapses the menu and returns focus to the menu button" do
+    click_on "Expandir menu"
+    find_link("Minhas reservas").send_keys(:escape)
 
-    assert_menu_expanded "false"
-    assert_selector "#users-sidebar[inert]", visible: :all
-    assert_equal find_button("Menu de navegação", enable_aria_label: true), page.active_element
+    assert_menu_collapsed
+    assert_equal find_button("Expandir menu"), page.active_element
   end
 
   private
 
-    def assert_menu_expanded(state)
-      assert_selector "button[aria-label='Menu de navegação'][aria-expanded='#{state}']"
-    end
-
-    # The open menu covers the left 256 px of the screen; the backdrop covers the rest.
+    # The expanded menu covers the left 272 px of the screen; the backdrop covers the rest.
     def tap_outside_menu
-      page.driver.browser.action.move_to_location(300, 320).click.perform
+      page.driver.browser.action.move_to_location(300, 420).click.perform
     end
 end

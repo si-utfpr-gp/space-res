@@ -1,10 +1,10 @@
-<nav aria-label="<%= t("components.admin.campus_menu.label") %>" class="flex flex-1 flex-col overflow-y-auto px-3 py-4">
-  <%= link_to admin_root_path, class: "mb-3 flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-xs no-underline" do %>
-    <%= helpers.icon(:shield_check, class: "h-4 w-4 shrink-0") %>
-    <%= t("components.admin.campus_menu.admin_area") %>
+<nav aria-label="<%= t("components.admin.campus_menu.label") %>" class="flex flex-1 flex-col">
+  <%= link_to admin_root_path, class: "mb-3 flex min-h-12 items-center gap-4 rounded-lg px-3 py-2 no-underline" do %>
+    <%= helpers.icon(:shield_check, class: "h-6 w-6 shrink-0") %>
+    <span class="menu-label"><%= t("components.admin.campus_menu.admin_area") %></span>
   <% end %>
 
-  <div class="mb-4 border-b border-gray-200 pb-4">
+  <div class="menu-expanded-only mb-4 border-b border-gray-200 pb-4">
     <p class="px-3 text-xs font-semibold uppercase tracking-widest text-gray-500"><%= t("components.admin.campus_menu.campus") %></p>
     <% if selector? %>
       <details id="campus_selector" class="group mt-1">
@@ -40,10 +40,10 @@
       <li>
         <%= link_to section_path(section),
                     aria: { current: ("page" if current_section?(section)) },
-                    class: class_names("flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 no-underline",
+                    class: class_names("flex min-h-12 items-center gap-4 rounded-lg px-3 py-2 no-underline",
                                        active: current_section?(section)) do %>
-          <%= helpers.icon(icon_name, class: "h-4 w-4 shrink-0") %>
-          <%= t("components.admin.campus_menu.sections.#{section}") %>
+          <%= helpers.icon(icon_name, class: "h-6 w-6 shrink-0") %>
+          <span class="menu-label"><%= t("components.admin.campus_menu.sections.#{section}") %></span>
         <% end %>
       </li>
     <% end %>
@@ -51,15 +51,15 @@
 
   <ul class="mt-auto space-y-1 border-t border-gray-200 pt-4 text-sm">
     <li>
-      <%= link_to users_root_path, class: "flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 no-underline" do %>
-        <%= helpers.icon(:home, class: "h-4 w-4 shrink-0") %>
-        <%= t("users.home.layouts.sidebar.home") %>
+      <%= link_to users_root_path, class: "flex min-h-12 items-center gap-4 rounded-lg px-3 py-2 no-underline" do %>
+        <%= helpers.icon(:home, class: "h-6 w-6 shrink-0") %>
+        <span class="menu-label"><%= t("users.home.layouts.sidebar.home") %></span>
       <% end %>
     </li>
     <li>
-      <%= link_to users_reservations_path, class: "flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 no-underline" do %>
-        <%= helpers.icon(:calendar, class: "h-4 w-4 shrink-0") %>
-        <%= t("users.home.layouts.sidebar.reservations") %>
+      <%= link_to users_reservations_path, class: "flex min-h-12 items-center gap-4 rounded-lg px-3 py-2 no-underline" do %>
+        <%= helpers.icon(:calendar, class: "h-6 w-6 shrink-0") %>
+        <span class="menu-label"><%= t("users.home.layouts.sidebar.reservations") %></span>
       <% end %>
     </li>
   </ul>

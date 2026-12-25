@@ -23,6 +23,15 @@ class Admin::HomeControllerAccessTest < ActionDispatch::IntegrationTest
     assert_no_match(/translation missing/i, response.body)
   end
 
+  test "denies responsible users with forbidden" do
+    sign_in create(:user, :responsible)
+
+    get admin_root_path
+
+    assert_response :forbidden
+    assert_select "main h1", count: 1, text: "Acesso negado"
+  end
+
   test "shows the admin area to administrators" do
     sign_in create(:user, :admin)
 
