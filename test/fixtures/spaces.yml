@@ -1,0 +1,33 @@
+laboratory:
+  campus: guarapuava
+  building: block_c
+  usage_term: laboratories
+  name: Laboratório de Informática
+  description: Laboratório com três estações.
+  category: laboratory
+
+classroom:
+  campus: guarapuava
+  building: block_b
+  usage_term: laboratories
+  name: Sala B101
+  description: Sala de aula com 40 carteiras.
+  category: classroom
+
+station_1:
+  campus: guarapuava
+  parent: laboratory
+  name: Estação 1
+  description: Estação de trabalho 1 do laboratório.
+
+station_2:
+  campus: guarapuava
+  parent: laboratory
+  name: Estação 2
+  description: Estação de trabalho 2 do laboratório.
+
+station_3:
+  campus: guarapuava
+  parent: laboratory
+  name: Estação 3
+  description: Estação de trabalho 3 do laboratório.
