@@ -71,3 +71,17 @@ Registro das issues concluídas, usado como base para o texto do TCC 2.
 **Desvios em relação ao plano:** nenhum.
 
 **Verificação:** dois testes novos conferem o fuso. A suíte que já existia no repositório foi executada antes e depois da troca, sem falhas: 545 testes comuns e 85 de sistema. Dois testes de restrição do banco precisaram de ajuste, porque o PostgreSQL recusa novos comandos depois de um erro na mesma transação.
+
+## #120 — Esquema do banco e fixtures do cenário de testes
+
+**O que foi implementado:** o banco recebeu as 7 tabelas novas do modelo de domínio e as colunas de perfil, vínculo, situação do bloco, subambiente e parâmetros de reserva. Um cenário comum, com laboratório, estações, sala, horário institucional e usuários de cada perfil, serve de base aos testes das próximas issues. O detalhamento está em `issues/120-esquema-do-banco-e-fixtures.md`.
+
+**Decisões técnicas**
+
+- As tabelas e colunas novas entraram agora; o que as telas atuais ainda usam (aprovação opcional, situação "indisponível" e espaço sem bloco) sai nas issues que refazem essas telas.
+- Uma restrição de exclusão do PostgreSQL impede duas reservas deferidas sobrepostas no mesmo espaço, mesmo se a aplicação falhar. O conflito entre ambiente e subambiente é tratado pela aplicação, na #138 e na #139.
+- O cenário é carregado dentro da transação de cada teste que o usa, para não interferir nos testes que já existiam.
+
+**Desvios em relação ao plano:** nenhum.
+
+**Verificação:** 36 testes novos, escritos antes do código, conferem as restrições do banco e o cenário. As suítes completas passaram, com 582 testes comuns e 85 de sistema.

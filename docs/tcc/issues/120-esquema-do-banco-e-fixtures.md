@@ -1,6 +1,6 @@
 # #120: Esquema do banco e fixtures do cenário de testes
 
-- **Situação:** desenho e lista de testes aguardando a aprovação do autor. Nenhum código alterado.
+- **Situação:** desenho e os 36 testes aprovados pelo autor em 2026-12-24; implementada e verificada; envio aprovado pelo autor em 2026-12-24.
 - **Branch:** `feat/LuizGustavoSantiagoo/120-esquema-do-banco-e-fixtures`, a partir da `ambientesutf`.
 - **PR:** ainda não aberto.
 - **Requisitos:** RN05, RN08, RN16, RN21; RNF01, RNF03.
@@ -11,9 +11,9 @@ Criar no banco as tabelas do [modelo de domínio](../modelo-de-dominio.md), com 
 
 ## Critérios de aceitação
 
-- [ ] As migrations criam tabelas, chaves estrangeiras, restrições e índices do modelo.
-- [ ] As fixtures do cenário comum carregam sem erro.
-- [ ] Os testes do cenário fixam o relógio com `travel_to`.
+- [x] As migrations criam tabelas, chaves estrangeiras, restrições e índices do modelo.
+- [x] As fixtures do cenário comum carregam sem erro.
+- [x] Os testes do cenário fixam o relógio com `travel_to`.
 
 Fora do escopo: regras de negócio e telas.
 
@@ -69,6 +69,12 @@ A trava contra reserva dupla é uma restrição de exclusão do PostgreSQL e usa
 - **Cenário de testes:** um campus; dois blocos; um laboratório com três estações e uma sala; um termo de uso com versão; horário institucional de segunda a sexta, de M1 a N5; um administrador, um responsável pelo laboratório, um docente e um discente. Relógio fixo em segunda-feira, 2027-03-01, às 08:00.
 - **Fixtures e factories:** o Rails grava as fixtures antes da transação do teste, e elas ficariam no banco para os testes da equipe, que contam registros. O cenário será carregado dentro da transação, só nos testes que o pedirem, e desfeito no final.
 
+## Padrões da equipe aplicados
+
+- **Modelos** (`rails-domain-and-queries`): só ligações, valores possíveis e regras locais; valor inválido falha de forma visível.
+- **Testes** (`rails-testing-standards`): um arquivo por assunto, na pasta do modelo, com factories e só os registros necessários. As fixtures ficam restritas ao cenário comum, exigido pelo TCC.
+- **Estilo:** RuboCop (Rails Omakase), nomes e comentários em inglês.
+
 ## Testes previstos
 
 Cenário:
@@ -104,3 +110,36 @@ A suíte da equipe continua rodando inteira. Os testes dela que citam a marca `a
 | 2026-12-24 | Leitura do modelo, do código e dos testes que usam as colunas alteradas | Situação descrita acima |
 | 2026-12-24 | Autor escolheu acrescentar agora e remover o antigo junto com cada tela | Abordagem A |
 | 2026-12-24 | Trava contra reserva dupla testada no PostgreSQL, em transação desfeita | Recusou a sobreposição e aceitou os casos válidos |
+| 2026-12-24 | Padrões da equipe lidos; o fluxo SDD (`development-workflow`) não é seguido, por decisão do autor | Vale este documento |
+| 2026-12-24 | Os 15 itens de teste foram detalhados em 36 testes, aprovados pelo autor | Lista em "Testes criados" |
+| 2026-12-24 | Testes escritos antes do código | Falharam por falta das tabelas, colunas e modelos |
+| 2026-12-24 | 9 migrations e 7 modelos novos; `User`, `Building` e `Space` ajustados | 7 tabelas novas |
+| 2026-12-24 | Migrations desfeitas e refeitas sobre os dados de exemplo | O administrador manteve o perfil nos dois sentidos |
+
+## Testes criados
+
+| Arquivo | Testes | O que verificam |
+|---|---|---|
+| `test/integration/reservation_scenario_test.rb` | 4 | Carga do cenário e relógio fixo |
+| `test/models/user/` | 4 | Perfil inicial; perfil e vínculo desconhecidos; usuário sem vínculo |
+| `test/models/building/` | 2 | Situação inicial e situação desconhecida |
+| `test/models/space/space_constraints_test.rb` | 7 | Dados próprios do subambiente, nomes, categoria e antecedência |
+| `test/models/space_responsibility/` | 1 | Responsável repetido |
+| `test/models/usage_term_version/` | 1 | Dados obrigatórios da versão |
+| `test/models/institutional_schedule_slot/` | 3 | Repetição, dia e período |
+| `test/models/reservation_request/` | 9 | Períodos, situação, justificativas, reserva dupla e exclusão do espaço |
+| `test/models/scheduled_occupation/` | 4 | Datas, períodos, repetição e exclusão |
+| `test/models/audit_log/` | 1 | Dados obrigatórios e autor vazio |
+
+Testes da equipe ajustados: os que citavam a marca `admin` passaram a usar o perfil, e a carga de exemplo passou de 2 para 3 usuários. O teste da marca vazia virou o do perfil vazio.
+
+## Problemas encontrados
+
+1. **Fixtures no banco de testes.** O Rails as gravaria fora da transação do teste. O módulo `test/support/reservation_scenario.rb` as carrega dentro dela. Depois da suíte, os bancos de teste ficaram sem nenhum registro do cenário.
+2. **Validação do nome no modelo `Space`.** Ela também tratava o subambiente como espaço sem bloco, com nome único no campus. Foi ajustada junto com o índice do banco.
+
+## Verificação
+
+- `bin/rails test`: 582 testes, 0 falhas (eram 547).
+- `bin/rails test:system`: 85 testes, 0 falhas.
+- RuboCop, ERB Lint, Brakeman, Bundler Audit e a auditoria do importmap: sem apontamentos.
