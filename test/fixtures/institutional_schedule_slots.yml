@@ -1,0 +1,6 @@
+<% periods = (1..6).map { |n| "M#{n}" } + (1..6).map { |n| "T#{n}" } + (1..5).map { |n| "N#{n}" } %>
+<% (1..5).to_a.product(periods).each do |weekday, period| %>
+weekday_<%= weekday %>_<%= period.downcase %>:
+  weekday: <%= weekday %>
+  period: <%= period %>
+<% end %>

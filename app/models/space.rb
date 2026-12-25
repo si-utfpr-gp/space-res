@@ -3,6 +3,11 @@ class Space < ApplicationRecord
   belongs_to :building, optional: true
   belongs_to :department, optional: true
   belongs_to :usage_term, optional: true
+  # A space with a parent is a subspace: it uses the building, the usage term and the category of the parent.
+  belongs_to :parent, class_name: "Space", optional: true
+  has_many :subspaces, class_name: "Space", foreign_key: :parent_id, inverse_of: :parent
+  has_many :responsibilities, class_name: "SpaceResponsibility"
+  has_many :responsibles, through: :responsibilities, source: :user
 
   # A space stays in the campus it was registered in; one in the wrong campus is deleted and registered
   # again. Writing the campus of a saved space raises ActiveRecord::ReadonlyAttributeError, even with
@@ -18,14 +23,18 @@ class Space < ApplicationRecord
   # Unavailable: still listed for reservation, but cannot be reserved. Deactivated: no longer listed.
   enum :status, { available: "available", unavailable: "unavailable", deactivated: "deactivated" }
 
+  enum :category, { classroom: "classroom", laboratory: "laboratory", auditorium: "auditorium",
+                    meeting_room: "meeting_room", sports_court: "sports_court" }
+
   normalizes :name, with: ->(name) { name.squish }
   normalizes :unavailability_reason, with: ->(reason) { reason.squish.presence }
 
   validates :name, presence: true
   validates :description, presence: true
   validates :name, uniqueness: { case_sensitive: false, scope: :building_id }, unless: :without_building?
-  validates :name, uniqueness: { case_sensitive: false, scope: :campus_id, conditions: -> { where(building_id: nil) },
-                                 message: :taken_without_building }, if: :without_building?
+  validates :name, uniqueness: { case_sensitive: false, scope: :campus_id, conditions: -> { where(building_id: nil, parent_id: nil) },
+                                 message: :taken_without_building }, if: -> { without_building? && parent_id.nil? }
+  validates :name, uniqueness: { case_sensitive: false, scope: :parent_id }, unless: -> { parent_id.nil? }
   # optional: true skips the existence check; these refuse a new id that matches no record.
   validates :building, presence: true, if: -> { building_id_changed? && !without_building? }
   validates :department, presence: true, if: -> { department_id_changed? && !department_id.nil? }

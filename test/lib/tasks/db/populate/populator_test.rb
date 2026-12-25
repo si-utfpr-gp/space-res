@@ -2,11 +2,11 @@ require "test_helper"
 require Rails.root.join("lib/tasks/db/populate/populator")
 
 class Db::PopulatorTest < ActiveSupport::TestCase
-  test "creates a local administrator and keeps the demo user regular" do
+  test "creates a user of each role" do
     assert_output(/Database populated/) { Db::Populator.new.call }
 
-    assert User.find_by!(email_address: "admin@utfpr.edu.br").admin?
-    assert_not User.find_by!(email_address: "demo@utfpr.edu.br").admin?
+    assert_equal({ "admin@utfpr.edu.br" => "admin", "responsavel@utfpr.edu.br" => "responsible", "demo@utfpr.edu.br" => "user" },
+                 User.pluck(:email_address, :role).to_h)
   end
 
   test "replaces the campi with the Guarapuava campus" do
@@ -60,7 +60,7 @@ class Db::PopulatorTest < ActiveSupport::TestCase
     assert_output(/Database populated/) { Db::Populator.new.call }
     assert_output(/Database populated/) { Db::Populator.new.call }
 
-    assert_equal 2, User.count
+    assert_equal 3, User.count
     assert_equal 25, Department.count
   end
 

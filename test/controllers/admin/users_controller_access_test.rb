@@ -31,10 +31,10 @@ class Admin::UsersControllerAccessTest < ActionDispatch::IntegrationTest
     assert_user_unchanged
   end
 
-  test "denies a regular user changing their own department or admin flag" do
+  test "denies a regular user changing their own department or role" do
     sign_in @user
 
-    patch admin_user_path(@user), params: { user: { department_id: @department.id, admin: "1" } }
+    patch admin_user_path(@user), params: { user: { department_id: @department.id, role: "admin" } }
 
     assert_response :forbidden
     assert_user_unchanged
