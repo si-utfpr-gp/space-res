@@ -1,8 +1,8 @@
 # #120: Esquema do banco e fixtures do cenário de testes
 
-- **Situação:** desenho e os 36 testes aprovados pelo autor em 2026-12-24; implementada e verificada; envio aprovado pelo autor em 2026-12-24.
+- **Situação:** desenho e os 36 testes aprovados pelo autor em 2026-12-24; concluída em 2026-12-24, com o merge do PR #162 na `ambientesutf`. Todos os jobs do CI passaram.
 - **Branch:** `feat/LuizGustavoSantiagoo/120-esquema-do-banco-e-fixtures`, a partir da `ambientesutf`.
-- **PR:** ainda não aberto.
+- **PR:** #162.
 - **Requisitos:** RN05, RN08, RN16, RN21; RNF01, RNF03.
 
 ## Objetivo
