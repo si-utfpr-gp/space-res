@@ -1,19 +1,17 @@
 <section>
-  <h2 class="text-sm font-semibold text-secondary tracking-widest uppercase mb-4">
+  <h2 class="mb-6 flex items-center gap-3 text-base font-bold text-ink md:text-xl lg:text-[1.375rem]">
+    <span class="h-1 w-6 bg-secondary"></span>
     <%= t("users.home.dashboard.quick_actions") %>
   </h2>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-12">
-    <% [
-      { icon: :add, color: "text-white", bg: "bg-primary", label: t("users.home.dashboard.new_scheduling"),  desc: t("users.home.dashboard.new_scheduling_description"), path: new_users_reservation_path }
-    ].each do |item| %>
-      <%= link_to item[:path], class: "flex flex-col items-center gap-2 p-4 bg-white border border-neutral rounded-xl hover:shadow-sm transition text-center no-underline" do %>
-        <div class="flex items-center justify-center w-10 h-10 rounded-lg <%= item[:bg] %> ">
-          <i class="<%= item[:color] %>"><%= icon(item[:icon], class: "w-6 h-6") %></i>
-        </div>
-        <span class="text-sm font-medium text-primary no-underline"><%= item[:label] %></span>
-        <span class="text-xs text-dark leading-snug no-underline"><%= item[:desc] %></span>
-      <% end %>
-    <% end %>
-  </div>
+  <%= link_to new_users_reservation_path,
+              class: "inline-flex max-w-full items-center gap-3 rounded-lg border border-outline bg-white p-3 no-underline hover:shadow-md md:gap-4 md:p-4 md:pr-6" do %>
+    <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary text-white md:h-19 md:w-[4.5625rem]">
+      <%= icon(:add, class: "h-10 w-10 md:h-12 md:w-12") %>
+    </span>
+    <span class="flex min-w-0 flex-col gap-1 md:gap-2">
+      <span class="text-base font-bold text-ink"><%= t("users.home.dashboard.new_scheduling") %></span>
+      <span class="text-sm font-normal text-dark"><%= t("users.home.dashboard.new_scheduling_description") %></span>
+    </span>
+  <% end %>
 </section>

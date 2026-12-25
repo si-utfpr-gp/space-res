@@ -97,7 +97,7 @@ class ManageSpacesOnPhoneTest < ApplicationSystemTestCase
   test "admin opens the menu and goes from the spaces to the buildings of the campus" do
     visit admin_campus_spaces_path(@campus)
 
-    click_on "Menu de navegação", enable_aria_label: true
+    click_on "Expandir menu"
     within("nav[aria-label='Menu do campus']") do
       assert_selector "a[aria-current='page']", text: "Espaços"
       click_on "Blocos"

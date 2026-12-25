@@ -54,7 +54,7 @@ class ManageDepartmentsOnPhoneTest < ApplicationSystemTestCase
   test "admin reaches the departments through the menu on a phone" do
     visit admin_campus_path(@campus)
 
-    click_on "Menu de navegação", enable_aria_label: true
+    click_on "Expandir menu"
     within("nav[aria-label='Menu do campus']") { click_on "Departamentos" }
 
     assert_current_path admin_campus_departments_path(@campus)

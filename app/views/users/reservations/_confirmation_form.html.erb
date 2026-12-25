@@ -43,7 +43,7 @@
 </div>
 
 <%= form_with url: users_reservations_path, data: { turbo: false } do |f| %>
-  <div class="mt-6 flex gap-3">
+  <div class="mt-6 flex flex-wrap gap-3">
     <%= link_to t("users.reservations.steps.back"), new_users_reservation_schedule_path,
           class: "btn btn-md btn-outline flex-1 text-center" %>
     <%= f.submit t("users.reservations.steps.confirm"), class: "btn btn-md btn-primary flex-1" %>

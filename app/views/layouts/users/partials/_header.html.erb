@@ -1,19 +1,7 @@
-<nav class="flex items-center justify-between gap-2 px-4 sm:px-8 py-3 bg-dark">
-    <button type="button" class="inline-flex h-11 w-11 items-center justify-center text-white lg:hidden"
-            aria-label="<%= t("users.home.layouts.header.menu") %>" aria-expanded="false" aria-controls="users-sidebar"
-            data-ui--sidebar-target="button" data-action="click->ui--sidebar#toggle">
-        <%= icon(:burger) %>
-    </button>
-    <div>
-        <%= image_tag("users/dashboard/logo.png", alt: "Logo", class: "h-9 sm:h-12") %>
-    </div>
+<header class="sticky top-0 z-40 flex h-18 items-stretch justify-between bg-secondary">
+  <%= link_to users_root_path, class: "flex items-center px-6 -outline-offset-4" do %>
+    <%= image_tag "logos/logo-utfpr-sigla.png", alt: t("users.home.layouts.header.logo"), class: "h-10 w-auto" %>
+  <% end %>
 
-    <div class="flex items-center gap-2 sm:gap-4 text-white">
-        <div class="hidden text-right sm:block">
-            <h1 class="font-semibold"><%= t("users.home.layouts.header.hi", name: Current.user.name) %></h1>
-            <p class="text-xs font-medium text-secondary"><%= t("users.home.layouts.header.welcome") %></p>
-        </div>
-
-        <%= render "layouts/users/partials/dropdown" %>
-    </div>
-</nav>
+  <%= render "layouts/users/partials/dropdown" %>
+</header>

@@ -61,12 +61,15 @@ pt-BR:
       layouts:
         sidebar:
           home: Dashboard
+          label: Menu principal
           reservations: Minhas reservas
           admin: Área administrativa
+          collapse: Recolher menu
+          expand: Expandir menu
         header:
           hi: Olá, %{name}
-          welcome: Seja bem-vindo!
-          menu: Menu de navegação
+          logo: UTFPR, ir para o Dashboard
+          user_menu: ", menu do usuário"
         dropdown:
           profile: Meu perfil
           sign_out: Sair

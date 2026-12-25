@@ -8,12 +8,17 @@ class Users::BaseController < ActionController::Base
 
   add_flash_types :success, :warning
 
-  helper_method :can_access_admin_area?
+  helper_method :can_access_admin_area?, :menu_collapsed?
 
   private
 
     def can_access_admin_area?
       admin_policy.access_area?
+    end
+
+    # Written by the side menu itself, so that the page already comes with the menu as it was left.
+    def menu_collapsed?
+      cookies[:menu_collapsed] == "true"
     end
 
     # One policy per request, shared by the access checks and the menu.
