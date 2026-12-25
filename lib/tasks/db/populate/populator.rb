@@ -74,6 +74,8 @@ module Db
     private
 
       def reset_records
+        # Audit records refuse destroy, and they point to their authors.
+        AuditLog.delete_all
         # Spaces first, users before departments and campi last: records in use cannot be destroyed.
         [ Space, Building, User, Department, Campus, UsageTerm ].each(&:destroy_all)
       end

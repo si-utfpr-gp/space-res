@@ -85,3 +85,18 @@ Registro das issues concluídas, usado como base para o texto do TCC 2.
 **Desvios em relação ao plano:** nenhum.
 
 **Verificação:** 36 testes novos, escritos antes do código, conferem as restrições do banco e o cenário. As suítes completas passaram, com 582 testes comuns e 85 de sistema.
+
+## #121 — Registro de auditoria
+
+**O que foi implementado:** a base do histórico de ações. Um único método grava a ação, o objeto afetado, o autor, a data e a hora e, quando houver, a justificativa de intervenção. Nenhuma tela grava auditoria ainda: cada issue seguinte registra os próprios eventos. O detalhamento está em `issues/121-registro-de-auditoria.md`.
+
+**Decisões técnicas**
+
+- O autor é sempre informado por quem chama, e o autor vazio representa o sistema. Assim, um efeito automático não é atribuído à pessoa que o provocou.
+- As ações formam uma lista fechada, com os eventos do Quadro A.1 e a edição de termo de uso.
+- O nome do objeto é copiado para o registro e continua legível depois de uma exclusão definitiva.
+- O modelo recusa alterar e apagar registros. A proteção contra acesso direto ao banco é premissa de implantação (RNF03).
+
+**Desvios em relação ao plano:** nenhum.
+
+**Verificação:** 10 testes novos, escritos antes do código. As suítes completas passaram, com 592 testes comuns e 85 de sistema.

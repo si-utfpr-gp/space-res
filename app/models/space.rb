@@ -62,6 +62,10 @@ class Space < ApplicationRecord
     building_id.nil?
   end
 
+  def audit_label
+    parent ? "#{parent.name} / #{name}" : name
+  end
+
   def mark_unavailable(reason)
     change_status_from(:available) { update(status: :unavailable, unavailability_reason: reason) }
   end
