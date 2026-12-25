@@ -10,6 +10,11 @@ FactoryBot.define do
       building { association :building, campus: campus }
     end
 
+    trait :subspace do
+      parent { association :space, :with_building }
+      campus { parent.campus }
+    end
+
     trait :requiring_approval do
       requires_approval { true }
     end

@@ -1,6 +1,9 @@
 require "test_helper"
+require "support/check_violation_assertion"
 
 class BuildingConstraintsTest < ActiveSupport::TestCase
+  include CheckViolationAssertion
+
   test "database rejects a null name" do
     assert_raises(ActiveRecord::NotNullViolation) do
       build(:building, name: nil).save!(validate: false)
@@ -39,5 +42,11 @@ class BuildingConstraintsTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::InvalidForeignKey) do
       building.campus.delete
     end
+  end
+
+  test "database rejects an unknown status" do
+    building = create(:building)
+
+    assert_check_violation { Building.where(id: building.id).update_all("status = 'closed'") }
   end
 end

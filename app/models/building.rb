@@ -7,6 +7,8 @@ class Building < ApplicationRecord
   # even with the same campus (assign_attributes(campus:), campus.buildings << building).
   attr_readonly :campus_id
 
+  enum :status, { active: "active", inactive: "inactive" }
+
   normalizes :name, with: ->(name) { name.squish }
 
   validates :name, presence: true, normalized_uniqueness: { scope: :campus_id }

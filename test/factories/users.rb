@@ -5,7 +5,11 @@ FactoryBot.define do
     password { "password" }
 
     trait :admin do
-      admin { true }
+      role { :admin }
+    end
+
+    trait :responsible do
+      role { :responsible }
     end
 
     trait :with_department do

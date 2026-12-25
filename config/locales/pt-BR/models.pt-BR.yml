@@ -76,6 +76,8 @@ pt-BR:
         spaces: Espaços
       user:
         <<: *defaults
-        admin: Administrador
+        role: Perfil
         department: Departamento
         department_id: Departamento
+      user/roles:
+        admin: Administrador

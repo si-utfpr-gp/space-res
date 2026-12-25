@@ -1,6 +1,9 @@
 require "test_helper"
+require "support/check_violation_assertion"
 
 class UserConstraintsTest < ActiveSupport::TestCase
+  include CheckViolationAssertion
+
   test "database rejects a department that does not exist" do
     user = create(:user)
 
@@ -16,5 +19,21 @@ class UserConstraintsTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::InvalidForeignKey) do
       department.delete
     end
+  end
+
+  test "database rejects an unknown role" do
+    user = create(:user)
+
+    assert_check_violation { User.where(id: user.id).update_all("role = 'guest'") }
+  end
+
+  test "database rejects an unknown institutional link" do
+    user = create(:user)
+
+    assert_check_violation { User.where(id: user.id).update_all("institutional_link = 'visitor'") }
+  end
+
+  test "database accepts a user without an institutional link" do
+    assert_nil create(:user, institutional_link: nil).reload.institutional_link
   end
 end

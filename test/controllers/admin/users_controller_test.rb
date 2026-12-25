@@ -167,13 +167,13 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal department, @admin.reload.department
   end
 
-  test "changes only the department, ignoring the admin flag and account data" do
+  test "changes only the department, ignoring the role and account data" do
     department = create(:department)
     user = create(:user, name: "Ana Lima", email_address: "ana@utfpr.edu.br")
     password_digest = user.password_digest
 
     patch admin_user_path(user), params: {
-      user: { department_id: department.id, admin: "1", name: "Outro Nome",
+      user: { department_id: department.id, role: "admin", name: "Outro Nome",
               email_address: "outro@utfpr.edu.br", password: "nova-senha", password_confirmation: "nova-senha" }
     }
 
@@ -186,10 +186,10 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal password_digest, user.password_digest
   end
 
-  test "does not remove the admin flag of an administrator" do
+  test "does not change the role of an administrator" do
     other_admin = create(:user, :admin)
 
-    patch admin_user_path(other_admin), params: { user: { department_id: "", admin: "0" } }
+    patch admin_user_path(other_admin), params: { user: { department_id: "", role: "user" } }
 
     assert_redirected_to admin_users_path
     assert other_admin.reload.admin?

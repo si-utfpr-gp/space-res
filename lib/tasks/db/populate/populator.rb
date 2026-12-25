@@ -88,8 +88,11 @@ module Db
         User.create_with(name: "User Demo", password: "123456", password_confirmation: "123456", department: department)
             .find_or_create_by!(email_address: "demo@utfpr.edu.br")
 
-        User.create_with(name: "Admin Demo", password: "123456", password_confirmation: "123456", admin: true)
+        User.create_with(name: "Admin Demo", password: "123456", password_confirmation: "123456", role: :admin)
             .find_or_create_by!(email_address: "admin@utfpr.edu.br")
+
+        User.create_with(name: "Responsável Demo", password: "123456", password_confirmation: "123456", role: :responsible)
+            .find_or_create_by!(email_address: "responsavel@utfpr.edu.br")
       end
 
       def setup_campi
