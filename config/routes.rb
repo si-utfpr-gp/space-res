@@ -22,6 +22,7 @@ Rails.application.routes.draw do
 
   namespace :users do
     root "home#dashboard"
+    resources :received_requests, only: :index
   end
 
   namespace :admin do

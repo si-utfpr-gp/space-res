@@ -19,12 +19,6 @@ class Admin::BaseController < Users::BaseController
       deny_access unless admin_policy.manage_campus?(@campus)
     end
 
-    # The application layout, without the campus menu: access to the campus was not granted.
-    def deny_access
-      clear_breadcrumbs
-      render "shared/forbidden", status: :forbidden, layout: "users/application"
-    end
-
     # The campi the campus selector offers.
     def selectable_campi
       @selectable_campi ||= Campus.ordered_by_name

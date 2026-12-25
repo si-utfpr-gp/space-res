@@ -19,6 +19,11 @@ class User < ApplicationRecord
 
   scope :ordered_by_name, -> { order(:name) }
 
+  # Responsible users review the requests of their spaces; administrators, those of any space.
+  def reviews_requests?
+    responsible? || admin?
+  end
+
   def audit_label
     name
   end

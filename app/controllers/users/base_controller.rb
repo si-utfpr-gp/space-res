@@ -26,6 +26,12 @@ class Users::BaseController < ActionController::Base
       @admin_policy ||= AdminPolicy.new(Current.user)
     end
 
+    # Always the application layout, even in the pages of a campus: access to it was not granted.
+    def deny_access
+      clear_breadcrumbs
+      render "shared/forbidden", status: :forbidden, layout: "users/application"
+    end
+
     def default_breadcrumbs
       add_breadcrumb t("users.home.dashboard.breadcrumb"), users_root_path
     end
