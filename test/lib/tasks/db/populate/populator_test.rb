@@ -64,6 +64,14 @@ class Db::PopulatorTest < ActiveSupport::TestCase
     assert_equal 25, Department.count
   end
 
+  test "replaces users that have audit records" do
+    create(:audit_log, user: create(:user, email_address: "antigo@utfpr.edu.br"))
+
+    assert_output(/Database populated/) { Db::Populator.new.call }
+
+    assert_not User.exists?(email_address: "antigo@utfpr.edu.br")
+  end
+
   test "replaces the usage terms with the computer lab example" do
     create(:usage_term, title: "Termo da quadra")
 

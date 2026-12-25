@@ -14,4 +14,8 @@ class Building < ApplicationRecord
   validates :name, presence: true, normalized_uniqueness: { scope: :campus_id }
 
   scope :ordered_by_name, -> { order(:name) }
+
+  def audit_label
+    name
+  end
 end
