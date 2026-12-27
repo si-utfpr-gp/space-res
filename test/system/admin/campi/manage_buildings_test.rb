@@ -25,7 +25,8 @@ class ManageBuildingsTest < ApplicationSystemTestCase
     click_on "Salvar"
 
     assert_flash_message "Bloco atualizado com sucesso."
-    assert_selector "tbody tr", text: "Bloco S"
+    assert_field "Nome", with: "Bloco S"
+    visit admin_campus_buildings_path(@guarapuava)
 
     accept_confirm "Excluir o bloco Bloco S?" do
       within("tbody tr", text: "Bloco S") { click_on "Excluir" }

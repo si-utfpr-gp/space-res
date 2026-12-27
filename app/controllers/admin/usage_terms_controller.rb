@@ -27,7 +27,7 @@ class Admin::UsageTermsController < Admin::BaseController
 
   def update
     if @usage_term.update(usage_term_params)
-      redirect_to admin_usage_term_path(@usage_term), success: t(".success"), status: :see_other
+      redirect_to edit_admin_usage_term_path(@usage_term), success: t(".success"), status: :see_other
     else
       render :edit, status: :unprocessable_content
     end

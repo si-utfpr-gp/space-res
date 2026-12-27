@@ -30,7 +30,7 @@ class Admin::Campi::SpacesController < Admin::Campi::BaseController
 
   def update
     if @space.update(space_params)
-      redirect_to admin_campus_spaces_path(@campus), success: t(".success"), status: :see_other
+      redirect_to edit_admin_campus_space_path(@campus, @space), success: t(".success"), status: :see_other
     else
       render :edit, status: :unprocessable_content
     end

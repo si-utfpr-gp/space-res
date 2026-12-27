@@ -489,14 +489,14 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/translation missing/i, response.body)
   end
 
-  test "updates a space and shows a confirmation on the list" do
+  test "updates a space and stays on the form with a confirmation" do
     department = create(:department, campus: @guarapuava, name: "Biblioteca")
     space = create(:space, campus: @guarapuava, building: @bloco_b, name: "Sala 1")
 
     patch admin_campus_space_path(@guarapuava, space), params: { space: { name: "Sala 2", building_id: "", department_id: department.id, requires_approval: "1" } }
 
     assert_response :see_other
-    assert_redirected_to admin_campus_spaces_path(@guarapuava)
+    assert_redirected_to edit_admin_campus_space_path(@guarapuava, space)
     space.reload
     assert_equal [ "Sala 2", nil, department, true ], [ space.name, space.building, space.department, space.requires_approval ]
     follow_redirect!
@@ -533,7 +533,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
 
     patch admin_campus_space_path(@guarapuava, space), params: { space: { campus_id: @pato_branco.id, name: "Sala 2" } }
 
-    assert_redirected_to admin_campus_spaces_path(@guarapuava)
+    assert_redirected_to edit_admin_campus_space_path(@guarapuava, space)
     assert_equal [ @guarapuava, @bloco_b, "Sala 2" ], [ space.reload.campus, space.building, space.name ]
   end
 

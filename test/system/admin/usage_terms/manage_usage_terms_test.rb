@@ -27,6 +27,8 @@ class ManageUsageTermsTest < ApplicationSystemTestCase
     click_on "Salvar"
 
     assert_flash_message "Termo de uso atualizado com sucesso."
+    assert_field "Título", with: "Termo da quadra"
+    click_on "Cancelar"
     assert_selector "h1", text: "Termo da quadra"
     within("#usage_term_content") do
       assert_selector "ol li", count: 2

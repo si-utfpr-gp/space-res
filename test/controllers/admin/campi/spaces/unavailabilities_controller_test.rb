@@ -96,7 +96,7 @@ class Admin::Campi::Spaces::UnavailabilitiesControllerTest < ActionDispatch::Int
     patch admin_campus_space_unavailability_path(@campus, @space), params: { space: { unavailability_reason: "Sala em reforma até março" } }
 
     assert_response :see_other
-    assert_redirected_to admin_campus_space_path(@campus, @space)
+    assert_redirected_to edit_admin_campus_space_unavailability_path(@campus, @space)
     assert_equal [ "unavailable", "Sala em reforma até março" ], [ @space.reload.status, @space.unavailability_reason ]
     follow_redirect!
     assert_success_toast "Motivo da indisponibilidade alterado."

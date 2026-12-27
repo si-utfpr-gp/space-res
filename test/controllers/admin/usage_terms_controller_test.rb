@@ -190,16 +190,16 @@ class Admin::UsageTermsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/translation missing/i, response.body)
   end
 
-  test "updates a usage term and shows it with a confirmation" do
+  test "updates a usage term and stays on the form with a confirmation" do
     usage_term = create(:usage_term, title: "Termo da quadra")
 
     patch admin_usage_term_path(usage_term), params: { usage_term: { title: "Termo da quadra coberta", content: "<div>Novo texto.</div>" } }
 
-    assert_redirected_to admin_usage_term_path(usage_term)
+    assert_redirected_to edit_admin_usage_term_path(usage_term)
     assert_equal [ "Termo da quadra coberta", "Novo texto." ], [ usage_term.reload.title, usage_term.content.to_plain_text ]
     follow_redirect!
     assert_success_toast "Termo de uso atualizado com sucesso."
-    assert_select "#usage_term_content .trix-content div", text: "Novo texto."
+    assert_select "input[name='usage_term[title]'][value='Termo da quadra coberta']"
   end
 
   test "rejects renaming a usage term to a title already taken and keeps the saved title in the breadcrumbs" do
