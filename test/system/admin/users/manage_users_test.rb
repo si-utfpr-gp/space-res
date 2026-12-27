@@ -20,19 +20,16 @@ class ManageUsersTest < ApplicationSystemTestCase
     click_on "Salvar"
 
     assert_flash_message "Usuário atualizado com sucesso."
-    assert_selector "tbody tr", text: /Ana Lima.*Biblioteca/m
-
-    within("tbody tr", text: "Ana Lima") { click_on "Editar" }
     assert_selector "option[selected]", text: "Biblioteca"
     select "Departamento de Educação", from: "Departamento"
     click_on "Salvar"
 
-    assert_selector "tbody tr", text: /Ana Lima.*Departamento de Educação/m
-
-    within("tbody tr", text: "Ana Lima") { click_on "Editar" }
+    assert_selector "option[selected]", text: "Departamento de Educação"
     select "Sem departamento", from: "Departamento"
     click_on "Salvar"
 
+    assert_no_selector "#user_department_id option[selected]"
+    visit admin_users_path
     assert_selector "tbody tr", text: /Ana Lima.*Sem departamento/m
   end
 
@@ -45,14 +42,26 @@ class ManageUsersTest < ApplicationSystemTestCase
     click_on "Salvar"
 
     assert_flash_message "Usuário atualizado com sucesso."
-    assert_selector "tbody tr", text: /Ana Lima.*Responsável/m
-
-    within("tbody tr", text: "Ana Lima") { click_on "Editar" }
+    assert_selector "option[selected]", text: "Responsável"
     select "Usuário comum", from: "Perfil"
     click_on "Salvar"
 
+    assert_selector "option[selected]", text: "Usuário comum"
+    visit admin_users_path
     assert_selector "tbody tr", text: "Ana Lima"
     assert_no_selector "tbody tr", text: "Responsável"
+  end
+
+  test "admin tells the institutional link of a user" do
+    create(:user, name: "Ana Lima")
+    visit admin_users_path
+
+    within("tbody tr", text: "Ana Lima") { click_on "Editar" }
+    select "Discente", from: "Vínculo institucional"
+    click_on "Salvar"
+
+    assert_flash_message "Usuário atualizado com sucesso."
+    assert_selector "option[selected]", text: "Discente"
   end
 
   test "admin cannot delete a department that has users" do

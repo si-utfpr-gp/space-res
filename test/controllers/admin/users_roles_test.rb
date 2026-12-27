@@ -13,7 +13,7 @@ class Admin::UsersRolesTest < ActionDispatch::IntegrationTest
 
         patch admin_user_path(user), params: { user: { role: to } }
 
-        assert_redirected_to admin_users_path
+        assert_redirected_to edit_admin_user_path(user)
         assert_equal to, user.reload.role
         assert_equal [ @admin ], AuditLog.where(auditable: user).map(&:user).uniq
       end

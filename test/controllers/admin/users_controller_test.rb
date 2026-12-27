@@ -68,7 +68,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "main h1", count: 1, text: "Editar usuário"
-    assert_select "header p", text: "Defina o perfil e o departamento do usuário."
+    assert_select "header p", text: "Defina o perfil, o vínculo institucional e o departamento do usuário."
     assert_breadcrumbs(users_breadcrumbs, current: "Editar")
     assert_select "dd", text: "Ana Lima"
     assert_select "dd", text: "ana@utfpr.edu.br"
@@ -91,7 +91,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     patch admin_user_path(user), params: { user: { department_id: department.id } }
 
     assert_response :see_other
-    assert_redirected_to admin_users_path
+    assert_redirected_to edit_admin_user_path(user)
     assert_equal department, user.reload.department
     follow_redirect!
     assert_success_toast "Usuário atualizado com sucesso."
@@ -103,7 +103,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
     patch admin_user_path(user), params: { user: { department_id: library.id } }
 
-    assert_redirected_to admin_users_path
+    assert_redirected_to edit_admin_user_path(user)
     assert_equal library, user.reload.department
   end
 
@@ -112,7 +112,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
     patch admin_user_path(user), params: { user: { department_id: "" } }
 
-    assert_redirected_to admin_users_path
+    assert_redirected_to edit_admin_user_path(user)
     assert_nil user.reload.department_id
   end
 
@@ -122,7 +122,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
     patch admin_user_path(user), params: { user: { department_id: department.id } }
 
-    assert_redirected_to admin_users_path
+    assert_redirected_to edit_admin_user_path(user)
     assert_equal department, user.reload.department
   end
 
@@ -131,7 +131,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
     patch admin_user_path(@admin), params: { user: { department_id: department.id } }
 
-    assert_redirected_to admin_users_path
+    assert_redirected_to edit_admin_user_path(@admin)
     assert_equal department, @admin.reload.department
   end
 
@@ -145,7 +145,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
               email_address: "outro@utfpr.edu.br", password: "nova-senha", password_confirmation: "nova-senha" }
     }
 
-    assert_redirected_to admin_users_path
+    assert_redirected_to edit_admin_user_path(user)
     user.reload
     assert_equal department, user.department
     assert_equal "Ana Lima", user.name

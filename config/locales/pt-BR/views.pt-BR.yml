@@ -363,11 +363,13 @@ pt-BR:
         no_department: Sem departamento
       edit:
         title: Editar usuário
-        subtitle: Defina o perfil e o departamento do usuário.
+        subtitle: Defina o perfil, o vínculo institucional e o departamento do usuário.
         breadcrumb: Editar
       form:
         no_department: Sem departamento
         role_hint: O responsável analisa as solicitações dos seus ambientes. O administrador também gerencia o sistema. Os vínculos com ambientes são mantidos ao mudar o perfil.
+        no_institutional_link: Não informado
+        institutional_link_hint: Opcional. Alguns espaços exigem acompanhamento quando quem reserva é discente.
         department_hint: Atribua departamento apenas a docentes e técnicos.
       update:
         success: Usuário atualizado com sucesso.

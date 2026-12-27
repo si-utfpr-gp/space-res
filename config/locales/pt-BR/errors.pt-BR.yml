@@ -52,6 +52,8 @@ pt-BR:
               too_long: O motivo deve ter no máximo %{count} caracteres.
         user:
           attributes:
+            institutional_link:
+              inclusion: Selecione um dos vínculos da lista.
             role:
               last_admin: Este é o último administrador do sistema. Atribua o perfil de administrador a outra pessoa antes.
             department:

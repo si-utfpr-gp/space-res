@@ -14,6 +14,10 @@
   <%= f.select :role, User.roles.keys.map { |role| [ User.human_attribute_name("roles.#{role}"), role ] }, {},
                autofocus: true, hint: t(".role_hint") %>
 
+  <%= f.select :institutional_link,
+               User.institutional_links.keys.map { |link| [ User.human_attribute_name("institutional_links.#{link}"), link ] },
+               { include_blank: t(".no_institutional_link") }, hint: t(".institutional_link_hint") %>
+
   <%= f.select :department_id, departments.pluck(:name, :id), { include_blank: t(".no_department") },
                hint: t(".department_hint") %>
 
