@@ -1,8 +1,8 @@
 # #123: Atribuição e revogação de perfis
 
-- **Situação:** implementada e verificada em 2026-12-26; aguarda a avaliação do resultado pelo autor. Sem commit.
+- **Situação:** concluída em 2026-12-27; aprovada pelo autor, mergeada e fechada.
 - **Branch:** `feat/LuizGustavoSantiagoo/123-atribuicao-e-revogacao-de-perfis`, a partir da `ambientesutf`.
-- **PR:** ainda não aberto.
+- **PR:** [#165](https://github.com/si-utfpr-gp/space-res/pull/165), mergeado na `ambientesutf`.
 - **Requisitos:** RF15; RN08; RNF03.
 
 ## Objetivo
