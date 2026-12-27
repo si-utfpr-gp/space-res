@@ -37,6 +37,25 @@ class ManageUsersTest < ApplicationSystemTestCase
     assert_selector "tbody tr", text: /Ana Lima.*Sem departamento/m
   end
 
+  test "admin assigns and revokes the role of a user" do
+    create(:user, name: "Ana Lima")
+    visit admin_users_path
+
+    within("tbody tr", text: "Ana Lima") { click_on "Editar" }
+    select "Responsável", from: "Perfil"
+    click_on "Salvar"
+
+    assert_flash_message "Usuário atualizado com sucesso."
+    assert_selector "tbody tr", text: /Ana Lima.*Responsável/m
+
+    within("tbody tr", text: "Ana Lima") { click_on "Editar" }
+    select "Usuário comum", from: "Perfil"
+    click_on "Salvar"
+
+    assert_selector "tbody tr", text: "Ana Lima"
+    assert_no_selector "tbody tr", text: "Responsável"
+  end
+
   test "admin cannot delete a department that has users" do
     create(:user, name: "Ana Lima", department: @guarapuava.departments.find_by!(name: "Biblioteca"))
     visit admin_campus_departments_path(@guarapuava)

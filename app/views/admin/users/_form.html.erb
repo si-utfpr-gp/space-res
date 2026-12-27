@@ -11,8 +11,11 @@
     </div>
   </dl>
 
+  <%= f.select :role, User.roles.keys.map { |role| [ User.human_attribute_name("roles.#{role}"), role ] }, {},
+               autofocus: true, hint: t(".role_hint") %>
+
   <%= f.grouped_collection_select :department_id, campi_with_departments, :departments, :name, :id, :name,
-                                  { include_blank: t(".no_department") }, autofocus: true, hint: t(".department_hint") %>
+                                  { include_blank: t(".no_department") }, hint: t(".department_hint") %>
 
   <div class="mt-6 flex flex-col-reverse gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:justify-between">
     <%= link_to t("actions.cancel"), admin_users_path, class: "btn btn-md btn-outline w-full no-underline sm:w-auto" %>

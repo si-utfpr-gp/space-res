@@ -10,8 +10,8 @@ class Admin::UsersController < Admin::BaseController
   end
 
   def update
-    if @user.update(user_params)
-      redirect_to admin_users_path, success: t(".success"), status: :see_other
+    if @user.update_audited(user_params, author: Current.user)
+      redirect_to path_after_update, success: t(".success"), status: :see_other
     else
       render :edit, status: :unprocessable_content
     end
@@ -29,9 +29,14 @@ class Admin::UsersController < Admin::BaseController
       @campi_with_departments = Campus.having_departments_ordered_by_name
     end
 
-    # Only the department: the admin flag, name, e-mail and password are never changed from here.
+    # Who revokes their own administrator role can no longer open the list.
+    def path_after_update
+      @user == Current.user && !@user.admin? ? users_root_path : admin_users_path
+    end
+
+    # Only the role and the department: name, e-mail and password are never changed from here.
     def user_params
-      params.expect(user: [ :department_id ])
+      params.expect(user: [ :role, :department_id ])
     end
 
     def set_breadcrumbs

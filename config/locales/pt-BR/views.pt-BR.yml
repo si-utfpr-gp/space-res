@@ -365,16 +365,17 @@ pt-BR:
       department_with_campus: "%{department} (%{campus})"
       index:
         title: Usuários
-        subtitle: Veja os usuários do sistema e defina o departamento de cada um.
+        subtitle: Veja os usuários do sistema e defina o perfil e o departamento de cada um.
         breadcrumb: Usuários
         actions: Ações
         no_department: Sem departamento
       edit:
         title: Editar usuário
-        subtitle: Defina o departamento do usuário.
+        subtitle: Defina o perfil e o departamento do usuário.
         breadcrumb: Editar
       form:
         no_department: Sem departamento
+        role_hint: O responsável analisa as solicitações dos seus ambientes. O administrador também gerencia o sistema. Os vínculos com ambientes são mantidos ao mudar o perfil.
         department_hint: Atribua departamento apenas a docentes e técnicos.
       update:
         success: Usuário atualizado com sucesso.

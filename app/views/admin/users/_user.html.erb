@@ -4,8 +4,8 @@
   <td class="px-4 py-3">
     <div class="flex flex-wrap items-center gap-2">
       <span class="break-words font-medium"><%= user.name %></span>
-      <% if user.admin? %>
-        <span class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"><%= User.human_attribute_name("roles.admin") %></span>
+      <% unless user.user? %>
+        <span class="rounded-full px-2 py-0.5 text-xs font-medium <%= user.admin? ? "bg-primary/10 text-primary-hover" : "border border-gray-500" %>"><%= User.human_attribute_name("roles.#{user.role}") %></span>
       <% end %>
     </div>
     <p class="break-all text-gray-500"><%= user.email_address %></p>

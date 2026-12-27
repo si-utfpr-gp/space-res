@@ -55,7 +55,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     get admin_users_path
 
     assert_select "main h1", count: 1, text: "Usuários"
-    assert_select "header p", text: "Veja os usuários do sistema e defina o departamento de cada um."
+    assert_select "header p", text: "Veja os usuários do sistema e defina o perfil e o departamento de cada um."
     assert_breadcrumbs({ "Dashboard" => users_root_path, "Área administrativa" => admin_root_path }, current: "Usuários")
   end
 
@@ -69,7 +69,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "main h1", count: 1, text: "Editar usuário"
-    assert_select "header p", text: "Defina o departamento do usuário."
+    assert_select "header p", text: "Defina o perfil e o departamento do usuário."
     assert_breadcrumbs(users_breadcrumbs, current: "Editar")
     assert_select "dd", text: "Ana Lima"
     assert_select "dd", text: "ana@utfpr.edu.br"
@@ -167,32 +167,22 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal department, @admin.reload.department
   end
 
-  test "changes only the department, ignoring the role and account data" do
+  test "ignores the account data" do
     department = create(:department)
     user = create(:user, name: "Ana Lima", email_address: "ana@utfpr.edu.br")
     password_digest = user.password_digest
 
     patch admin_user_path(user), params: {
-      user: { department_id: department.id, role: "admin", name: "Outro Nome",
+      user: { department_id: department.id, name: "Outro Nome",
               email_address: "outro@utfpr.edu.br", password: "nova-senha", password_confirmation: "nova-senha" }
     }
 
     assert_redirected_to admin_users_path
     user.reload
     assert_equal department, user.department
-    assert_not user.admin?
     assert_equal "Ana Lima", user.name
     assert_equal "ana@utfpr.edu.br", user.email_address
     assert_equal password_digest, user.password_digest
-  end
-
-  test "does not change the role of an administrator" do
-    other_admin = create(:user, :admin)
-
-    patch admin_user_path(other_admin), params: { user: { department_id: "", role: "user" } }
-
-    assert_redirected_to admin_users_path
-    assert other_admin.reload.admin?
   end
 
   test "rejects a department that does not exist" do

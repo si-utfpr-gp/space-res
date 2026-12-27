@@ -80,4 +80,6 @@ pt-BR:
         department: Departamento
         department_id: Departamento
       user/roles:
+        user: Usuário comum
+        responsible: Responsável
         admin: Administrador
