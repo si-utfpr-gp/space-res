@@ -77,9 +77,14 @@ pt-BR:
       user:
         <<: *defaults
         role: Perfil
+        institutional_link: Vínculo institucional
         department: Departamento
         department_id: Departamento
       user/roles:
         user: Usuário comum
         responsible: Responsável
         admin: Administrador
+      user/institutional_links:
+        student: Discente
+        faculty: Docente
+        staff: Técnico-administrativo

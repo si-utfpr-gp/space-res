@@ -19,7 +19,7 @@ class Admin::Campi::Spaces::UnavailabilitiesController < Admin::Campi::Spaces::B
 
   def update
     if @space.change_unavailability_reason(unavailability_reason)
-      redirect_to admin_campus_space_path(@campus, @space), success: t(".success"), status: :see_other
+      redirect_to edit_admin_campus_space_unavailability_path(@campus, @space), success: t(".success"), status: :see_other
     else
       render :edit, status: :unprocessable_content
     end

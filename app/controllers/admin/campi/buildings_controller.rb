@@ -24,7 +24,7 @@ class Admin::Campi::BuildingsController < Admin::Campi::BaseController
 
   def update
     if @building.update(building_params)
-      redirect_to admin_campus_buildings_path(@campus), success: t(".success"), status: :see_other
+      redirect_to edit_admin_campus_building_path(@campus, @building), success: t(".success"), status: :see_other
     else
       render :edit, status: :unprocessable_content
     end

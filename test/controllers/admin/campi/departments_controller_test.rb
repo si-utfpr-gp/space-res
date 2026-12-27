@@ -136,12 +136,12 @@ class Admin::Campi::DepartmentsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/translation missing/i, response.body)
   end
 
-  test "updates a department and shows a confirmation" do
+  test "updates a department and stays on the form with a confirmation" do
     department = create(:department, campus: @guarapuava, name: "Departamento de Educação")
 
     patch admin_campus_department_path(@guarapuava, department), params: { department: { name: "Departamento de Extensão" } }
 
-    assert_redirected_to admin_campus_departments_path(@guarapuava)
+    assert_redirected_to edit_admin_campus_department_path(@guarapuava, department)
     assert_equal "Departamento de Extensão", department.reload.name
     follow_redirect!
     assert_success_toast "Departamento atualizado com sucesso."
@@ -153,7 +153,7 @@ class Admin::Campi::DepartmentsControllerTest < ActionDispatch::IntegrationTest
     patch admin_campus_department_path(@guarapuava, department),
           params: { department: { campus_id: @pato_branco.id, name: "Biblioteca Central" } }
 
-    assert_redirected_to admin_campus_departments_path(@guarapuava)
+    assert_redirected_to edit_admin_campus_department_path(@guarapuava, department)
     assert_equal [ @guarapuava, "Biblioteca Central" ], [ department.reload.campus, department.name ]
   end
 

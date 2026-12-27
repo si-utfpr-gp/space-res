@@ -62,6 +62,53 @@ class UserUpdateAuditedTest < ActiveSupport::TestCase
     assert @author.reload.admin?
   end
 
+  test "records the institutional link when it is given for the first time" do
+    user = create(:user)
+
+    assert user.update_audited({ institutional_link: "student" }, author: @author)
+
+    assert user.reload.student?
+    assert_equal %w[ institutional_link_registered ], audited_actions(user)
+    assert_equal [ @author ], AuditLog.where(auditable: user).map(&:user)
+  end
+
+  test "records the changes to an institutional link already given, erasing it included" do
+    user = create(:user, institutional_link: "student")
+
+    assert user.update_audited({ institutional_link: "faculty" }, author: @author)
+    assert user.update_audited({ institutional_link: "" }, author: @author)
+
+    assert_nil user.reload.institutional_link
+    assert_equal %w[ institutional_link_updated institutional_link_updated ], audited_actions(user)
+  end
+
+  test "records nothing when the institutional link stays the same" do
+    [ nil, "staff" ].each do |link|
+      user = create(:user, institutional_link: link)
+
+      assert_no_difference("AuditLog.count") { user.update_audited({ institutional_link: link.to_s }, author: @author) }
+    end
+  end
+
+  test "records the role and the institutional link changed together" do
+    user = create(:user)
+
+    assert user.update_audited({ role: "responsible", institutional_link: "faculty" }, author: @author)
+
+    assert_equal %w[ responsible_role_assigned institutional_link_registered ], audited_actions(user)
+  end
+
+  test "keeps the institutional link when the audit record fails" do
+    user = create(:user)
+    missing_author = create(:user).tap { |author| User.where(id: author.id).delete_all }
+
+    assert_raises(ActiveRecord::InvalidForeignKey) do
+      user.update_audited({ institutional_link: "student" }, author: missing_author)
+    end
+
+    assert_nil User.find(user.id).institutional_link
+  end
+
   private
 
     def audited_actions(user)

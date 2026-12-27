@@ -28,14 +28,14 @@ class Admin::UsersController < Admin::BaseController
       @departments = Department.ordered_by_name
     end
 
-    # Who revokes their own administrator role can no longer open the list.
+    # Who revokes their own administrator role can no longer open this page.
     def path_after_update
-      @user == Current.user && !@user.admin? ? users_root_path : admin_users_path
+      @user == Current.user && !@user.admin? ? users_root_path : edit_admin_user_path(@user)
     end
 
-    # Only the role and the department: name, e-mail and password are never changed from here.
+    # Only the role, the institutional link and the department: name, e-mail and password are never changed from here.
     def user_params
-      params.expect(user: [ :role, :department_id ])
+      params.expect(user: [ :role, :institutional_link, :department_id ])
     end
 
     def set_breadcrumbs

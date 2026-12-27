@@ -27,17 +27,20 @@ class ManageUsersOnPhoneTest < ApplicationSystemTestCase
                     :<=, page.evaluate_script("window.innerWidth")
   end
 
-  test "admin sets the role and the department of a user on a phone" do
+  test "admin sets the role, the institutional link and the department of a user on a phone" do
     create(:department, name: "Biblioteca")
     create(:user, name: "Ana Lima")
     visit admin_users_path
 
     within("tbody tr", text: "Ana Lima") { click_on "Editar" }
     select "Responsável", from: "Perfil"
+    select "Técnico-administrativo", from: "Vínculo institucional"
     select "Biblioteca", from: "Departamento"
     click_on "Salvar"
 
     assert_flash_message "Usuário atualizado com sucesso."
+    [ "Responsável", "Técnico-administrativo", "Biblioteca" ].each { |saved| assert_selector "option[selected]", text: saved }
+    visit admin_users_path
     assert_selector "tbody tr", text: /Ana Lima.*Responsável.*Biblioteca/m
   end
 end

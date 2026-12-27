@@ -158,10 +158,10 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/translation missing/i, response.body)
   end
 
-  test "updates a campus and goes back to its page" do
+  test "updates a campus and stays on the form with a confirmation" do
     patch admin_campus_path(@campus), params: { campus: { name: "Ponta Grossa" } }
 
-    assert_redirected_to admin_campus_path(@campus)
+    assert_redirected_to edit_admin_campus_path(@campus)
     assert_equal "Ponta Grossa", @campus.reload.name
     follow_redirect!
     assert_success_toast "Campus atualizado com sucesso."

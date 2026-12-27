@@ -26,7 +26,8 @@ class ManageDepartmentsTest < ApplicationSystemTestCase
     click_on "Salvar"
 
     assert_flash_message "Departamento atualizado com sucesso."
-    assert_selector "tbody tr", text: "Departamento de Extensão"
+    assert_field "Nome", with: "Departamento de Extensão"
+    visit admin_campus_departments_path(@guarapuava)
 
     accept_confirm "Excluir o departamento Departamento de Extensão?" do
       within("tbody tr", text: "Departamento de Extensão") { click_on "Excluir" }

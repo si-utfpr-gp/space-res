@@ -6,7 +6,7 @@ class User < ApplicationRecord
 
   # Each role includes the previous ones: an administrator can do all that a responsible user can.
   enum :role, { user: "user", responsible: "responsible", admin: "admin" }, validate: true
-  enum :institutional_link, { student: "student", faculty: "faculty", staff: "staff" }
+  enum :institutional_link, { student: "student", faculty: "faculty", staff: "staff" }, validate: { allow_nil: true }
 
   has_secure_password
   normalizes :email_address, with: ->(e) { e.strip.downcase }
@@ -26,14 +26,19 @@ class User < ApplicationRecord
     responsible? || admin?
   end
 
-  # Saves the change together with the audit record of each role gained or lost. Changes wait for each other
+  # Saves the change together with its audit records: each role gained or lost and the institutional link. Changes wait for each other
   # on the lock, so that administrators revoked at the same time cannot leave the system without one.
   def update_audited(attributes, author:)
     transaction do
       User.admin.order(:id).lock.load
       lock!
       previous_role = role
-      update(attributes).tap { |updated| audit_role_change(previous_role, author) if updated }
+      update(attributes).tap do |updated|
+        next unless updated
+
+        audit_role_change(previous_role, author)
+        audit_institutional_link_change(author)
+      end
     end
   end
 
@@ -52,6 +57,13 @@ class User < ApplicationRecord
 
       (current_roles - previous_roles).each { |gained| AuditLog.record!("#{gained}_role_assigned", self, author: author) }
       (previous_roles - current_roles).reverse_each { |lost| AuditLog.record!("#{lost}_role_revoked", self, author: author) }
+    end
+
+    def audit_institutional_link_change(author)
+      return unless saved_change_to_institutional_link?
+
+      action = institutional_link_before_last_save ? "institutional_link_updated" : "institutional_link_registered"
+      AuditLog.record!(action, self, author: author)
     end
 
     def included_roles(role)

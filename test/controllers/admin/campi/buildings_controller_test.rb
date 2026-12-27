@@ -132,12 +132,12 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
     assert_no_match(/translation missing/i, response.body)
   end
 
-  test "updates the name of a building and shows a confirmation" do
+  test "updates the name of a building and stays on the form with a confirmation" do
     building = create(:building, campus: @guarapuava, name: "Bloco R")
 
     patch admin_campus_building_path(@guarapuava, building), params: { building: { name: "Bloco S" } }
 
-    assert_redirected_to admin_campus_buildings_path(@guarapuava)
+    assert_redirected_to edit_admin_campus_building_path(@guarapuava, building)
     assert_equal "Bloco S", building.reload.name
     follow_redirect!
     assert_success_toast "Bloco atualizado com sucesso."
@@ -149,7 +149,7 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
 
     patch admin_campus_building_path(@guarapuava, building), params: { building: { campus_id: @pato_branco.id, name: "Bloco S" } }
 
-    assert_redirected_to admin_campus_buildings_path(@guarapuava)
+    assert_redirected_to edit_admin_campus_building_path(@guarapuava, building)
     assert_equal [ @guarapuava, "Bloco S" ], [ building.reload.campus, building.name ]
     assert_equal @guarapuava, space.reload.campus
     follow_redirect!

@@ -24,7 +24,7 @@ class Admin::Campi::DepartmentsController < Admin::Campi::BaseController
 
   def update
     if @department.update(department_params)
-      redirect_to admin_campus_departments_path(@campus), success: t(".success"), status: :see_other
+      redirect_to edit_admin_campus_department_path(@campus, @department), success: t(".success"), status: :see_other
     else
       render :edit, status: :unprocessable_content
     end

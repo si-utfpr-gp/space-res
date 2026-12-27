@@ -45,6 +45,8 @@ class ManageSpacesTest < ApplicationSystemTestCase
     click_on "Salvar"
 
     assert_flash_message "Espaço atualizado com sucesso."
+    assert_field "Nome", with: "Laboratório B4"
+    visit admin_campus_spaces_path(@guarapuava)
     within("tbody tr", text: "Laboratório B4") { assert_text "Sem departamento" }
 
     accept_confirm(/Excluir o espaço Laboratório B4\?/) do
@@ -142,7 +144,7 @@ class ManageSpacesTest < ApplicationSystemTestCase
     click_on "Salvar"
 
     assert_flash_message "Motivo da indisponibilidade alterado."
-    within("#space_status") { assert_text "Motivo: Sala em reforma até março" }
+    assert_field "Motivo", with: "Sala em reforma até março"
 
     visit admin_campus_path(@guarapuava)
     within("#unavailable_spaces") do
