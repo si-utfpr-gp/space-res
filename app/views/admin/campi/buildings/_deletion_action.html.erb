@@ -1,0 +1,21 @@
+<%# locals: (building:, blocked:) %>
+<% if blocked %>
+  <%# Not disabled, which would take away the hover, the click and the focus that show the reason. The
+      tooltip is placed by the row of actions, so that it fits a phone. Its hover is written by hand because
+      group-hover only works with a mouse, and a tap on a phone counts as hover too. %>
+  <span class="group">
+    <button type="button" aria-disabled="true" aria-describedby="<%= dom_id(building, :deletion_block) %>"
+            class="btn btn-md cursor-not-allowed border border-outline bg-neutral px-2.5 text-dark focus:ring-primary/40 sm:px-4">
+      <%= icon(:trash, class: "btn-icon-sm hidden sm:block") %>
+      <span><%= t("actions.destroy") %></span>
+    </button>
+    <span id="<%= dom_id(building, :deletion_block) %>" role="tooltip"
+          class="invisible absolute right-0 bottom-full z-10 mb-1 w-full rounded-lg bg-ink px-3 py-1.5 text-xs font-normal text-white shadow-lg group-focus-within:visible [.group:hover_&]:visible sm:w-80"><%= t("admin.campi.buildings.deletion_block") %></span>
+  </span>
+<% else %>
+  <%= link_to new_admin_campus_building_deletion_path(building.campus, building), data: { turbo_frame: :modal },
+              class: "btn btn-md btn-delete px-2.5 no-underline sm:px-4" do %>
+    <%= icon(:trash, class: "btn-icon-sm hidden sm:block") %>
+    <span><%= t("actions.destroy") %></span>
+  <% end %>
+<% end %>

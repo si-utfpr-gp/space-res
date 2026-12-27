@@ -1,20 +1,21 @@
-<%# locals: (building:) %>
-<tr id="<%= dom_id(building) %>">
-  <td class="wrap-anywhere px-3 py-3 font-medium sm:px-4"><%= building.name %></td>
-  <td class="px-3 py-3 sm:px-4">
-    <div class="flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:justify-end">
-      <%= link_to edit_admin_campus_building_path(building.campus, building), title: t("actions.edit"),
-                  class: "btn btn-md btn-outline min-w-11 px-3 no-underline sm:px-4" do %>
-        <%= icon(:pen, class: "btn-icon-sm") %>
-        <span class="sr-only sm:not-sr-only"><%= t("actions.edit") %></span>
+<%# locals: (building:, ids_with_history:) %>
+<tr id="<%= dom_id(building) %>" class="block py-3 sm:table-row sm:py-0">
+  <td class="block px-3 font-medium sm:table-cell sm:px-4 sm:py-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="wrap-anywhere"><%= building.name %></span>
+      <% if building.inactive? %>
+        <span class="rounded-full border border-gray-300 bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"><%= t("admin.campi.buildings.index.inactive") %></span>
       <% end %>
-
-      <%= button_to admin_campus_building_path(building.campus, building), method: :delete, title: t("actions.destroy"),
-                    class: "btn btn-md btn-delete min-w-11 px-3 sm:px-4",
-                    form: { data: { turbo_confirm: t("admin.campi.buildings.index.confirm_destroy", name: building.name) } } do %>
-        <%= icon(:trash, class: "btn-icon-sm") %>
-        <span class="sr-only sm:not-sr-only"><%= t("actions.destroy") %></span>
+    </div>
+  </td>
+  <td class="mt-2 block px-3 sm:mt-0 sm:table-cell sm:px-4 sm:py-3">
+    <div class="relative flex flex-wrap gap-2 sm:flex-nowrap sm:justify-end">
+      <%= link_to edit_admin_campus_building_path(building.campus, building), class: "btn btn-md btn-outline px-2.5 no-underline sm:px-4" do %>
+        <%= icon(:pen, class: "btn-icon-sm hidden sm:block") %>
+        <span><%= t("actions.edit") %></span>
       <% end %>
+      <%= render "admin/campi/buildings/status_action", building: building %>
+      <%= render "admin/campi/buildings/deletion_action", building: building, blocked: building.id.in?(ids_with_history) %>
     </div>
   </td>
 </tr>

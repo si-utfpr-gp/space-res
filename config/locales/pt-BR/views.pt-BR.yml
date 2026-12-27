@@ -15,6 +15,7 @@ pt-BR:
     save: Salvar
     back: Voltar
     cancel: Cancelar
+    close: Fechar
     all:
       f: Todas
       m: Todos
@@ -204,7 +205,9 @@ pt-BR:
           new: Novo bloco
           empty: Nenhum bloco cadastrado.
           actions: Ações
-          confirm_destroy: Excluir o bloco %{name}?
+          deactivate: Inativar
+          reactivate: Reativar
+          inactive: Inativo
         new:
           title: Novo bloco
           subtitle: Preencha as informações do novo bloco.
@@ -219,6 +222,27 @@ pt-BR:
           success: Bloco atualizado com sucesso.
         destroy:
           success: Bloco excluído com sucesso.
+          success_with_spaces: Bloco excluído com sucesso, com %{spaces}.
+        deletion_block: "Não pode ser excluído: tem ambientes com histórico de solicitações ou ocupações."
+        deactivations:
+          new:
+            title: Inativar o bloco %{name}?
+            consequence: Ele não poderá receber novos ambientes até ser reativado.
+          create:
+            success: Bloco inativado com sucesso.
+          destroy:
+            success: Bloco reativado com sucesso.
+        deletions:
+          new:
+            title: Excluir o bloco %{name}?
+            spaces: "Também serão excluídos %{spaces}:"
+            irreversible: Esta ação não pode ser desfeita.
+          spaces:
+            one: 1 ambiente
+            other: "%{count} ambientes"
+          subspaces:
+            one: 1 subambiente
+            other: "%{count} subambientes"
       departments:
         index:
           title: Departamentos

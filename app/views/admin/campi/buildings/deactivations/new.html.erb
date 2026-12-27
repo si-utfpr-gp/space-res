@@ -1,0 +1,8 @@
+<% content_for :modal_actions do %>
+  <%= button_to t("admin.campi.buildings.index.deactivate"), admin_campus_building_deactivation_path(@campus, @building),
+                class: "btn btn-md btn-primary w-full", form: { data: { turbo_frame: "_top" } } %>
+<% end %>
+
+<%= render layout: "shared/modal", locals: { title: t(".title", name: @building.name) } do %>
+  <p class="mt-3 text-sm"><%= t("admin.campi.buildings.deactivations.new.consequence") %></p>
+<% end %>

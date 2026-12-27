@@ -1,0 +1,13 @@
+<%# locals: (title:) %>
+<%# Fills the modal frame of the layout. The actions come in :modal_actions; without them, it only closes. %>
+<%= turbo_frame_tag :modal do %>
+  <dialog aria-labelledby="modal_title" data-controller="ui--dialog" data-action="close->ui--dialog#dismiss" data-turbo-temporary
+          class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl bg-white p-4 text-ink backdrop:bg-ink/40 sm:p-6">
+    <h2 id="modal_title" class="wrap-anywhere text-lg font-semibold"><%= title %></h2>
+    <%= yield %>
+    <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <button type="button" data-action="ui--dialog#close" class="btn btn-md btn-outline"><%= content_for?(:modal_actions) ? t("actions.cancel") : t("actions.close") %></button>
+      <%= content_for :modal_actions %>
+    </div>
+  </dialog>
+<% end %>

@@ -6,6 +6,10 @@ pt-BR:
           restrict_dependent_destroy:
             has_many: Não é possível excluir o bloco porque ele tem %{record} cadastrados. Mova os %{record} para outro bloco ou exclua-os antes.
           attributes:
+            base:
+              deactivation_active_spaces: Não é possível inativar o bloco porque ele tem ambientes ativos. Inative os ambientes ou mova-os para outro bloco antes.
+              deletion_history: Não é possível excluir o bloco porque ele tem ambientes com histórico de solicitações ou ocupações.
+              deletion_spaces_changed: Os ambientes do bloco mudaram. Confira a lista e tente excluir de novo.
             campus:
               required: Selecione o campus.
             name:

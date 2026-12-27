@@ -1,0 +1,10 @@
+<%# locals: (name:, kind:) %>
+<div data-kind="<%= kind %>" class="flex <%= kind == :space ? "w-20" : "w-16" %> flex-col items-center gap-1 text-center text-xs sm:w-20">
+  <% if kind == :space %>
+    <%= icon(:door, class: "h-8 w-8 shrink-0 text-primary") %>
+    <span class="max-w-full wrap-anywhere font-semibold"><%= name %></span>
+  <% else %>
+    <%= icon(:desk, class: "h-7 w-7 shrink-0 text-dark") %>
+    <span class="max-w-full wrap-anywhere"><%= name %></span>
+  <% end %>
+</div>

@@ -74,11 +74,15 @@ class Admin::Campi::BuildingsControllerAccessTest < ActionDispatch::IntegrationT
         [ :post, admin_campus_buildings_path(@campus), params ],
         [ :get, edit_admin_campus_building_path(@campus, @building), {} ],
         [ :patch, admin_campus_building_path(@campus, @building), params ],
-        [ :delete, admin_campus_building_path(@campus, @building), {} ]
+        [ :delete, admin_campus_building_path(@campus, @building), {} ],
+        [ :get, new_admin_campus_building_deletion_path(@campus, @building), {} ],
+        [ :get, new_admin_campus_building_deactivation_path(@campus, @building), {} ],
+        [ :post, admin_campus_building_deactivation_path(@campus, @building), {} ],
+        [ :delete, admin_campus_building_deactivation_path(@campus, @building), {} ]
       ].each(&)
     end
 
     def assert_buildings_unchanged
-      assert_equal [ "Bloco R" ], Building.pluck(:name)
+      assert_equal [ [ "Bloco R", "active" ] ], Building.pluck(:name, :status)
     end
 end

@@ -48,6 +48,14 @@ class Space < ApplicationRecord
   # The reason only means something while the space is unavailable.
   before_save :forget_unavailability_reason, unless: :unavailable?
 
+  # Unavailable spaces are active too: only deactivated ones left the reservations for good.
+  scope :active, -> { where.not(status: :deactivated) }
+
+  # Spaces that RN06 keeps from being deleted: with a request, in any status, or a scheduled occupation.
+  scope :with_history, -> {
+    where(id: ReservationRequest.select(:space_id)).or(where(id: ScheduledOccupation.select(:space_id)))
+  }
+
   scope :ordered_by_campus_building_and_name, -> {
     eager_load(:campus, :building)
       .order("campi.name", Arel.sql("buildings.name IS NULL"), "buildings.name", "spaces.name")
