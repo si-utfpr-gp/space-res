@@ -1,17 +1,17 @@
 class Admin::UsersController < Admin::BaseController
   before_action :set_user, only: [ :edit, :update ]
-  before_action :set_campi_with_departments, only: [ :edit, :update ]
+  before_action :set_departments, only: [ :edit, :update ]
 
   def index
-    @users = User.includes(department: :campus).ordered_by_name
+    @users = User.includes(:department).ordered_by_name
   end
 
   def edit
   end
 
   def update
-    if @user.update(user_params)
-      redirect_to admin_users_path, success: t(".success"), status: :see_other
+    if @user.update_audited(user_params, author: Current.user)
+      redirect_to path_after_update, success: t(".success"), status: :see_other
     else
       render :edit, status: :unprocessable_content
     end
@@ -23,15 +23,19 @@ class Admin::UsersController < Admin::BaseController
       @user = User.find(params.expect(:id))
     end
 
-    # Lazy relation: only queried when the form is rendered, not on a successful redirect. A user may
-    # have a department of any campus until users are linked to campi and departments.
-    def set_campi_with_departments
-      @campi_with_departments = Campus.having_departments_ordered_by_name
+    # Lazy relation: only queried when the form is rendered, not on a successful redirect.
+    def set_departments
+      @departments = Department.ordered_by_name
     end
 
-    # Only the department: the admin flag, name, e-mail and password are never changed from here.
+    # Who revokes their own administrator role can no longer open the list.
+    def path_after_update
+      @user == Current.user && !@user.admin? ? users_root_path : admin_users_path
+    end
+
+    # Only the role and the department: name, e-mail and password are never changed from here.
     def user_params
-      params.expect(user: [ :department_id ])
+      params.expect(user: [ :role, :department_id ])
     end
 
     def set_breadcrumbs

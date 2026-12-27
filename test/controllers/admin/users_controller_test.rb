@@ -10,7 +10,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "lists users in alphabetical order with e-mail and department" do
-    create(:user, name: "Carla Souza", department: create(:department, campus: create(:campus, name: "Pato Branco"), name: "Biblioteca"))
+    create(:user, name: "Carla Souza", department: create(:department, name: "Biblioteca"))
     create(:user, name: "Bruno Costa", email_address: "bruno@utfpr.edu.br")
 
     get admin_users_path
@@ -19,11 +19,11 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Admin Demo", "Bruno Costa", "Carla Souza" ], listed_user_names
     assert_select "tbody tr", text: /bruno@utfpr\.edu\.br/
     assert_select "tbody tr:nth-child(2) td:nth-child(2)", text: "Sem departamento"
-    assert_select "tbody tr:nth-child(3) td:nth-child(2)", text: "Biblioteca (Pato Branco)"
+    assert_select "tbody tr:nth-child(3) td:nth-child(2)", text: "Biblioteca"
     assert_no_match(/translation missing/i, response.body)
   end
 
-  test "does not run one query per user to show the department and its campus" do
+  test "does not run one query per user to show the department" do
     create(:user, department: create(:department))
     get admin_users_path
     queries_for_one = count_queries { get admin_users_path }
@@ -55,65 +55,33 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     get admin_users_path
 
     assert_select "main h1", count: 1, text: "Usuários"
-    assert_select "header p", text: "Veja os usuários do sistema e defina o departamento de cada um."
-    assert_breadcrumbs({ "Dashboard" => users_root_path, "Área administrativa" => admin_root_path }, current: "Usuários")
+    assert_select "header p", text: "Veja os usuários do sistema e defina o perfil e o departamento de cada um."
+    assert_breadcrumbs({ "Dashboard" => users_root_path }, current: "Usuários")
   end
 
   test "shows the edit form with the user data and current department" do
-    guarapuava = create(:campus, name: "Guarapuava")
-    department = create(:department, campus: guarapuava, name: "Biblioteca")
-    create(:department, campus: guarapuava, name: "Assessoria de Comunicação")
+    department = create(:department, name: "Biblioteca")
+    create(:department, name: "Assessoria de Comunicação")
     user = create(:user, name: "Ana Lima", email_address: "ana@utfpr.edu.br", department: department)
 
     get edit_admin_user_path(user)
 
     assert_response :success
     assert_select "main h1", count: 1, text: "Editar usuário"
-    assert_select "header p", text: "Defina o departamento do usuário."
+    assert_select "header p", text: "Defina o perfil e o departamento do usuário."
     assert_breadcrumbs(users_breadcrumbs, current: "Editar")
     assert_select "dd", text: "Ana Lima"
     assert_select "dd", text: "ana@utfpr.edu.br"
     assert_select "form[action='#{admin_user_path(user)}'] select[name='user[department_id]']" do
       assert_select "option", count: 3
       assert_select "option:first-child[value='']", text: "Sem departamento"
-      assert_select "optgroup[label='Guarapuava'] option:first-child", text: "Assessoria de Comunicação"
-      assert_select "optgroup[label='Guarapuava'] option[selected][value='#{department.id}']", text: "Biblioteca"
+      assert_select "option:nth-child(2)", text: "Assessoria de Comunicação"
+      assert_select "option[selected][value='#{department.id}']", text: "Biblioteca"
     end
     assert_select "p", text: "Atribua departamento apenas a docentes e técnicos."
     assert_select "form input[name='user[admin]']", count: 0
     assert_select "form a[href='#{admin_users_path}']", text: "Cancelar"
     assert_no_match(/translation missing/i, response.body)
-  end
-
-  test "groups the departments by campus, both in name order, leaving out campi without departments" do
-    pato_branco = create(:campus, name: "Pato Branco")
-    guarapuava = create(:campus, name: "Guarapuava")
-    create(:campus, name: "Toledo")
-    create(:department, campus: pato_branco, name: "Biblioteca")
-    create(:department, campus: guarapuava, name: "Núcleo de Apoio ao Ensino")
-    create(:department, campus: guarapuava, name: "Biblioteca")
-
-    get edit_admin_user_path(create(:user))
-
-    assert_select "select[name='user[department_id]']" do
-      assert_select "option:first-child[value='']", text: "Sem departamento"
-      assert_equal [ "Guarapuava", "Pato Branco" ], css_select("optgroup").map { |group| group["label"] }
-      assert_equal [ "Biblioteca", "Núcleo de Apoio ao Ensino" ],
-                   css_select("optgroup[label='Guarapuava'] option").map { |option| option.text.strip }
-      assert_equal [ "Biblioteca" ], css_select("optgroup[label='Pato Branco'] option").map { |option| option.text.strip }
-    end
-  end
-
-  test "sets the department of a user to one of any campus" do
-    department = create(:department, campus: create(:campus, name: "Pato Branco"), name: "Biblioteca")
-    user = create(:user)
-
-    patch admin_user_path(user), params: { user: { department_id: department.id } }
-
-    assert_redirected_to admin_users_path
-    assert_equal department, user.reload.department
-    follow_redirect!
-    assert_select "##{dom_id(user)} td:nth-child(2)", text: "Biblioteca (Pato Branco)"
   end
 
   test "sets the department of a user without one" do
@@ -167,32 +135,22 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_equal department, @admin.reload.department
   end
 
-  test "changes only the department, ignoring the role and account data" do
+  test "ignores the account data" do
     department = create(:department)
     user = create(:user, name: "Ana Lima", email_address: "ana@utfpr.edu.br")
     password_digest = user.password_digest
 
     patch admin_user_path(user), params: {
-      user: { department_id: department.id, role: "admin", name: "Outro Nome",
+      user: { department_id: department.id, name: "Outro Nome",
               email_address: "outro@utfpr.edu.br", password: "nova-senha", password_confirmation: "nova-senha" }
     }
 
     assert_redirected_to admin_users_path
     user.reload
     assert_equal department, user.department
-    assert_not user.admin?
     assert_equal "Ana Lima", user.name
     assert_equal "ana@utfpr.edu.br", user.email_address
     assert_equal password_digest, user.password_digest
-  end
-
-  test "does not change the role of an administrator" do
-    other_admin = create(:user, :admin)
-
-    patch admin_user_path(other_admin), params: { user: { department_id: "", role: "user" } }
-
-    assert_redirected_to admin_users_path
-    assert other_admin.reload.admin?
   end
 
   test "rejects a department that does not exist" do
@@ -219,7 +177,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
   private
 
     def users_breadcrumbs
-      { "Dashboard" => users_root_path, "Área administrativa" => admin_root_path, "Usuários" => admin_users_path }
+      { "Dashboard" => users_root_path, "Usuários" => admin_users_path }
     end
 
     def listed_user_names

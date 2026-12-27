@@ -11,7 +11,7 @@ class AuditLog < ApplicationRecord
     space_created space_updated space_deactivated space_reactivated space_deleted
     responsible_linked responsible_unlinked
     institutional_schedule_registered institutional_schedule_updated
-    role_assigned role_revoked
+    responsible_role_assigned responsible_role_revoked admin_role_assigned admin_role_revoked
     institutional_link_registered institutional_link_updated
     usage_term_updated
     audit_logs_consulted

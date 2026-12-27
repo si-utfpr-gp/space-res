@@ -33,7 +33,7 @@ class ManageDepartmentsTest < ApplicationSystemTestCase
     end
 
     assert_flash_message "Departamento excluído com sucesso."
-    assert_text "Nenhum departamento cadastrado neste campus."
+    assert_text "Nenhum departamento cadastrado."
   end
 
   test "admin registers a department from the campus summary and sees it counted" do
@@ -49,7 +49,7 @@ class ManageDepartmentsTest < ApplicationSystemTestCase
     assert_flash_message "Departamento cadastrado com sucesso."
     assert_selector "tbody tr", text: "Biblioteca"
 
-    within("nav[aria-label='Menu do campus']") { click_on "Visão geral" }
+    within("nav[aria-label='Menu principal']") { click_on "Visão geral" }
     within("#departments_summary") do
       assert_text "1"
       assert_text "Respondem pelos espaços e liberam as reservas."
@@ -59,19 +59,16 @@ class ManageDepartmentsTest < ApplicationSystemTestCase
     within("#campus_#{@pato_branco.id}") { assert_selector "dl div", text: /Departamentos\s+1/ }
   end
 
-  test "lists only the departments of the campus and switches campus on the same section" do
+  test "lists only the departments of the campus" do
     create(:department, campus: @guarapuava, name: "Biblioteca")
     create(:department, campus: @pato_branco, name: "Arquivo")
     visit admin_campus_departments_path(@guarapuava)
 
-    within("nav[aria-label='Menu do campus']") { assert_selector "a[aria-current='page']", text: "Departamentos" }
+    within("nav[aria-label='Menu principal']") { assert_selector "a[aria-current='page']", text: "Departamentos" }
     assert_selector "tbody tr", text: "Biblioteca"
     assert_no_text "Arquivo"
 
-    find("#campus_selector summary").click
-    within("#campus_selector") { click_on "Pato Branco" }
-
-    assert_current_path admin_campus_departments_path(@pato_branco)
+    visit admin_campus_departments_path(@pato_branco)
     assert_selector "tbody tr", text: "Arquivo"
     assert_no_text "Biblioteca"
   end
@@ -107,17 +104,7 @@ class ManageDepartmentsTest < ApplicationSystemTestCase
     fill_in "Nome", with: "departamento de educacao"
     click_on "Salvar"
 
-    assert_text "Já existe um departamento com este nome neste campus."
+    assert_text "Já existe um departamento com este nome."
     assert_field "Nome", with: "departamento de educacao"
-  end
-
-  test "explains why a campus with departments cannot be deleted" do
-    create(:department, campus: @pato_branco, name: "Biblioteca")
-    visit admin_campus_path(@pato_branco)
-
-    accept_confirm { click_on "Excluir campus" }
-
-    assert_flash_message "Não é possível excluir o campus porque ele tem departamentos cadastrados. Exclua-os antes."
-    assert_selector "h1", text: "Campus Pato Branco"
   end
 end

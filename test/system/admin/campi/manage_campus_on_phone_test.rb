@@ -15,9 +15,10 @@ class ManageCampusOnPhoneTest < ApplicationSystemTestCase
   # 320 CSS px is the width WCAG 1.4.10 (Reflow) requires to work without horizontal scrolling.
   test "fits the entry with a long campus name on a 320px wide screen" do
     create(:space, :unavailable, campus: create(:campus, name: "Campus Avançado de Campo Mourão do Paraná"))
+    create(:campus, name: "Guarapuava")
     visit admin_root_path
 
-    within("article[id^='campus_']") do
+    within("article", text: "Campo Mourão") do
       assert_text "1 espaço indisponível"
       assert_operator find_link("Gerenciar Campus Avançado de Campo Mourão do Paraná").rect.height, :>=, MIN_TOUCH_TARGET
     end
@@ -29,10 +30,8 @@ class ManageCampusOnPhoneTest < ApplicationSystemTestCase
     create(:space, :unavailable, campus:, name: "Sala 1")
     visit admin_campus_path(campus)
 
-    assert_selector "h1", text: "Campus Campo Mourão"
-    [ find_link("Editar campus"), find_button("Excluir campus") ].each do |action|
-      assert_operator action.rect.height, :>=, MIN_TOUCH_TARGET
-    end
+    assert_selector "h1", text: "Visão geral"
+    all("#spaces_summary a").each { |action| assert_operator action.rect.height, :>=, MIN_TOUCH_TARGET }
     assert_selector "#unavailable_spaces"
     assert_no_horizontal_scroll
   end
@@ -44,25 +43,8 @@ class ManageCampusOnPhoneTest < ApplicationSystemTestCase
     click_on "Salvar"
 
     assert_flash_message "Campus cadastrado com sucesso."
-    assert_selector "article[id^='campus_']", text: "Pato Branco"
+    assert_selector "h1", text: "Visão geral"
     assert_no_horizontal_scroll
-  end
-
-  test "admin opens the menu and switches campus with the selector" do
-    guarapuava = create(:campus, name: "Guarapuava")
-    pato_branco = create(:campus, name: "Pato Branco")
-    visit admin_campus_spaces_path(guarapuava)
-
-    click_on "Expandir menu"
-    within("nav[aria-label='Menu do campus']") do
-      summary = find("#campus_selector summary")
-      assert_operator summary.rect.height, :>=, MIN_TOUCH_TARGET
-      summary.click
-      within("#campus_selector") { click_on "Pato Branco" }
-    end
-
-    assert_current_path admin_campus_spaces_path(pato_branco)
-    assert_text "campus Pato Branco"
   end
 
   private

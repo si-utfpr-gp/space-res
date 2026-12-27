@@ -79,7 +79,6 @@ class ManageSpacesOnPhoneTest < ApplicationSystemTestCase
   test "admin registers a space on a phone, with a comfortable checkbox" do
     visit admin_campus_spaces_path(@campus)
     click_on "Novo espaço"
-    assert_selector "#space_campus", text: "Campus Guarapuava"
     select "Bloco B", from: "Bloco"
     fill_in "Nome", with: "Sala 1"
     fill_in "Descrição", with: "Sala de aula com 40 carteiras."
@@ -98,7 +97,7 @@ class ManageSpacesOnPhoneTest < ApplicationSystemTestCase
     visit admin_campus_spaces_path(@campus)
 
     click_on "Expandir menu"
-    within("nav[aria-label='Menu do campus']") do
+    within("nav[aria-label='Menu principal']") do
       assert_selector "a[aria-current='page']", text: "Espaços"
       click_on "Blocos"
     end

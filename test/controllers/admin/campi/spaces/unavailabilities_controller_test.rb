@@ -27,7 +27,7 @@ class Admin::Campi::Spaces::UnavailabilitiesControllerTest < ActionDispatch::Int
       assert_select "p", text: "Aparece para quem tenta reservar o espaço. Até 100 caracteres."
       assert_select "a[href='#{admin_campus_space_path(@campus, @space)}']", text: "Cancelar"
     end
-    assert_select "aside nav[aria-label='Menu do campus'] a.active[aria-current='page']", text: /Espaços/
+    assert_select "aside nav[aria-label='Menu principal'] a.active[aria-current='page']", text: /Espaços/
     assert_no_match(/translation missing/i, response.body)
   end
 
@@ -227,8 +227,7 @@ class Admin::Campi::Spaces::UnavailabilitiesControllerTest < ActionDispatch::Int
   private
 
     def space_breadcrumbs
-      { "Dashboard" => users_root_path, "Área administrativa" => admin_root_path, "Guarapuava" => admin_campus_path(@campus),
-        "Espaços" => admin_campus_spaces_path(@campus), "Sala 101" => admin_campus_space_path(@campus, @space) }
+      { "Dashboard" => users_root_path, "Espaços" => admin_campus_spaces_path(@campus), "Sala 101" => admin_campus_space_path(@campus, @space) }
     end
 
     def assert_field_error(message)

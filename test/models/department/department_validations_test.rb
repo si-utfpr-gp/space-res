@@ -9,7 +9,7 @@ class DepartmentValidationsTest < ActiveSupport::TestCase
 
   should validate_presence_of(:name).with_message("Informe o nome do departamento.")
   # `scoped_to` only recognizes Rails' UniquenessValidator; the tests below cover the campus scope.
-  should validate_uniqueness_of(:name).case_insensitive.with_message("Já existe um departamento com este nome neste campus.")
+  should validate_uniqueness_of(:name).case_insensitive.with_message("Já existe um departamento com este nome.")
 
   test "requires a campus" do
     department = build(:department, campus: nil)
@@ -60,13 +60,13 @@ class DepartmentValidationsTest < ActiveSupport::TestCase
     department = create(:department, campus: @campus, name: "Departamento de Extensão")
 
     assert_not department.update(name: "departamento de educacao")
-    assert_includes department.errors[:name], "Já existe um departamento com este nome neste campus."
+    assert_includes department.errors[:name], "Já existe um departamento com este nome."
   end
 
   private
 
     def assert_name_taken(department)
       assert_not department.valid?
-      assert_includes department.errors[:name], "Já existe um departamento com este nome neste campus."
+      assert_includes department.errors[:name], "Já existe um departamento com este nome."
     end
 end

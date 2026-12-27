@@ -1,12 +1,10 @@
-<% provide :title, t(".title", name: @campus.name) %>
-<% provide :head_title, t(".title", name: @campus.name) %>
+<% provide :title, t(".title") %>
+<% provide :head_title, t(".title") %>
 <% provide :head_subtitle, t(".subtitle") %>
 <% presenter = Admin::CampusOverviewPresenter.new(space_counts: @space_counts, building_names: @building_names,
                                                   departments_count: @departments_count) %>
 
 <div class="space-y-4 sm:space-y-6">
-  <%= render "actions", campus: @campus %>
-
   <section aria-labelledby="campus_summaries_title">
     <h2 id="campus_summaries_title" class="sr-only"><%= t(".summaries") %></h2>
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -121,10 +121,10 @@ class FilterSpacesTest < ApplicationSystemTestCase
     space.destroy!
     fill_in "Nome", with: "sala"
 
-    assert_text "Nenhum espaço cadastrado neste campus."
+    assert_text "Nenhum espaço cadastrado."
     assert_no_text "Content missing"
     assert_no_selector "table"
-    assert_selector "[aria-live='polite']", text: "Nenhum espaço cadastrado neste campus.", visible: :all
+    assert_selector "[aria-live='polite']", text: "Nenhum espaço cadastrado.", visible: :all
     assert_page_not_reloaded
   end
 

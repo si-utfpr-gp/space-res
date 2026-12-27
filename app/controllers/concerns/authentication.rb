@@ -18,8 +18,13 @@ module Authentication
     def redirect_with_authenticated
       if authenticated?
         flash[:warning] = t("sessions.flash.already_signed_in")
-        redirect_to users_root_url
+        redirect_to signed_in_root_path
       end
+    end
+
+    # Where each role starts: administrators in the admin area, everyone else in the dashboard.
+    def signed_in_root_path
+      Current.user.admin? ? admin_root_path : users_root_path
     end
 
     def authenticated?

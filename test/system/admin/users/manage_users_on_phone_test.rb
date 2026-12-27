@@ -16,27 +16,28 @@ class ManageUsersOnPhoneTest < ApplicationSystemTestCase
   test "fits long names, e-mails and departments on a 320px wide screen" do
     create(:user, name: "Maria Aparecida dos Santos Albuquerque Ferreira",
                   email_address: "maria.aparecida.santos.albuquerque@utfpr.edu.br",
-                  department: create(:department, campus: create(:campus, name: "Campo Mourão"), name: LONGEST_DEPARTMENT))
+                  department: create(:department, name: LONGEST_DEPARTMENT))
     visit admin_users_path
 
     within("tbody tr", text: "Maria Aparecida") do
-      assert_text "#{LONGEST_DEPARTMENT} (Campo Mourão)"
+      assert_text LONGEST_DEPARTMENT
       assert_link "Editar"
     end
     assert_operator page.evaluate_script("document.querySelector('table').getBoundingClientRect().right"),
                     :<=, page.evaluate_script("window.innerWidth")
   end
 
-  test "admin sets the department of a user on a phone" do
+  test "admin sets the role and the department of a user on a phone" do
     create(:department, name: "Biblioteca")
     create(:user, name: "Ana Lima")
     visit admin_users_path
 
     within("tbody tr", text: "Ana Lima") { click_on "Editar" }
+    select "Responsável", from: "Perfil"
     select "Biblioteca", from: "Departamento"
     click_on "Salvar"
 
     assert_flash_message "Usuário atualizado com sucesso."
-    assert_selector "tbody tr", text: /Ana Lima.*Biblioteca/m
+    assert_selector "tbody tr", text: /Ana Lima.*Responsável.*Biblioteca/m
   end
 end

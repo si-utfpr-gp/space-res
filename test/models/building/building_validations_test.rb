@@ -56,13 +56,13 @@ class BuildingValidationsTest < ActiveSupport::TestCase
     building = create(:building, campus: @campus, name: "Bloco R")
 
     assert_not building.update(name: "bloco química")
-    assert_includes building.errors[:name], "Já existe um bloco com este nome neste campus."
+    assert_includes building.errors[:name], "Já existe um bloco com este nome."
   end
 
   private
 
     def assert_name_taken(building)
       assert_not building.valid?
-      assert_includes building.errors[:name], "Já existe um bloco com este nome neste campus."
+      assert_includes building.errors[:name], "Já existe um bloco com este nome."
     end
 end

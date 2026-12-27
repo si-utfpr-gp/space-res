@@ -91,7 +91,7 @@ class Admin::Campi::SpacesControllerAccessTest < ActionDispatch::IntegrationTest
 
     assert_response :forbidden
     assert_no_breadcrumbs
-    assert_select "aside nav[aria-label='Menu do campus']", count: 0
+    assert_select "aside a[href^='/admin/campi']", count: 0
     assert_no_match "Sala 1", response.body
     assert_no_match "Guarapuava", response.body
   end

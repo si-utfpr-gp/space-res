@@ -1,19 +1,27 @@
 <nav aria-label="<%= t("users.home.layouts.sidebar.label") %>">
   <ul class="space-y-1">
-    <% items = [
-         { label: t("users.home.layouts.sidebar.home"), path: users_root_path, icon: :home, active: :exclusive },
-         { label: t("users.home.layouts.sidebar.reservations"), path: users_reservations_path, icon: :calendar }
-       ] %>
-    <% items << { label: t("users.home.layouts.sidebar.received_requests"), path: users_received_requests_path, icon: :inbox } if Current.user.reviews_requests? %>
-    <% items << { label: t("users.home.layouts.sidebar.admin"), path: admin_root_path, icon: :shield_check } if can_access_admin_area? %>
-    <% items.each do |item| %>
-      <li>
-        <%= active_link_to item[:path], active: item[:active],
-                           class: "flex min-h-12 items-center gap-4 rounded-lg px-3 py-2 no-underline" do %>
-          <%= icon(item[:icon], class: "h-6 w-6 shrink-0") %>
-          <span class="menu-label"><%= item[:label] %></span>
-        <% end %>
-      </li>
+    <%= render "layouts/users/partials/menu_item", name: :home, path: users_root_path, icon_name: :home, active: :exclusive %>
+    <%= render "layouts/users/partials/menu_item", name: :reservations, path: users_reservations_path, icon_name: :calendar %>
+    <% if Current.user.reviews_requests? %>
+      <%= render "layouts/users/partials/menu_item", name: :received_requests, path: users_received_requests_path, icon_name: :inbox %>
     <% end %>
   </ul>
+
+  <% if can_access_admin_area? %>
+    <div class="mt-4 border-t border-gray-200 pt-4">
+      <h2 class="menu-expanded-only mb-1 px-3 text-xs font-semibold uppercase tracking-widest text-gray-600"><%= t("users.home.layouts.sidebar.administration") %></h2>
+      <ul class="space-y-1">
+        <% if current_campus %>
+          <%= render "layouts/users/partials/menu_item", name: :overview, path: admin_campus_path(current_campus), icon_name: :gauge, active: :exclusive %>
+          <%= render "layouts/users/partials/menu_item", name: :spaces, path: admin_campus_spaces_path(current_campus), icon_name: :door %>
+          <%= render "layouts/users/partials/menu_item", name: :buildings, path: admin_campus_buildings_path(current_campus), icon_name: :building_office %>
+          <%= render "layouts/users/partials/menu_item", name: :departments, path: admin_campus_departments_path(current_campus), icon_name: :users %>
+        <% else %>
+          <%= render "layouts/users/partials/menu_item", name: :admin, path: admin_root_path, icon_name: :shield_check, active: :exclusive %>
+        <% end %>
+        <%= render "layouts/users/partials/menu_item", name: :users, path: admin_users_path, icon_name: :user %>
+        <%= render "layouts/users/partials/menu_item", name: :usage_terms, path: admin_usage_terms_path, icon_name: :file_with_lines %>
+      </ul>
+    </div>
+  <% end %>
 </nav>
