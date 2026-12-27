@@ -15,12 +15,7 @@ class Admin::Campi::Spaces::BaseController < Admin::Campi::BaseController
                   warning: t("admin.campi.spaces.status_unchanged", status: Admin::SpacePresenter.new(@space).status_label.downcase)
     end
 
-    def campus_section
-      :spaces
-    end
-
     def set_breadcrumbs
-      super
       add_breadcrumb t("admin.campi.spaces.index.breadcrumb"), admin_campus_spaces_path(@campus)
       add_breadcrumb @space.name_in_database, admin_campus_space_path(@campus, @space)
     end

@@ -1,0 +1,7 @@
+<%# locals: (name:, path:, icon_name:, active: nil) %>
+<li>
+  <%= active_link_to path, active: active, class: "flex min-h-12 items-center gap-4 rounded-lg px-3 py-2 no-underline" do %>
+    <%= icon(icon_name, class: "h-6 w-6 shrink-0") %>
+    <span class="menu-label"><%= t("users.home.layouts.sidebar.#{name}") %></span>
+  <% end %>
+</li>

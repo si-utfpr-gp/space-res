@@ -48,7 +48,7 @@ class ManageUsageTermsTest < ApplicationSystemTestCase
     click_on "Termo do planetário"
     assert_selector "h1", text: "Termo do planetário"
 
-    click_on "Termos de uso"
+    within("nav[aria-label='Trilha de navegação']") { click_on "Termos de uso" }
     accept_confirm "Excluir o termo Termo do planetário?" do
       within("tbody tr", text: "Termo do planetário") { click_on "Excluir" }
     end

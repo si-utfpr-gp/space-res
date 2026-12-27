@@ -49,12 +49,7 @@ class Admin::Campi::DepartmentsController < Admin::Campi::BaseController
       params.expect(department: [ :name ])
     end
 
-    def campus_section
-      :departments
-    end
-
     def set_breadcrumbs
-      super
       add_breadcrumb t("admin.campi.departments.index.breadcrumb"), admin_campus_departments_path(@campus)
       add_breadcrumb t("admin.campi.departments.new.breadcrumb") if action_name.in?(%w[ new create ])
       add_breadcrumb t("admin.campi.departments.edit.breadcrumb") if action_name.in?(%w[ edit update ])

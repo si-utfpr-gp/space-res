@@ -32,7 +32,7 @@ class ManageBuildingsTest < ApplicationSystemTestCase
     end
 
     assert_flash_message "Bloco excluído com sucesso."
-    assert_text "Nenhum bloco cadastrado neste campus."
+    assert_text "Nenhum bloco cadastrado."
   end
 
   test "lists only the buildings of the campus" do
@@ -82,7 +82,7 @@ class ManageBuildingsTest < ApplicationSystemTestCase
     fill_in "Nome", with: "bloco r"
     click_on "Salvar"
 
-    assert_text "Já existe um bloco com este nome neste campus."
+    assert_text "Já existe um bloco com este nome."
     assert_field "Nome", with: "bloco r"
   end
 

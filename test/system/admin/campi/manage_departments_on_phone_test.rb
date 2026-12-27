@@ -55,7 +55,7 @@ class ManageDepartmentsOnPhoneTest < ApplicationSystemTestCase
     visit admin_campus_path(@campus)
 
     click_on "Expandir menu"
-    within("nav[aria-label='Menu do campus']") { click_on "Departamentos" }
+    within("nav[aria-label='Menu principal']") { click_on "Departamentos" }
 
     assert_current_path admin_campus_departments_path(@campus)
     assert_selector "h1", text: "Departamentos"

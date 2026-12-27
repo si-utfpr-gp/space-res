@@ -13,21 +13,10 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_path(@campus)
 
     assert_response :success
-    assert_select "main h1", count: 1, text: "Campus Guarapuava"
-    assert_select "header p", text: "Visão geral dos cadastros do campus e do que precisa de atenção."
-    assert_breadcrumbs(admin_breadcrumbs, current: "Guarapuava")
+    assert_select "main h1", count: 1, text: "Visão geral"
+    assert_select "header p", text: "Resumo dos cadastros e do que precisa de atenção."
+    assert_breadcrumbs(admin_breadcrumbs, current: "Visão geral")
     assert_no_match(/translation missing/i, response.body)
-  end
-
-  test "shows the campus menu with the overview as the current section" do
-    create(:campus, name: "Pato Branco")
-
-    get admin_campus_path(@campus)
-
-    assert_select "aside nav[aria-label='Menu do campus']" do
-      assert_select "a.active[aria-current='page'][href='#{admin_campus_path(@campus)}']", text: /Visão geral/
-      assert_select "details summary", text: /Guarapuava/
-    end
   end
 
   test "summarizes the spaces of the campus by status" do
@@ -111,16 +100,6 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
     assert_select "#unavailable_spaces p", text: "Nenhum espaço indisponível."
   end
 
-  test "offers to edit the campus and asks for confirmation before deleting it" do
-    get admin_campus_path(@campus)
-
-    assert_select "main a[href='#{edit_admin_campus_path(@campus)}']", text: "Editar campus"
-    assert_select "form[action='#{admin_campus_path(@campus)}'][data-turbo-confirm='Excluir o campus Guarapuava?']" do
-      assert_select "input[name='_method'][value='delete']"
-      assert_select "button", text: "Excluir campus"
-    end
-  end
-
   test "shows the new campus form" do
     get new_admin_campus_path
 
@@ -130,7 +109,6 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
     assert_breadcrumbs(admin_breadcrumbs, current: "Novo campus")
     assert_select "form[action='#{admin_campi_path}'] input[name='campus[name]'][placeholder='Ex.: Guarapuava']"
     assert_select "form a[href='#{admin_root_path}']", text: "Cancelar"
-    assert_select "aside nav[aria-label='Menu do campus']", count: 0
     assert_no_match(/translation missing/i, response.body)
   end
 
@@ -174,10 +152,9 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "main h1", count: 1, text: "Editar campus"
     assert_select "header p", text: "Altere as informações do campus."
-    assert_breadcrumbs(admin_breadcrumbs.merge("Guarapuava" => admin_campus_path(@campus)), current: "Editar")
+    assert_breadcrumbs(admin_breadcrumbs.merge("Visão geral" => admin_campus_path(@campus)), current: "Editar")
     assert_select "form[action='#{admin_campus_path(@campus)}'] input[name='campus[name]'][value='Guarapuava']"
     assert_select "form a[href='#{admin_campus_path(@campus)}']", text: "Cancelar"
-    assert_select "aside nav[aria-label='Menu do campus'] a[aria-current='page']", text: /Visão geral/
     assert_no_match(/translation missing/i, response.body)
   end
 
@@ -197,9 +174,8 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_select "h1", text: "Editar campus"
-    assert_breadcrumbs(admin_breadcrumbs.merge("Guarapuava" => admin_campus_path(@campus)), current: "Editar")
+    assert_breadcrumbs(admin_breadcrumbs.merge("Visão geral" => admin_campus_path(@campus)), current: "Editar")
     assert_select "p", text: "Já existe um campus cadastrado com este nome."
-    assert_select "aside details summary", text: /Guarapuava/
     assert_equal "Guarapuava", @campus.reload.name
   end
 
@@ -263,7 +239,7 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
   private
 
     def admin_breadcrumbs
-      { "Dashboard" => users_root_path, "Área administrativa" => admin_root_path }
+      { "Dashboard" => users_root_path }
     end
 
     def assert_success_toast(message)

@@ -68,13 +68,8 @@ class Admin::Campi::SpacesController < Admin::Campi::BaseController
       filters.permit(:name, :building, :status).to_h.symbolize_keys
     end
 
-    def campus_section
-      :spaces
-    end
-
     # Uses the saved name, so a rejected edit keeps the trail pointing to the space as it is.
     def set_breadcrumbs
-      super
       add_breadcrumb t("admin.campi.spaces.index.breadcrumb"), admin_campus_spaces_path(@campus)
 
       case action_name

@@ -28,15 +28,9 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_buildings_path(@guarapuava)
 
     assert_select "main h1", count: 1, text: "Blocos"
-    assert_select "header p", text: "Gerencie os blocos do campus Guarapuava, que organizam os espaços."
+    assert_select "header p", text: "Gerencie os blocos, que organizam os espaços."
     assert_breadcrumbs(campus_breadcrumbs, current: "Blocos")
-    assert_select "aside nav[aria-label='Menu do campus'] a.active[aria-current='page']", text: /Blocos/
-  end
-
-  test "opens another campus on its buildings from the campus selector" do
-    get admin_campus_buildings_path(@guarapuava)
-
-    assert_select "aside details a[href='#{admin_campus_buildings_path(@pato_branco)}']", text: "Pato Branco"
+    assert_select "aside nav[aria-label='Menu principal'] a.active[aria-current='page']", text: /Blocos/
   end
 
   test "shows a message when the campus has no buildings" do
@@ -45,7 +39,7 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_buildings_path(@guarapuava)
 
     assert_response :success
-    assert_select "p", text: "Nenhum bloco cadastrado neste campus."
+    assert_select "p", text: "Nenhum bloco cadastrado."
     assert_select "table", count: 0
   end
 
@@ -62,14 +56,14 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "main h1", count: 1, text: "Novo bloco"
-    assert_select "header p", text: "Preencha as informações do novo bloco do campus Guarapuava."
+    assert_select "header p", text: "Preencha as informações do novo bloco."
     assert_breadcrumbs(buildings_breadcrumbs, current: "Novo")
     assert_select "form[action='#{admin_campus_buildings_path(@guarapuava)}']" do
       assert_select "select", count: 0
       assert_select "input[name='building[name]'][placeholder='Ex.: Bloco R']"
       assert_select "a[href='#{admin_campus_buildings_path(@guarapuava)}']", text: "Cancelar"
     end
-    assert_select "aside nav[aria-label='Menu do campus'] a[aria-current='page']", text: /Blocos/
+    assert_select "aside nav[aria-label='Menu principal'] a[aria-current='page']", text: /Blocos/
     assert_no_match(/translation missing/i, response.body)
   end
 
@@ -111,7 +105,7 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_select "input[name='building[name]'][value='bloco-r']"
-    assert_select "p", text: "Já existe um bloco com este nome neste campus."
+    assert_select "p", text: "Já existe um bloco com este nome."
   end
 
   test "accepts the name of a building of another campus" do
@@ -129,7 +123,7 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "main h1", count: 1, text: "Editar bloco"
-    assert_select "header p", text: "Altere as informações do bloco do campus Guarapuava."
+    assert_select "header p", text: "Altere as informações do bloco."
     assert_breadcrumbs(buildings_breadcrumbs, current: "Editar")
     assert_select "form[action='#{admin_campus_building_path(@guarapuava, building)}']" do
       assert_select "select", count: 0
@@ -171,7 +165,7 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     assert_select "h1", text: "Editar bloco"
     assert_breadcrumbs(buildings_breadcrumbs, current: "Editar")
-    assert_select "p", text: "Já existe um bloco com este nome neste campus."
+    assert_select "p", text: "Já existe um bloco com este nome."
     assert_equal "Bloco R", building.reload.name
   end
 
@@ -198,7 +192,7 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_campus_buildings_path(@guarapuava)
     follow_redirect!
     assert_success_toast "Bloco excluído com sucesso."
-    assert_select "p", text: "Nenhum bloco cadastrado neste campus."
+    assert_select "p", text: "Nenhum bloco cadastrado."
   end
 
   test "refuses to delete a building that has spaces and tells the next step" do
@@ -243,7 +237,7 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
   private
 
     def campus_breadcrumbs
-      { "Dashboard" => users_root_path, "Área administrativa" => admin_root_path, "Guarapuava" => admin_campus_path(@guarapuava) }
+      { "Dashboard" => users_root_path }
     end
 
     def buildings_breadcrumbs

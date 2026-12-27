@@ -30,15 +30,9 @@ class Admin::Campi::DepartmentsControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_departments_path(@guarapuava)
 
     assert_select "main h1", count: 1, text: "Departamentos"
-    assert_select "header p", text: "Gerencie os departamentos do campus Guarapuava, que respondem pelos espaços e liberam as reservas."
+    assert_select "header p", text: "Gerencie os departamentos, que respondem pelos espaços e liberam as reservas."
     assert_breadcrumbs(campus_breadcrumbs, current: "Departamentos")
-    assert_select "aside nav[aria-label='Menu do campus'] a.active[aria-current='page']", text: /Departamentos/
-  end
-
-  test "opens another campus on its departments from the campus selector" do
-    get admin_campus_departments_path(@guarapuava)
-
-    assert_select "aside details a[href='#{admin_campus_departments_path(@pato_branco)}']", text: "Pato Branco"
+    assert_select "aside nav[aria-label='Menu principal'] a.active[aria-current='page']", text: /Departamentos/
   end
 
   test "shows a message when the campus has no departments" do
@@ -47,7 +41,7 @@ class Admin::Campi::DepartmentsControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_departments_path(@guarapuava)
 
     assert_response :success
-    assert_select "p", text: "Nenhum departamento cadastrado neste campus."
+    assert_select "p", text: "Nenhum departamento cadastrado."
     assert_select "table", count: 0
   end
 
@@ -64,14 +58,14 @@ class Admin::Campi::DepartmentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "main h1", count: 1, text: "Novo departamento"
-    assert_select "header p", text: "Preencha as informações do novo departamento do campus Guarapuava."
+    assert_select "header p", text: "Preencha as informações do novo departamento."
     assert_breadcrumbs(departments_breadcrumbs, current: "Novo")
     assert_select "form[action='#{admin_campus_departments_path(@guarapuava)}']" do
       assert_select "select", count: 0
       assert_select "input[name='department[name]'][placeholder='Ex.: Departamento Acadêmico de Engenharia']"
       assert_select "a[href='#{admin_campus_departments_path(@guarapuava)}']", text: "Cancelar"
     end
-    assert_select "aside nav[aria-label='Menu do campus'] a[aria-current='page']", text: /Departamentos/
+    assert_select "aside nav[aria-label='Menu principal'] a[aria-current='page']", text: /Departamentos/
     assert_no_match(/translation missing/i, response.body)
   end
 
@@ -113,7 +107,7 @@ class Admin::Campi::DepartmentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_select "input[name='department[name]'][value='BIBLIOTECA']"
-    assert_select "p", text: "Já existe um departamento com este nome neste campus."
+    assert_select "p", text: "Já existe um departamento com este nome."
   end
 
   test "accepts the name of a department of another campus" do
@@ -133,7 +127,7 @@ class Admin::Campi::DepartmentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "main h1", count: 1, text: "Editar departamento"
-    assert_select "header p", text: "Altere as informações do departamento do campus Guarapuava."
+    assert_select "header p", text: "Altere as informações do departamento."
     assert_breadcrumbs(departments_breadcrumbs, current: "Editar")
     assert_select "form[action='#{admin_campus_department_path(@guarapuava, department)}']" do
       assert_select "select", count: 0
@@ -172,7 +166,7 @@ class Admin::Campi::DepartmentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     assert_select "main h1", text: "Editar departamento"
     assert_breadcrumbs(departments_breadcrumbs, current: "Editar")
-    assert_select "p", text: "Já existe um departamento com este nome neste campus."
+    assert_select "p", text: "Já existe um departamento com este nome."
     assert_equal "Departamento de Educação", department.reload.name
   end
 
@@ -199,7 +193,7 @@ class Admin::Campi::DepartmentsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_campus_departments_path(@guarapuava)
     follow_redirect!
     assert_success_toast "Departamento excluído com sucesso."
-    assert_select "p", text: "Nenhum departamento cadastrado neste campus."
+    assert_select "p", text: "Nenhum departamento cadastrado."
   end
 
   test "refuses to delete a department that has users and explains why" do
@@ -269,7 +263,7 @@ class Admin::Campi::DepartmentsControllerTest < ActionDispatch::IntegrationTest
   private
 
     def campus_breadcrumbs
-      { "Dashboard" => users_root_path, "Área administrativa" => admin_root_path, "Guarapuava" => admin_campus_path(@guarapuava) }
+      { "Dashboard" => users_root_path }
     end
 
     def departments_breadcrumbs

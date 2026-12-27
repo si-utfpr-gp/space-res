@@ -26,8 +26,25 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Guarapuava", "Pato Branco" ], css_select("article h3").map { |title| title.text.strip }
   end
 
+  test "opens the only campus straight away" do
+    campus = create(:campus, name: "Guarapuava")
+
+    get admin_root_path
+
+    assert_redirected_to admin_campus_path(campus)
+  end
+
+  test "keeps the notice when it opens the only campus" do
+    post admin_campi_path, params: { campus: { name: "Guarapuava" } }
+    2.times { follow_redirect! }
+
+    assert_select "h1", text: "Visão geral"
+    assert_select "[data-ui--toast-message-text-value='Campus cadastrado com sucesso.']"
+  end
+
   test "summarizes the spaces, buildings and departments of each campus" do
     campus = create(:campus, name: "Guarapuava")
+    create(:campus, name: "Pato Branco")
     create_list(:building, 3, campus: campus)
     create_list(:department, 2, campus: campus)
     create_list(:space, 5, campus: campus)
@@ -38,7 +55,7 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "##{dom_id(campus)}" do
       assert_equal [ [ "Espaços", "7" ], [ "Blocos", "3" ], [ "Departamentos", "2" ] ],
-                   css_select("dl div").map { |row| [ row.at("dt").text.strip, row.at("dd").text.strip ] }
+                   css_select("##{dom_id(campus)} dl div").map { |row| [ row.at("dt").text.strip, row.at("dd").text.strip ] }
       assert_select "p", text: "1 espaço indisponível"
       assert_select "a[href='#{admin_campus_path(campus)}']", text: "Gerenciar Guarapuava"
     end
@@ -46,6 +63,7 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
 
   test "counts the unavailable spaces in the plural" do
     campus = create(:campus)
+    create(:campus)
     create_list(:space, 2, :unavailable, campus: campus)
 
     get admin_root_path
@@ -55,6 +73,7 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
 
   test "shows no unavailable notice for a campus without registrations" do
     campus = create(:campus, name: "Pato Branco")
+    create(:campus, name: "Guarapuava")
 
     get admin_root_path
 
@@ -89,10 +108,11 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "main a[href='#{admin_usage_terms_path}']", count: 0
   end
 
-  test "keeps the main menu in the sidebar" do
+  test "the menu offers the choice of campus until there is one" do
     get admin_root_path
 
-    assert_select "aside nav[aria-label='Menu do campus']", count: 0
     assert_select "aside a[href='#{admin_root_path}']", text: /Área administrativa/
+    assert_select "aside a[href='#{admin_users_path}']", text: /Usuários/
+    assert_select "aside a[href^='/admin/campi']", count: 0
   end
 end

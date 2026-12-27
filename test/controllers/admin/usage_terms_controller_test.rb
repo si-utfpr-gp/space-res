@@ -27,7 +27,7 @@ class Admin::UsageTermsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "main h1", count: 1, text: "Termos de uso"
     assert_select "header p", text: "Gerencie os termos de uso e responsabilidade que os espaços podem exigir."
-    assert_breadcrumbs({ "Dashboard" => users_root_path, "Área administrativa" => admin_root_path }, current: "Termos de uso")
+    assert_breadcrumbs({ "Dashboard" => users_root_path }, current: "Termos de uso")
   end
 
   test "shows a message when there are no usage terms" do
@@ -267,7 +267,7 @@ class Admin::UsageTermsControllerTest < ActionDispatch::IntegrationTest
   private
 
     def usage_terms_breadcrumbs
-      { "Dashboard" => users_root_path, "Área administrativa" => admin_root_path, "Termos de uso" => admin_usage_terms_path }
+      { "Dashboard" => users_root_path, "Termos de uso" => admin_usage_terms_path }
     end
 
     def listed_usage_term_titles

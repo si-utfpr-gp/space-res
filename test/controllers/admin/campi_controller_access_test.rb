@@ -37,7 +37,7 @@ class Admin::CampiControllerAccessTest < ActionDispatch::IntegrationTest
 
     assert_response :forbidden
     assert_no_breadcrumbs
-    assert_select "aside nav[aria-label='Menu do campus']", count: 0
+    assert_select "aside a[href^='/admin']", count: 0
   end
 
   test "denies regular users before looking up the campus" do
@@ -58,7 +58,7 @@ class Admin::CampiControllerAccessTest < ActionDispatch::IntegrationTest
     get admin_campus_path(@campus)
     assert_response :forbidden
     assert_no_breadcrumbs
-    assert_select "aside nav[aria-label='Menu do campus']", count: 0
+    assert_select "aside a[href^='/admin/campi']", count: 0
     assert_select "main h1", text: "Acesso negado"
     assert_no_match "Sala do térreo.", response.body
 

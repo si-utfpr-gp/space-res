@@ -85,7 +85,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "main h1", count: 1, text: "Espaços"
     assert_select "header p",
-                  text: "Gerencie as salas, os laboratórios e os outros espaços do campus Guarapuava que podem ser reservados."
+                  text: "Gerencie as salas, os laboratórios e os outros espaços que podem ser reservados."
     assert_breadcrumbs(campus_breadcrumbs, current: "Espaços")
   end
 
@@ -106,7 +106,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
       new_admin_campus_space_path(@guarapuava), edit_admin_campus_space_path(@guarapuava, space) ].each do |path|
       get path
 
-      assert_select "aside nav[aria-label='Menu do campus'] a.active[aria-current='page']", { text: /Espaços/ }, path
+      assert_select "aside nav[aria-label='Menu principal'] a.active[aria-current='page']", { text: /Espaços/ }, path
     end
   end
 
@@ -114,7 +114,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_spaces_path(@guarapuava)
 
     assert_response :success
-    assert_select "p", text: "Nenhum espaço cadastrado neste campus."
+    assert_select "p", text: "Nenhum espaço cadastrado."
     assert_select "table", count: 0
     assert_select "a[href='#{new_admin_campus_space_path(@guarapuava)}']", text: "Novo espaço"
   end
@@ -124,7 +124,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
 
     get admin_campus_spaces_path(@guarapuava)
 
-    assert_select "p", text: "Nenhum espaço cadastrado neste campus."
+    assert_select "p", text: "Nenhum espaço cadastrado."
     assert_select "table", count: 0
   end
 
@@ -153,7 +153,6 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_breadcrumbs(spaces_breadcrumbs, current: "Laboratório B3")
     assert_select "#space_details" do
       assert_select "#space_status", text: /Disponível/
-      assert_select "dd", text: "Guarapuava"
       assert_select "dd", text: "Bloco B"
       assert_select "dd", text: "Biblioteca"
       assert_select "#space_approval", text: "Sim. As reservas são liberadas pelos usuários do departamento Biblioteca."
@@ -246,11 +245,9 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "main h1", count: 1, text: "Novo espaço"
-    assert_select "header p", text: "Preencha as informações do novo espaço do campus Guarapuava."
+    assert_select "header p", text: "Preencha as informações do novo espaço."
     assert_breadcrumbs(spaces_breadcrumbs, current: "Novo")
     assert_select "form[action='#{admin_campus_spaces_path(@guarapuava)}']" do
-      assert_select "p#space_campus", text: "Campus Guarapuava"
-      assert_select "p#space_campus strong", text: "Guarapuava"
       assert_equal %w[ space[building_id] space[name] space[description] space[department_id]
                        space[requires_approval] space[usage_term_id] ],
                    css_select("select, input[type='text'], textarea, input[type='checkbox']").map { |field| field["name"] }
@@ -263,7 +260,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
         assert_select "option[data-filter-key]", count: 0
         assert_select "option", text: "Bloco V", count: 0
       end
-      assert_select "p", text: 'Só aparecem os blocos deste campus. Escolha "Sem bloco" para espaços fora de blocos, como a quadra e o planetário.'
+      assert_select "p", text: 'Escolha "Sem bloco" para espaços fora de blocos, como a quadra e o planetário.'
       assert_select "input[name='space[name]'][placeholder='Ex.: Laboratório de Informática B3']"
       assert_select "textarea[name='space[description]']"
       assert_select "select[name='space[department_id]']" do
@@ -273,7 +270,6 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
         assert_select "option[value='#{department.id}']", text: "Biblioteca"
         assert_select "option", text: "Arquivo", count: 0
       end
-      assert_select ".space_department_id p", text: "Só aparecem os departamentos deste campus."
       assert_select "input[type='checkbox'][name='space[requires_approval]']:not([checked])"
       assert_select "label[for='space_requires_approval']", text: "A reserva precisa de aprovação"
       assert_select ".space_requires_approval p", text: /Sem departamento, só os administradores/
@@ -283,17 +279,16 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
       end
       assert_select "a[href='#{admin_campus_spaces_path(@guarapuava)}']", text: "Cancelar"
     end
-    assert_select "aside nav[aria-label='Menu do campus'] a.active[aria-current='page']", text: /Espaços/
+    assert_select "aside nav[aria-label='Menu principal'] a.active[aria-current='page']", text: /Espaços/
     assert_no_match(/translation missing/i, response.body)
   end
 
-  test "shows quotes and HTML typed in the campus and building names as text" do
+  test "shows quotes and HTML typed in the building names as text" do
     campus = create(:campus, name: %(Campus "Centro"))
     create(:building, campus: campus, name: "<script>alert(1)</script>")
 
     get new_admin_campus_space_path(campus)
 
-    assert_select "p#space_campus strong", text: %(Campus "Centro")
     assert_select "select[name='space[building_id]']" do
       assert_select "option", text: "<script>alert(1)</script>"
       assert_select "script", count: 0
@@ -363,7 +358,6 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_content
     assert_select "main h1", text: "Novo espaço"
-    assert_select "p#space_campus strong", text: "Guarapuava"
     assert_breadcrumbs(spaces_breadcrumbs, current: "Novo")
     assert_select "textarea[name='space[description]']", text: "Térreo"
     assert_select "input[type='checkbox'][name='space[requires_approval]'][checked]"
@@ -398,7 +392,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_content
-    assert_field_error :building_id, "Selecione um bloco deste campus."
+    assert_field_error :building_id, "Selecione um bloco cadastrado."
     assert_equal [], Space.pluck(:name)
   end
 
@@ -408,7 +402,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_content
-    assert_field_error :building_id, "Selecione um bloco deste campus."
+    assert_field_error :building_id, "Selecione um bloco cadastrado."
     assert_field_error :department_id, "Selecione um departamento cadastrado."
     assert_field_error :usage_term_id, "Selecione um termo de uso cadastrado."
   end
@@ -421,7 +415,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_content
-    assert_field_error :department_id, "Selecione um departamento deste campus."
+    assert_field_error :department_id, "Selecione um departamento cadastrado."
   end
 
   test "rejects moving a space to a department of another campus" do
@@ -431,7 +425,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     patch admin_campus_space_path(@guarapuava, space), params: { space: { department_id: department.id } }
 
     assert_response :unprocessable_content
-    assert_field_error :department_id, "Selecione um departamento deste campus."
+    assert_field_error :department_id, "Selecione um departamento cadastrado."
     assert_nil space.reload.department
   end
 
@@ -467,7 +461,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_content
-    assert_field_error :name, "Já existe um espaço sem bloco com este nome neste campus."
+    assert_field_error :name, "Já existe um espaço sem bloco com este nome."
   end
 
   # Editing
@@ -481,10 +475,9 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "main h1", count: 1, text: "Editar espaço"
-    assert_select "header p", text: "Altere as informações do espaço do campus Guarapuava."
+    assert_select "header p", text: "Altere as informações do espaço."
     assert_breadcrumbs(spaces_breadcrumbs.merge("Laboratório B3" => admin_campus_space_path(@guarapuava, space)), current: "Editar")
     assert_select "form[action='#{admin_campus_space_path(@guarapuava, space)}']" do
-      assert_select "p#space_campus strong", text: "Guarapuava"
       assert_select "select[name='space[campus_id]']", count: 0
       assert_select "select[name='space[building_id]'] option[selected][value='#{@bloco_b.id}']"
       assert_select "input[name='space[name]'][value='Laboratório B3']"
@@ -551,7 +544,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     patch admin_campus_space_path(@guarapuava, space), params: { space: { building_id: bloco_v.id } }
 
     assert_response :unprocessable_content
-    assert_field_error :building_id, "Selecione um bloco deste campus."
+    assert_field_error :building_id, "Selecione um bloco cadastrado."
     assert_equal [ @guarapuava, @bloco_b ], [ space.reload.campus, space.building ]
   end
 
@@ -569,7 +562,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_campus_spaces_path(@guarapuava)
     follow_redirect!
     assert_success_toast "Espaço excluído com sucesso."
-    assert_select "p", text: "Nenhum espaço cadastrado neste campus."
+    assert_select "p", text: "Nenhum espaço cadastrado."
   end
 
   test "reminds that the deletion cannot be undone and that the space can be deactivated instead" do
@@ -641,7 +634,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
   private
 
     def campus_breadcrumbs
-      { "Dashboard" => users_root_path, "Área administrativa" => admin_root_path, "Guarapuava" => admin_campus_path(@guarapuava) }
+      { "Dashboard" => users_root_path }
     end
 
     def spaces_breadcrumbs

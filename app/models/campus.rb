@@ -10,9 +10,4 @@ class Campus < ApplicationRecord
   validates :name, presence: true, normalized_uniqueness: true
 
   scope :ordered_by_name, -> { order(:name) }
-
-  # The groups of a department select: campi without departments are left out, and both come in name order.
-  scope :having_departments_ordered_by_name, -> {
-    eager_load(:departments).where.not(departments: { id: nil }).order(:name, "departments.name")
-  }
 end

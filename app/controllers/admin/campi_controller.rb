@@ -1,8 +1,5 @@
 class Admin::CampiController < Admin::BaseController
-  # A saved campus shows the campus menu; `layout only:` would leave the other actions without a layout.
-  layout -> { @campus&.persisted? ? "admin/campus" : "users/application" }
   before_action :set_campus, :require_campus_access, only: [ :show, :edit, :update, :destroy ]
-  helper_method :campus_section
 
   def show
     @space_counts = @campus.spaces.counts_by_status
@@ -55,19 +52,14 @@ class Admin::CampiController < Admin::BaseController
       params.expect(campus: [ :name ])
     end
 
-    def campus_section
-      :overview
-    end
-
-    # Uses the saved name, so a rejected edit keeps the trail pointing to the campus as it is.
     def set_breadcrumbs
       case action_name
       when "new", "create"
         add_breadcrumb t("admin.campi.new.breadcrumb")
       when "show"
-        add_breadcrumb @campus.name
+        add_breadcrumb t("admin.campi.show.breadcrumb")
       when "edit", "update"
-        add_breadcrumb @campus.name_in_database, admin_campus_path(@campus)
+        add_breadcrumb t("admin.campi.show.breadcrumb"), admin_campus_path(@campus)
         add_breadcrumb t("admin.campi.edit.breadcrumb")
       end
     end

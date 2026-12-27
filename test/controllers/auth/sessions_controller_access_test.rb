@@ -27,4 +27,29 @@ class Auth::SessionsControllerAccessTest < ActionDispatch::IntegrationTest
       assert_redirected_to users_root_path
     end
   end
+
+  context "administrator" do
+    setup { @admin = create(:user, :admin) }
+
+    should "enter the admin area when signing in" do
+      post session_url, params: { email_address: @admin.email_address, password: "password" }
+      assert_redirected_to admin_root_path
+    end
+
+    should "go back to the admin area when already signed in" do
+      sign_in @admin
+
+      get new_session_url
+      assert_redirected_to admin_root_path
+    end
+  end
+
+  context "responsible user" do
+    should "enter the dashboard when signing in" do
+      responsible = create(:user, :responsible)
+
+      post session_url, params: { email_address: responsible.email_address, password: "password" }
+      assert_redirected_to users_root_path
+    end
+  end
 end

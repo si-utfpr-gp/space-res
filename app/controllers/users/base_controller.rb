@@ -8,12 +8,24 @@ class Users::BaseController < ActionController::Base
 
   add_flash_types :success, :warning
 
-  helper_method :can_access_admin_area?, :menu_collapsed?
+  helper_method :can_access_admin_area?, :current_campus, :menu_collapsed?
 
   private
 
     def can_access_admin_area?
       admin_policy.access_area?
+    end
+
+    # The campus the menu manages: the one of the page or, outside its pages, the only one there is.
+    # Without either, the menu offers the choice of campus instead of its sections.
+    def current_campus
+      campus = @campus if @campus&.persisted?
+      campus ||= selectable_campi.first if selectable_campi.one?
+      campus if campus && admin_policy.manage_campus?(campus)
+    end
+
+    def selectable_campi
+      @selectable_campi ||= Campus.ordered_by_name.to_a
     end
 
     # Written by the side menu itself, so that the page already comes with the menu as it was left.

@@ -11,11 +11,6 @@
       <span class="menu-label" data-ui--sidebar-target="label"><%= t("users.home.layouts.sidebar.#{menu_collapsed? ? :expand : :collapse}") %></span>
     </button>
 
-    <%# The pages of a campus fill this with the campus menu. %>
-    <% if content_for?(:sidebar_navigation) %>
-      <%= content_for(:sidebar_navigation) %>
-    <% else %>
-      <%= render "layouts/users/partials/main_navigation" %>
-    <% end %>
+    <%= render "layouts/users/partials/main_navigation" %>
   </aside>
 </div>

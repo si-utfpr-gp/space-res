@@ -23,17 +23,6 @@ pt-BR:
       email_address: E-mail
       password: Senha
   components:
-    admin:
-      campus_menu:
-        label: Menu do campus
-        admin_area: Área administrativa
-        campus: Campus
-        change_campus: Trocar de campus
-        sections:
-          overview: Visão geral
-          spaces: Espaços
-          buildings: Blocos
-          departments: Departamentos
     page:
       breadcrumbs:
         label: Trilha de navegação
@@ -65,6 +54,13 @@ pt-BR:
           reservations: Minhas reservas
           received_requests: Solicitações recebidas
           admin: Área administrativa
+          administration: Administração
+          overview: Visão geral
+          spaces: Espaços
+          buildings: Blocos
+          departments: Departamentos
+          users: Usuários
+          usage_terms: Termos de uso
           collapse: Recolher menu
           expand: Expandir menu
         header:
@@ -149,12 +145,10 @@ pt-BR:
         manage: Gerenciar %{campus}
     campi:
       show:
-        title: Campus %{name}
-        subtitle: Visão geral dos cadastros do campus e do que precisa de atenção.
-        edit: Editar campus
-        destroy: Excluir campus
-        confirm_destroy: Excluir o campus %{name}?
-        summaries: Cadastros do campus
+        title: Visão geral
+        breadcrumb: Visão geral
+        subtitle: Resumo dos cadastros e do que precisa de atenção.
+        summaries: Cadastros
         sentence: "%{list}."
         spaces_summary:
           title: Espaços
@@ -205,19 +199,19 @@ pt-BR:
       buildings:
         index:
           title: Blocos
-          subtitle: Gerencie os blocos do campus %{campus}, que organizam os espaços.
+          subtitle: Gerencie os blocos, que organizam os espaços.
           breadcrumb: Blocos
           new: Novo bloco
-          empty: Nenhum bloco cadastrado neste campus.
+          empty: Nenhum bloco cadastrado.
           actions: Ações
           confirm_destroy: Excluir o bloco %{name}?
         new:
           title: Novo bloco
-          subtitle: Preencha as informações do novo bloco do campus %{campus}.
+          subtitle: Preencha as informações do novo bloco.
           breadcrumb: Novo
         edit:
           title: Editar bloco
-          subtitle: Altere as informações do bloco do campus %{campus}.
+          subtitle: Altere as informações do bloco.
           breadcrumb: Editar
         create:
           success: Bloco cadastrado com sucesso.
@@ -228,19 +222,19 @@ pt-BR:
       departments:
         index:
           title: Departamentos
-          subtitle: Gerencie os departamentos do campus %{campus}, que respondem pelos espaços e liberam as reservas.
+          subtitle: Gerencie os departamentos, que respondem pelos espaços e liberam as reservas.
           breadcrumb: Departamentos
           new: Novo departamento
-          empty: Nenhum departamento cadastrado neste campus.
+          empty: Nenhum departamento cadastrado.
           actions: Ações
           confirm_destroy: Excluir o departamento %{name}?
         new:
           title: Novo departamento
-          subtitle: Preencha as informações do novo departamento do campus %{campus}.
+          subtitle: Preencha as informações do novo departamento.
           breadcrumb: Novo
         edit:
           title: Editar departamento
-          subtitle: Altere as informações do departamento do campus %{campus}.
+          subtitle: Altere as informações do departamento.
           breadcrumb: Editar
         create:
           success: Departamento cadastrado com sucesso.
@@ -268,10 +262,10 @@ pt-BR:
             by_administrators: Sim. Como o espaço não tem departamento responsável, só os administradores liberam as reservas.
         index:
           title: Espaços
-          subtitle: Gerencie as salas, os laboratórios e os outros espaços do campus %{campus} que podem ser reservados.
+          subtitle: Gerencie as salas, os laboratórios e os outros espaços que podem ser reservados.
           breadcrumb: Espaços
           new: Novo espaço
-          empty: Nenhum espaço cadastrado neste campus.
+          empty: Nenhum espaço cadastrado.
           approval: Aprovação
           actions: Ações
         filters:
@@ -298,15 +292,14 @@ pt-BR:
           reactivate: Reativar
         new:
           title: Novo espaço
-          subtitle: Preencha as informações do novo espaço do campus %{campus}.
+          subtitle: Preencha as informações do novo espaço.
           breadcrumb: Novo
         edit:
           title: Editar espaço
-          subtitle: Altere as informações do espaço do campus %{campus}.
+          subtitle: Altere as informações do espaço.
           breadcrumb: Editar
         form:
-          building_hint: Só aparecem os blocos deste campus. Escolha "Sem bloco" para espaços fora de blocos, como a quadra e o planetário.
-          department_hint: Só aparecem os departamentos deste campus.
+          building_hint: Escolha "Sem bloco" para espaços fora de blocos, como a quadra e o planetário.
           approval_hint: Com departamento responsável, os usuários do departamento liberam as reservas. Sem departamento, só os administradores.
           usage_term_hint: Quem reservar o espaço precisará aceitar este termo.
         create:
@@ -362,7 +355,6 @@ pt-BR:
       destroy:
         success: Termo de uso excluído com sucesso.
     users:
-      department_with_campus: "%{department} (%{campus})"
       index:
         title: Usuários
         subtitle: Veja os usuários do sistema e defina o perfil e o departamento de cada um.

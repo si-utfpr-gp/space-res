@@ -38,7 +38,7 @@ class Admin::Campi::BuildingsControllerAccessTest < ActionDispatch::IntegrationT
 
     assert_response :forbidden
     assert_no_breadcrumbs
-    assert_select "aside nav[aria-label='Menu do campus']", count: 0
+    assert_select "aside a[href^='/admin']", count: 0
   end
 
   test "denies regular users before looking up the campus or the building" do

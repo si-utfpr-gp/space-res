@@ -17,7 +17,6 @@ class ManageSpacesTest < ApplicationSystemTestCase
     visit admin_campus_path(@guarapuava)
     within("#spaces_summary") { click_on "Cadastrar" }
 
-    assert_selector "#space_campus", text: "Campus Guarapuava"
     select "Bloco B", from: "Bloco"
     fill_in "Nome", with: "Laboratório B3"
     fill_in "Descrição", with: "20 computadores."
@@ -53,19 +52,17 @@ class ManageSpacesTest < ApplicationSystemTestCase
     end
 
     assert_flash_message "Espaço excluído com sucesso."
-    assert_text "Nenhum espaço cadastrado neste campus."
+    assert_text "Nenhum espaço cadastrado."
   end
 
-  test "the form shows the campus and offers only its buildings" do
+  test "the form offers only the buildings of the campus" do
     visit new_admin_campus_space_path(@guarapuava)
 
-    assert_selector "#space_campus", text: "Campus Guarapuava"
     assert_no_field "Campus"
     assert_equal [ "Sem bloco", "Bloco B", "Bloco C" ], building_options
 
     visit new_admin_campus_space_path(@pato_branco)
 
-    assert_selector "#space_campus", text: "Campus Pato Branco"
     assert_equal [ "Sem bloco", "Bloco V" ], building_options
   end
 
@@ -73,7 +70,6 @@ class ManageSpacesTest < ApplicationSystemTestCase
     visit new_admin_campus_space_path(@guarapuava)
 
     assert_equal [ "Sem departamento", "Biblioteca" ], all("#space_department_id option").map(&:text)
-    assert_text "Só aparecem os departamentos deste campus."
 
     visit new_admin_campus_space_path(@pato_branco)
 

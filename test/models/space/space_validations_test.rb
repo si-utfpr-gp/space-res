@@ -2,7 +2,7 @@ require "test_helper"
 
 class SpaceValidationsTest < ActiveSupport::TestCase
   TAKEN_IN_BUILDING = "Já existe um espaço com este nome neste bloco.".freeze
-  TAKEN_WITHOUT_BUILDING = "Já existe um espaço sem bloco com este nome neste campus.".freeze
+  TAKEN_WITHOUT_BUILDING = "Já existe um espaço sem bloco com este nome.".freeze
 
   subject { @space }
   setup do
@@ -55,14 +55,14 @@ class SpaceValidationsTest < ActiveSupport::TestCase
     space = build(:space, campus: create(:campus, name: "Pato Branco"), building: @building)
 
     assert_not space.valid?
-    assert_equal [ "Selecione um bloco deste campus." ], space.errors[:building]
+    assert_equal [ "Selecione um bloco cadastrado." ], space.errors[:building]
   end
 
   test "rejects a building that does not exist" do
     space = build(:space, campus: @campus, building_id: 0)
 
     assert_not space.valid?
-    assert_equal [ "Selecione um bloco deste campus." ], space.errors[:building]
+    assert_equal [ "Selecione um bloco cadastrado." ], space.errors[:building]
   end
 
   test "reports only the missing campus when the campus is missing and a building is chosen" do
@@ -157,14 +157,14 @@ class SpaceValidationsTest < ActiveSupport::TestCase
     space = build(:space, campus: @campus, department: create(:department, campus: create(:campus, name: "Pato Branco")))
 
     assert_not space.valid?
-    assert_equal [ "Selecione um departamento deste campus." ], space.errors[:department]
+    assert_equal [ "Selecione um departamento cadastrado." ], space.errors[:department]
   end
 
   test "rejects changing to a department of another campus" do
     other_department = create(:department, campus: create(:campus, name: "Pato Branco"))
 
     assert_not @space.update(department: other_department)
-    assert_equal [ "Selecione um departamento deste campus." ], @space.errors[:department]
+    assert_equal [ "Selecione um departamento cadastrado." ], @space.errors[:department]
     assert_nil @space.reload.department
   end
 

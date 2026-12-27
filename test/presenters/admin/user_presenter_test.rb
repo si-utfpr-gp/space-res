@@ -1,10 +1,10 @@
 require "test_helper"
 
 class Admin::UserPresenterTest < ActiveSupport::TestCase
-  test "shows the department with its campus" do
-    department = build(:department, campus: build(:campus, name: "Pato Branco"), name: "Biblioteca")
+  test "shows the department of the user" do
+    department = build(:department, name: "Biblioteca")
 
-    assert_equal "Biblioteca (Pato Branco)", Admin::UserPresenter.new(build(:user, department:)).department_name
+    assert_equal "Biblioteca", Admin::UserPresenter.new(build(:user, department:)).department_name
   end
 
   test "shows a placeholder for a user without department" do
