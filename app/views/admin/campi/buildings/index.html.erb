@@ -11,7 +11,7 @@
   </div>
 
   <% if @buildings.any? %>
-    <%= render "table", buildings: @buildings %>
+    <%= render "table", buildings: @buildings, ids_with_history: @ids_with_history %>
   <% else %>
     <%= render "shared/empty_state", icon_name: :building_office, message: t(".empty") %>
   <% end %>

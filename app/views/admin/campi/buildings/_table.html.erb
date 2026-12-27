@@ -1,14 +1,16 @@
-<%# locals: (buildings:) %>
-<div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+<%# locals: (buildings:, ids_with_history:) %>
+<%# On a phone nothing scrolls sideways, and the reason of a blocked deletion may leave the box. %>
+<div class="sm:overflow-x-auto rounded-xl border border-gray-200 bg-white">
   <table class="w-full text-left text-sm text-dark">
-    <thead class="bg-gray-50 text-xs font-semibold uppercase tracking-wider text-gray-500">
+    <%# Below sm the actions go under the name, so the header would name nothing. %>
+    <thead class="hidden sm:table-header-group bg-gray-50 text-xs font-semibold uppercase tracking-wider text-gray-500">
       <tr>
         <th scope="col" class="px-3 py-3 sm:px-4"><%= Building.human_attribute_name(:name) %></th>
         <th scope="col" class="px-3 py-3 sm:px-4 text-right"><%= t("admin.campi.buildings.index.actions") %></th>
       </tr>
     </thead>
     <tbody class="divide-y divide-gray-200">
-      <%= render buildings %>
+      <%= render partial: "admin/campi/buildings/building", collection: buildings, locals: { ids_with_history: ids_with_history } %>
     </tbody>
   </table>
 </div>

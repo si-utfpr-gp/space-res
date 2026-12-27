@@ -1,0 +1,8 @@
+<%# locals: (building:) %>
+<% if building.active? %>
+  <%= link_to t("admin.campi.buildings.index.deactivate"), new_admin_campus_building_deactivation_path(building.campus, building),
+              data: { turbo_frame: :modal }, class: "btn btn-md btn-outline px-2.5 no-underline sm:px-4" %>
+<% else %>
+  <%= button_to t("admin.campi.buildings.index.reactivate"), admin_campus_building_deactivation_path(building.campus, building), method: :delete,
+                class: "btn btn-md btn-outline px-2.5 sm:px-4" %>
+<% end %>

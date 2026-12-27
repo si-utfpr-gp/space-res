@@ -29,7 +29,12 @@ Rails.application.routes.draw do
     root "home#index"
     resources :campi, except: :index do
       scope module: :campi do
-        resources :buildings, except: :show
+        resources :buildings, except: :show do
+          scope module: :buildings do
+            resource :deactivation, only: [ :new, :create, :destroy ]
+            resource :deletion, only: :new
+          end
+        end
         resources :departments, except: :show
         resources :spaces do
           scope module: :spaces do

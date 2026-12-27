@@ -7,7 +7,7 @@ class AuditLog < ApplicationRecord
     request_denied_by_conflict request_denied_by_deadline request_denied_by_deactivation request_denied_by_occupation
     reservation_completed
     occupation_registered occupation_removed occupation_removed_by_deactivation
-    building_created building_updated building_deactivated building_reactivated
+    building_created building_updated building_deactivated building_reactivated building_deleted
     space_created space_updated space_deactivated space_reactivated space_deleted
     responsible_linked responsible_unlinked
     institutional_schedule_registered institutional_schedule_updated

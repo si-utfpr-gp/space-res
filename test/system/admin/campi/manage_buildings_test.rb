@@ -28,9 +28,8 @@ class ManageBuildingsTest < ApplicationSystemTestCase
     assert_field "Nome", with: "Bloco S"
     visit admin_campus_buildings_path(@guarapuava)
 
-    accept_confirm "Excluir o bloco Bloco S?" do
-      within("tbody tr", text: "Bloco S") { click_on "Excluir" }
-    end
+    within("tbody tr", text: "Bloco S") { click_on "Excluir" }
+    within("dialog", text: "Excluir o bloco Bloco S?") { click_on "Excluir" }
 
     assert_flash_message "Bloco excluído com sucesso."
     assert_text "Nenhum bloco cadastrado."
@@ -56,16 +55,61 @@ class ManageBuildingsTest < ApplicationSystemTestCase
     assert_selector "tbody tr", text: "Bloco R"
   end
 
-  test "keeps the building when the deletion is not confirmed" do
+  test "keeps the building when the deletion is not confirmed, and asks again" do
     create(:building, campus: @guarapuava, name: "Bloco R")
     visit admin_campus_buildings_path(@guarapuava)
 
-    dismiss_confirm "Excluir o bloco Bloco R?" do
+    2.times do
+      click_on "Excluir"
+      within("dialog") { click_on "Cancelar" }
+      assert_no_selector "dialog"
+    end
+
+    click_on "Excluir"
+    assert_selector "dialog"
+    send_keys :escape
+
+    assert_no_selector "dialog"
+    assert_equal "Excluir", page.evaluate_script("document.activeElement.innerText.trim()")
+    assert_selector "tbody tr", text: "Bloco R"
+  end
+
+  test "admin sees and deletes the spaces and subspaces of a building" do
+    building = create(:building, campus: @guarapuava, name: "Bloco C")
+    laboratory = create(:space, campus: @guarapuava, building: building, name: "Laboratório C1")
+    create(:space, parent: laboratory, campus: @guarapuava, name: "Estação 1")
+    visit admin_campus_buildings_path(@guarapuava)
+
+    click_on "Excluir"
+    within "dialog" do
+      assert_text "Também serão excluídos 1 ambiente e 1 subambiente:"
+      assert_text "Laboratório C1"
+      assert_text "Estação 1"
       click_on "Excluir"
     end
 
+    assert_flash_message "Bloco excluído com sucesso, com 1 ambiente e 1 subambiente."
+    assert_text "Nenhum bloco cadastrado."
+  end
+
+  test "shows the sign in when the session ended before opening the modal" do
+    create(:building, campus: @guarapuava)
     visit admin_campus_buildings_path(@guarapuava)
-    assert_selector "tbody tr", text: "Bloco R"
+    Session.delete_all
+
+    click_on "Excluir"
+
+    assert_current_path new_session_path
+  end
+
+  test "tells that the access was denied when the role was revoked before opening the modal" do
+    create(:building, campus: @guarapuava)
+    visit admin_campus_buildings_path(@guarapuava)
+    User.update_all(role: "user")
+
+    click_on "Excluir"
+
+    assert_text I18n.t("shared.forbidden.title")
   end
 
   test "shows the error when the name is blank" do
@@ -87,17 +131,22 @@ class ManageBuildingsTest < ApplicationSystemTestCase
     assert_field "Nome", with: "bloco r"
   end
 
-  test "explains why a building with spaces cannot be deleted" do
-    bloco_b = create(:building, campus: @guarapuava, name: "Bloco B")
-    create(:space, campus: @guarapuava, building: bloco_b, name: "Sala 1")
+  test "explains why a building with history cannot be deleted" do
+    building = create(:building, campus: @guarapuava, name: "Bloco B")
+    create(:reservation_request, space: create(:space, campus: @guarapuava, building: building))
     visit admin_campus_buildings_path(@guarapuava)
 
-    accept_confirm "Excluir o bloco Bloco B?" do
-      within("tbody tr", text: "Bloco B") { click_on "Excluir" }
-    end
+    reason = "Não pode ser excluído: tem ambientes com histórico de solicitações ou ocupações."
+    assert_no_text reason
 
-    assert_flash_message "Não é possível excluir o bloco porque ele tem espaços cadastrados. " \
-                         "Mova os espaços para outro bloco ou exclua-os antes."
-    assert_selector "tbody tr", text: "Bloco B"
+    find_button("Excluir").hover
+    assert_text reason
+    find("h1").hover
+    assert_no_text reason
+
+    click_on "Excluir"
+    find("h1").hover
+    assert_text reason
+    assert_no_selector "dialog"
   end
 end

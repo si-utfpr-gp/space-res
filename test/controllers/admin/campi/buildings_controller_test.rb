@@ -5,7 +5,8 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
   include BreadcrumbAssertions
 
   setup do
-    sign_in create(:user, :admin)
+    @admin = create(:user, :admin)
+    sign_in @admin
     @guarapuava = create(:campus, name: "Guarapuava")
     @pato_branco = create(:campus, name: "Pato Branco")
   end
@@ -169,16 +170,51 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Bloco R", building.reload.name
   end
 
-  test "asks for confirmation before deleting a building" do
-    building = create(:building, campus: @guarapuava, name: "Bloco R")
+  test "shows the status of each building and the change that fits it" do
+    active = create(:building, campus: @guarapuava, name: "Bloco B")
+    inactive = create(:building, campus: @guarapuava, name: "Bloco D", status: :inactive)
 
     get admin_campus_buildings_path(@guarapuava)
 
-    assert_select "##{dom_id(building)} form[action='#{admin_campus_building_path(@guarapuava, building)}']" \
-                  "[data-turbo-confirm='Excluir o bloco Bloco R?']" do
-      assert_select "input[name='_method'][value='delete']"
-      assert_select "button", text: "Excluir"
+    assert_select "##{dom_id(active)}" do
+      assert_select "span", text: "Inativo", count: 0
+      assert_select "a[href='#{new_admin_campus_building_deactivation_path(@guarapuava, active)}'][data-turbo-frame='modal']", text: "Inativar"
     end
+    assert_select "##{dom_id(inactive)}" do
+      assert_select "span", text: "Inativo"
+      assert_select "form[action='#{admin_campus_building_deactivation_path(@guarapuava, inactive)}'] button", text: "Reativar"
+    end
+  end
+
+  test "opens the deletion of a building that can be deleted" do
+    building = create(:building, campus: @guarapuava)
+    create(:space, campus: @guarapuava, building: building)
+
+    get admin_campus_buildings_path(@guarapuava)
+
+    assert_select "##{dom_id(building)} a[href='#{new_admin_campus_building_deletion_path(@guarapuava, building)}'][data-turbo-frame='modal']",
+                  text: "Excluir"
+  end
+
+  test "blocks the deletion of a building with history and tells why" do
+    building = create(:building, campus: @guarapuava)
+    create(:reservation_request, space: create(:space, campus: @guarapuava, building: building))
+
+    get admin_campus_buildings_path(@guarapuava)
+
+    assert_select "##{dom_id(building)}" do
+      assert_select "button[type='button'][aria-disabled='true'][aria-describedby='#{dom_id(building, :deletion_block)}']", text: "Excluir"
+      assert_select "##{dom_id(building, :deletion_block)}[role='tooltip']",
+                    text: "Não pode ser excluído: tem ambientes com histórico de solicitações ou ocupações."
+    end
+  end
+
+  test "records who created and edited a building" do
+    post admin_campus_buildings_path(@guarapuava), params: { building: { name: "Bloco D" } }
+    patch admin_campus_building_path(@guarapuava, Building.sole), params: { building: { name: "Bloco E" } }
+
+    assert_equal [ [ "building_created", @admin.id ], [ "building_updated", @admin.id ] ],
+                 AuditLog.order(:id).pluck(:action, :user_id)
   end
 
   test "deletes a building and shows a confirmation" do
@@ -195,9 +231,22 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", text: "Nenhum bloco cadastrado."
   end
 
-  test "refuses to delete a building that has spaces and tells the next step" do
-    building = create(:building, campus: @guarapuava, name: "Bloco B")
-    create(:space, campus: @guarapuava, building: building)
+  test "deletes the spaces the administrator saw along with the building" do
+    building = create(:building, campus: @guarapuava)
+    laboratory, room = Array.new(2) { create(:space, :deactivated, campus: @guarapuava, building: building) }
+    station = create(:space, :deactivated, parent: laboratory, campus: @guarapuava)
+
+    assert_difference({ "Building.count" => -1, "Space.count" => -3 }) do
+      delete admin_campus_building_path(@guarapuava, building), params: { space_ids: [ room, station, laboratory ].map(&:id) }
+    end
+
+    follow_redirect!
+    assert_success_toast "Bloco excluído com sucesso, com 2 ambientes e 1 subambiente."
+  end
+
+  test "refuses to delete a building whose spaces changed since the administrator saw them" do
+    building = create(:building, campus: @guarapuava)
+    create(:space, :deactivated, campus: @guarapuava, building: building)
 
     assert_no_difference([ "Building.count", "Space.count" ]) do
       delete admin_campus_building_path(@guarapuava, building)
@@ -206,9 +255,8 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :see_other
     assert_redirected_to admin_campus_buildings_path(@guarapuava)
     follow_redirect!
-    assert_select "[data-controller='ui--toast'][data-ui--toast-message-type-value='alert']" \
-                  "[data-ui--toast-message-text-value='Não é possível excluir o bloco porque ele tem espaços cadastrados. Mova os espaços para outro bloco ou exclua-os antes.']"
-    assert_select "tbody tr", count: 1
+    assert_select "[data-ui--toast-message-type-value='alert']" \
+                  "[data-ui--toast-message-text-value='Os ambientes do bloco mudaram. Confira a lista e tente excluir de novo.']"
   end
 
   test "does not find a building of another campus through this campus" do
