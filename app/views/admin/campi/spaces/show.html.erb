@@ -4,7 +4,7 @@
 
 <div class="space-y-4 sm:space-y-6">
   <div class="flex flex-wrap gap-2 sm:justify-end">
-    <%= link_to edit_admin_campus_space_path(@campus, @space), class: "btn btn-md btn-outline flex-1 no-underline sm:flex-none" do %>
+    <%= link_to edit_admin_campus_space_path(@campus, @space), class: "btn btn-md btn-primary flex-1 no-underline sm:flex-none" do %>
       <%= icon(:pen, class: "btn-icon-sm") %>
       <span><%= t("actions.edit") %></span>
     <% end %>
@@ -12,7 +12,7 @@
     <%= render "status_actions", space: @space %>
 
     <%= button_to admin_campus_space_path(@campus, @space), method: :delete,
-                  class: "btn btn-md btn-delete w-full", form_class: "flex-1 sm:flex-none",
+                  class: "btn btn-md bg-red-700 text-white hover:bg-red-800 w-full", form_class: "flex-1 sm:flex-none",
                   form: { data: { turbo_confirm: t("admin.campi.spaces.confirm_destroy", name: @space.name) } } do %>
       <%= icon(:trash, class: "btn-icon-sm") %>
       <span><%= t("actions.destroy") %></span>
