@@ -1,6 +1,6 @@
 # #126: Cadastro de ambientes e subambientes
 
-- **Situação:** implementada e aprovada pelo autor em 2026-12-27; PR aberto para a `ambientesutf`.
+- **Situação:** concluída em 2026-12-28; PR #168 na `ambientesutf`.
 - **Branch:** `feat/LuizGustavoSantiagoo/126-cadastro-de-ambientes-e-subambientes`, a partir da `ambientesutf`.
 - **PR:** para a `ambientesutf`.
 - **Requisitos:** RF11; RN05, RN13, RN17 a RN19; RNF03.
@@ -37,6 +37,8 @@ Fora do escopo: efeito dos parâmetros na solicitação e na deliberação.
 - **Edição independente (autor, 2026-12-27):** cada subambiente tem página e formulário próprios; editar um não altera os outros.
 - **Ambiente:** bloco ativo, categoria e termo obrigatórios. Saem do formulário o departamento, "precisa de aprovação" e "Sem bloco".
 - **Lista:** só ambientes, com a quantidade de subambientes e filtro por categoria.
+- **Tamanhos (autor, 2026-12-28):** nome com até 50 caracteres e descrição com até 255.
+- **Botões da página (autor, 2026-12-28):** preenchidos, azuis e o Excluir vermelho, sem borda.
 - **Nome na tela:** "Ambientes" no lugar de "Espaços", como no TCC.
 
 ## Protótipo
@@ -59,9 +61,9 @@ As exigências valem no cadastro e na edição, e não em toda gravação, porqu
 - **Controllers:** formulários, criação, edição independente de um subambiente, campos proibidos ignorados, acesso e campus, lista e filtro por categoria, exclusão de ambiente com subambientes recusada.
 - **Navegador:** cadastrar ambiente, adicionar 20 com prévia, editar só um, erro na janela, celular de 320 px.
 
-## Verificação (2026-12-27)
+## Verificação (2026-12-28)
 
-- `bin/rails test`: 690 testes, sem falhas. `bin/rails test:system`: 94 testes, sem falhas.
+- `bin/rails test`: 700 testes, sem falhas. `bin/rails test:system`: 95 testes, sem falhas.
 - RuboCop, ERB Lint e Brakeman sem avisos.
 - Telas conferidas em imagens, em computador e em celular.
 
@@ -81,3 +83,4 @@ As exigências valem no cadastro e na edição, e não em toda gravação, porqu
 | 2026-12-27 | Implementação do plano, com testes | Critérios atendidos |
 | 2026-12-27 | Conferência visual | Mensagens próprias para o subambiente; "espaços" trocado por "ambientes" também em termos de uso e usuários |
 | 2026-12-27 | O autor avaliou e aprovou | Commit e PR para a `ambientesutf` |
+| 2026-12-28 | Ajustes pedidos pelo autor: botões da página, nome com até 50 e descrição com até 255 caracteres | Testes dos limites no modelo, nos formulários e no navegador |
