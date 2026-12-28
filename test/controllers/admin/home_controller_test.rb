@@ -54,9 +54,9 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
     get admin_root_path
 
     assert_select "##{dom_id(campus)}" do
-      assert_equal [ [ "Espaços", "7" ], [ "Blocos", "3" ], [ "Departamentos", "2" ] ],
+      assert_equal [ [ "Ambientes", "7" ], [ "Blocos", "3" ], [ "Departamentos", "2" ] ],
                    css_select("##{dom_id(campus)} dl div").map { |row| [ row.at("dt").text.strip, row.at("dd").text.strip ] }
-      assert_select "p", text: "1 espaço indisponível"
+      assert_select "p", text: "1 ambiente indisponível"
       assert_select "a[href='#{admin_campus_path(campus)}']", text: "Gerenciar Guarapuava"
     end
   end
@@ -68,7 +68,7 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
 
     get admin_root_path
 
-    assert_select "##{dom_id(campus)} p", text: "2 espaços indisponíveis"
+    assert_select "##{dom_id(campus)} p", text: "2 ambientes indisponíveis"
   end
 
   test "shows no unavailable notice for a campus without registrations" do
@@ -78,7 +78,7 @@ class Admin::HomeControllerTest < ActionDispatch::IntegrationTest
     get admin_root_path
 
     assert_select "##{dom_id(campus)}" do
-      assert_select "dl div", text: /Espaços\s+0/
+      assert_select "dl div", text: /Ambientes\s+0/
       assert_select "dl div", text: /Blocos\s+0/
       assert_select "dl div", text: /Departamentos\s+0/
       assert_select "p", text: /indispon/, count: 0

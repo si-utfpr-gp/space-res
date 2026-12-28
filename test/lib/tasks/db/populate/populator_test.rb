@@ -17,12 +17,12 @@ class Db::PopulatorTest < ActiveSupport::TestCase
     assert_equal [ "Guarapuava" ], Campus.pluck(:name)
   end
 
-  test "replaces the buildings with blocks B, C and R of the Guarapuava campus" do
+  test "replaces the buildings with the blocks and the outdoor area of the Guarapuava campus" do
     create(:building, campus: create(:campus, name: "Pato Branco"), name: "Bloco A")
 
     assert_output(/Database populated/) { Db::Populator.new.call }
 
-    assert_equal [ [ "Guarapuava", "Bloco B" ], [ "Guarapuava", "Bloco C" ], [ "Guarapuava", "Bloco R" ] ],
+    assert_equal [ [ "Guarapuava", "Área externa" ], [ "Guarapuava", "Bloco B" ], [ "Guarapuava", "Bloco C" ], [ "Guarapuava", "Bloco R" ] ],
                  Building.includes(:campus).ordered_by_name.map { |building| [ building.campus.name, building.name ] }
   end
 
@@ -83,32 +83,25 @@ class Db::PopulatorTest < ActiveSupport::TestCase
     assert_match "2. É proibido consumir alimentos e bebidas dentro do laboratório.", usage_term.content.to_plain_text
   end
 
-  test "replaces the spaces with examples with and without building" do
+  test "replaces the spaces with examples in buildings" do
     create(:space, :with_building, name: "Sala antiga")
 
     assert_output(/Database populated/) { Db::Populator.new.call }
 
     assert_equal [ [ "Bloco B", "Sala B101" ], [ "Bloco B", "Sala B102" ], [ "Bloco B", "Sala B103" ],
                    [ "Bloco C", "Laboratório de Informática C3" ],
-                   [ "Bloco R", "Auditório" ], [ nil, "Planetário" ], [ nil, "Quadra poliesportiva" ] ],
-                 Space.ordered_by_campus_building_and_name.map { |space| [ space.building&.name, space.name ] }
+                   [ "Bloco R", "Auditório" ], [ "Área externa", "Planetário" ], [ "Área externa", "Quadra poliesportiva" ] ].sort,
+                 Space.main.ordered_by_campus_building_and_name.map { |space| [ space.building&.name, space.name ] }.sort
     assert_equal [ "Guarapuava" ], Space.all.map { |space| space.campus.name }.uniq
   end
 
-  test "creates example spaces with and without approval, department and usage term, one unavailable and one deactivated" do
+  test "creates example spaces complete, one with subspaces, one unavailable and one deactivated" do
     assert_output(/Database populated/) { Db::Populator.new.call }
 
+    assert_empty Space.main.reject { |space| space.valid?(:registration) }
     lab = Space.find_by!(name: "Laboratório de Informática C3")
-    assert lab.requires_approval?
-    assert_equal [ "Guarapuava", "Coordenadoria de Tecnologia da Informação" ], [ lab.department.campus.name, lab.department.name ]
-    assert_equal "Termo de uso do laboratório de informática", lab.usage_term.title
-
-    auditorium = Space.find_by!(name: "Auditório")
-    assert auditorium.requires_approval?
-    assert_nil auditorium.department
-
-    room = Space.find_by!(name: "Sala B101")
-    assert_equal [ false, nil, nil ], [ room.requires_approval, room.department, room.usage_term ]
+    assert_equal [ "laboratory", 24, true, true ], [ lab.category, lab.min_advance_hours, lab.requires_supervision, lab.requires_accompaniment ]
+    assert_equal 20, lab.subspaces.where(min_advance_hours: 24, requires_supervision: true).count
 
     assert_equal [ [ "Sala B102", "Sala em reforma" ] ], Space.unavailable.pluck(:name, :unavailability_reason)
     assert_equal [ "Sala B103" ], Space.deactivated.pluck(:name)
@@ -118,6 +111,6 @@ class Db::PopulatorTest < ActiveSupport::TestCase
     assert_output(/Database populated/) { Db::Populator.new.call }
     assert_output(/Database populated/) { Db::Populator.new.call }
 
-    assert_equal 7, Space.count
+    assert_equal 7, Space.main.count
   end
 end

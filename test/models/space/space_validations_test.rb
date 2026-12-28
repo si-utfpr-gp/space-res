@@ -1,8 +1,8 @@
 require "test_helper"
 
 class SpaceValidationsTest < ActiveSupport::TestCase
-  TAKEN_IN_BUILDING = "Já existe um espaço com este nome neste bloco.".freeze
-  TAKEN_WITHOUT_BUILDING = "Já existe um espaço sem bloco com este nome.".freeze
+  TAKEN_IN_BUILDING = "Já existe um ambiente com este nome neste bloco.".freeze
+  TAKEN_WITHOUT_BUILDING = "Já existe um ambiente sem bloco com este nome.".freeze
 
   subject { @space }
   setup do
@@ -13,7 +13,16 @@ class SpaceValidationsTest < ActiveSupport::TestCase
 
   should validate_presence_of(:name)
   should validate_presence_of(:description)
+  should validate_length_of(:name).is_at_most(50).with_message("O nome deve ter no máximo 50 caracteres.")
+  should validate_length_of(:description).is_at_most(255).with_message("A descrição deve ter no máximo 255 caracteres.")
   should validate_uniqueness_of(:name).scoped_to(:building_id).case_insensitive.with_message(TAKEN_IN_BUILDING)
+
+  test "counts a line break of the description as one character, as the field does" do
+    @space.description = "#{"a" * 127}\r\n#{"b" * 127}"
+
+    assert @space.valid?
+    assert_equal 255, @space.description.length
+  end
 
   test "requires a campus" do
     space = build(:space, campus: nil)
@@ -33,14 +42,14 @@ class SpaceValidationsTest < ActiveSupport::TestCase
     space = build(:space, name: "   ")
 
     assert_not space.valid?
-    assert_equal [ "Informe o nome do espaço." ], space.errors[:name]
+    assert_equal [ "Informe o nome do ambiente." ], space.errors[:name]
   end
 
   test "rejects a blank description with its own message" do
     space = build(:space, description: "  ")
 
     assert_not space.valid?
-    assert_equal [ "Informe a descrição do espaço." ], space.errors[:description]
+    assert_equal [ "Informe a descrição do ambiente." ], space.errors[:description]
   end
 
   test "accepts a space without building, department and usage term" do

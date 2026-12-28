@@ -22,7 +22,7 @@ class Admin::CampusSpacesQueryTest < ActiveSupport::TestCase
 
     assert space.association(:campus).loaded?
     assert space.association(:building).loaded?
-    assert space.association(:department).loaded?
+    assert space.association(:subspaces).loaded?
   end
 
   test "finds the name ignoring case and accents" do
@@ -46,6 +46,19 @@ class Admin::CampusSpacesQueryTest < ActiveSupport::TestCase
   test "filters by status" do
     assert_equal [ @reforma ], spaces(status: "unavailable")
     assert_equal [ @antigo ], spaces(status: "deactivated")
+  end
+
+  test "filters by category" do
+    @laboratorio.update!(category: :laboratory)
+
+    assert_equal [ @laboratorio ], spaces(category: "laboratory")
+    assert_equal spaces, spaces(category: "warehouse")
+  end
+
+  test "leaves the subspaces out" do
+    create(:space, parent: @laboratorio, campus: @campus, name: "Estação 1")
+
+    assert_equal [], spaces(name: "Estação")
   end
 
   test "combines the filters" do

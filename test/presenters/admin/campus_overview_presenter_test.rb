@@ -25,7 +25,7 @@ class Admin::CampusOverviewPresenterTest < ActiveSupport::TestCase
     overview = presenter(space_counts: {})
 
     assert_equal 0, overview.spaces_count
-    assert_equal "Nenhum espaço cadastrado.", overview.spaces_summary
+    assert_equal "Nenhum ambiente cadastrado.", overview.spaces_summary
   end
 
   test "lists the building names" do
@@ -46,7 +46,7 @@ class Admin::CampusOverviewPresenterTest < ActiveSupport::TestCase
     overview = presenter(departments_count: 25)
 
     assert_equal 25, overview.departments_count
-    assert_equal "Respondem pelos espaços e liberam as reservas.", overview.departments_summary
+    assert_equal "Respondem pelos ambientes e liberam as reservas.", overview.departments_summary
   end
 
   test "tells when there are no departments" do

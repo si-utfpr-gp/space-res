@@ -53,7 +53,7 @@ class ManageDepartmentsTest < ApplicationSystemTestCase
     within("nav[aria-label='Menu principal']") { click_on "Visão geral" }
     within("#departments_summary") do
       assert_text "1"
-      assert_text "Respondem pelos espaços e liberam as reservas."
+      assert_text "Respondem pelos ambientes e liberam as reservas."
     end
 
     visit admin_root_path

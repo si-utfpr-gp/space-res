@@ -26,7 +26,7 @@ class Admin::UsageTermsControllerTest < ActionDispatch::IntegrationTest
     get admin_usage_terms_path
 
     assert_select "main h1", count: 1, text: "Termos de uso"
-    assert_select "header p", text: "Gerencie os termos de uso e responsabilidade que os espaços podem exigir."
+    assert_select "header p", text: "Gerencie os termos de uso e responsabilidade que os ambientes podem exigir."
     assert_breadcrumbs({ "Dashboard" => users_root_path }, current: "Termos de uso")
   end
 
@@ -58,7 +58,7 @@ class Admin::UsageTermsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "main h1", count: 1, text: "Termo da quadra"
-    assert_select "header p", text: "Termo de uso e responsabilidade dos espaços."
+    assert_select "header p", text: "Termo de uso e responsabilidade dos ambientes."
     assert_breadcrumbs(usage_terms_breadcrumbs, current: "Termo da quadra")
     assert_select "a[href='#{edit_admin_usage_term_path(usage_term)}']", text: "Editar"
     assert_select "form[action='#{admin_usage_term_path(usage_term)}'][data-turbo-confirm='Excluir o termo Termo da quadra?']" do
@@ -120,7 +120,7 @@ class Admin::UsageTermsControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[type='hidden'][name='usage_term[content]']"
       assert_select "label[for='usage_term_content']", text: "Texto"
       assert_select "trix-editor#usage_term_content" \
-                    "[placeholder='Escreva as regras de uso e as responsabilidades de quem reserva o espaço.']"
+                    "[placeholder='Escreva as regras de uso e as responsabilidades de quem reserva o ambiente.']"
       assert_select "a[href='#{admin_usage_terms_path}']", text: "Cancelar"
     end
     assert_no_match(/translation missing/i, response.body)
@@ -180,7 +180,7 @@ class Admin::UsageTermsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "main h1", count: 1, text: "Editar termo de uso"
-    assert_select "header p", text: "Altere o título ou o texto. A alteração vale para todos os espaços que usam o termo."
+    assert_select "header p", text: "Altere o título ou o texto. A alteração vale para todos os ambientes que usam o termo."
     assert_breadcrumbs(usage_terms_breadcrumbs.merge("Termo da quadra" => admin_usage_term_path(usage_term)), current: "Editar")
     assert_select "form[action='#{admin_usage_term_path(usage_term)}']" do
       assert_select "input[name='usage_term[title]'][value='Termo da quadra']"
@@ -260,7 +260,7 @@ class Admin::UsageTermsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_usage_terms_path
     follow_redirect!
     assert_select "[data-controller='ui--toast'][data-ui--toast-message-type-value='alert']" \
-                  "[data-ui--toast-message-text-value='Não é possível excluir o termo porque ele é usado por espaços. Troque ou remova o termo de uso desses espaços antes.']"
+                  "[data-ui--toast-message-text-value='Não é possível excluir o termo porque ele é usado por ambientes. Troque ou remova o termo de uso desses ambientes antes.']"
     assert_equal [ "Termo do laboratório" ], listed_usage_term_titles
   end
 

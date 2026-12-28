@@ -1,6 +1,10 @@
-<% provide :title, t(".title") %>
-<% provide :head_title, t(".title") %>
-<% provide :head_subtitle, t(".subtitle") %>
+<% provide :title, t(".#{space_kind}.title") %>
+<% provide :head_title, t(".#{space_kind}.title") %>
+<% provide :head_subtitle, t(".#{space_kind}.subtitle") %>
 
-<%= render "form", campus: @campus, space: @space, buildings: @buildings, departments: @departments,
-                   usage_terms: @usage_terms, cancel_path: admin_campus_space_path(@campus, @space) %>
+<% if @space.subspace? %>
+  <%= render "subspace_form", campus: @campus, space: @space, cancel_path: admin_campus_space_path(@campus, @space) %>
+<% else %>
+  <%= render "form", campus: @campus, space: @space, buildings: @buildings, usage_terms: @usage_terms,
+                     cancel_path: admin_campus_space_path(@campus, @space) %>
+<% end %>

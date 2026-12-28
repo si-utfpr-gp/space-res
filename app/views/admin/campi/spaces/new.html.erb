@@ -2,5 +2,5 @@
 <% provide :head_title, t(".title") %>
 <% provide :head_subtitle, t(".subtitle") %>
 
-<%= render "form", campus: @campus, space: @space, buildings: @buildings, departments: @departments,
-                   usage_terms: @usage_terms, cancel_path: admin_campus_spaces_path(@campus) %>
+<%= render "form", campus: @campus, space: @space, buildings: @buildings, usage_terms: @usage_terms,
+                   cancel_path: admin_campus_spaces_path(@campus) %>

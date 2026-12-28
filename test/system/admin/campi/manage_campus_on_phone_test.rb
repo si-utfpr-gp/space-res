@@ -19,7 +19,7 @@ class ManageCampusOnPhoneTest < ApplicationSystemTestCase
     visit admin_root_path
 
     within("article", text: "Campo Mourão") do
-      assert_text "1 espaço indisponível"
+      assert_text "1 ambiente indisponível"
       assert_operator find_link("Gerenciar Campus Avançado de Campo Mourão do Paraná").rect.height, :>=, MIN_TOUCH_TARGET
     end
     assert_no_horizontal_scroll

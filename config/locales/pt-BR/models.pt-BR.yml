@@ -4,7 +4,16 @@ pt-BR:
       space_filters:
         name: Nome
         building: Bloco
+        category: Categoria
         status: Situação
+      subspaces:
+        name: Nome
+        quantity: Quantidade
+        description: Descrição
+        min_advance_hours: Antecedência mínima (horas)
+        requires_supervision: Exige supervisão
+        requires_technical_preparation: Depende de preparação ou acompanhamento técnico
+        requires_accompaniment: Exige acompanhamento de discente
       space:
         space_id: Espaço
       schedule:
@@ -27,8 +36,8 @@ pt-BR:
         one: Departamento
         other: Departamentos
       space:
-        one: Espaço
-        other: Espaços
+        one: Ambiente
+        other: Ambientes
       usage_term:
         one: Termo de uso
         other: Termos de uso
@@ -43,18 +52,18 @@ pt-BR:
         <<: *defaults
         campus: Campus
         campus_id: Campus
-        spaces: Espaços
+        spaces: Ambientes
       campus:
         <<: *defaults
         buildings: Blocos
-        spaces: Espaços
+        spaces: Ambientes
         departments: Departamentos
       department:
         <<: *defaults
         campus: Campus
         campus_id: Campus
         users: Usuários
-        spaces: Espaços
+        spaces: Ambientes
       space:
         <<: *defaults
         campus: Campus
@@ -66,6 +75,12 @@ pt-BR:
         usage_term: Termo de uso
         usage_term_id: Termo de uso
         description: Descrição
+        category: Categoria
+        parent: Ambiente
+        min_advance_hours: Antecedência mínima (horas)
+        requires_supervision: Exige supervisão
+        requires_technical_preparation: Depende de preparação ou acompanhamento técnico
+        requires_accompaniment: Exige acompanhamento de discente
         requires_approval: A reserva precisa de aprovação
         status: Situação
         unavailability_reason: Motivo
@@ -73,7 +88,7 @@ pt-BR:
         <<: *defaults
         title: Título
         content: Texto
-        spaces: Espaços
+        spaces: Ambientes
       user:
         <<: *defaults
         role: Perfil

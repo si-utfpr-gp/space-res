@@ -44,20 +44,20 @@ module Db
       <div>O responsável responde pelos danos causados ao espaço e aos equipamentos durante a reserva. Problemas encontrados no início do uso devem ser informados ao Setor de Gestão de Espaços Acadêmicos antes de começar a atividade.</div>
     HTML
 
-    # building, department and usage_term hold names; a missing key means the space has none.
+    # building holds a name; subspaces, the name and how many of them. They all use the same usage term.
     SPACES = [
-      { building: "Bloco B", name: "Sala B101", description: "Sala de aula com 40 carteiras e projetor, no térreo." },
-      { building: "Bloco B", name: "Sala B102", description: "Sala de aula com 35 carteiras, no térreo.",
+      { building: "Bloco B", category: :classroom, name: "Sala B101", description: "Sala de aula com 40 carteiras e projetor, no térreo." },
+      { building: "Bloco B", category: :classroom, name: "Sala B102", description: "Sala de aula com 35 carteiras, no térreo.",
         status: :unavailable, unavailability_reason: "Sala em reforma" },
-      { building: "Bloco B", name: "Sala B103", description: "Sala unificada com a Sala B101.", status: :deactivated },
-      { building: "Bloco C", name: "Laboratório de Informática C3", requires_approval: true,
-        department: "Coordenadoria de Tecnologia da Informação", usage_term: USAGE_TERM_TITLE,
+      { building: "Bloco B", category: :classroom, name: "Sala B103", description: "Sala unificada com a Sala B101.", status: :deactivated },
+      { building: "Bloco C", category: :laboratory, name: "Laboratório de Informática C3", min_advance_hours: 24,
+        requires_supervision: true, requires_accompaniment: true, subspaces: [ "Estação", 20 ],
         description: "Laboratório com 20 computadores e projetor, no 1º andar." },
-      { building: "Bloco R", name: "Auditório", requires_approval: true,
+      { building: "Bloco R", category: :auditorium, name: "Auditório", min_advance_hours: 48, requires_technical_preparation: true,
         description: "Auditório com 120 lugares, palco e sistema de som." },
-      { name: "Quadra poliesportiva", requires_approval: true, department: "Departamento de Educação",
+      { building: "Área externa", category: :sports_court, name: "Quadra poliesportiva",
         description: "Quadra coberta, ao lado do estacionamento." },
-      { name: "Planetário", description: "Cúpula com 30 lugares, na entrada do campus." }
+      { building: "Área externa", category: :auditorium, name: "Planetário", description: "Cúpula com 30 lugares, na entrada do campus." }
     ].freeze
 
     def call
@@ -76,6 +76,8 @@ module Db
       def reset_records
         # Audit records refuse destroy, and they point to their authors.
         AuditLog.delete_all
+        # Subspaces before their spaces.
+        Space.where.not(parent_id: nil).destroy_all
         # Spaces first, users before departments and campi last: records in use cannot be destroyed.
         [ Space, Building, User, Department, Campus, UsageTerm ].each(&:destroy_all)
       end
@@ -104,7 +106,7 @@ module Db
       def setup_buildings
         campus = Campus.find_by!(name: "Guarapuava")
 
-        [ "Bloco B", "Bloco C", "Bloco R" ].each do |name|
+        [ "Bloco B", "Bloco C", "Bloco R", "Área externa" ].each do |name|
           campus.buildings.find_or_create_by!(name: name)
         end
       end
@@ -122,14 +124,19 @@ module Db
       def setup_spaces
         campus = Campus.find_by!(name: "Guarapuava")
 
-        SPACES.each do |space|
-          campus.spaces.create!(
-            space.except(:building, :department, :usage_term).merge(
-              building: space[:building] && campus.buildings.find_by!(name: space[:building]),
-              department: space[:department] && campus.departments.find_by!(name: space[:department]),
-              usage_term: space[:usage_term] && UsageTerm.find_by!(title: space[:usage_term])
-            )
-          )
+        SPACES.each do |attributes|
+          space = campus.spaces.new(attributes.except(:building, :subspaces))
+          space.building = campus.buildings.find_by!(name: attributes[:building])
+          space.usage_term = UsageTerm.find_by!(title: USAGE_TERM_TITLE)
+          space.save!(context: :registration)
+          setup_subspaces(space, *attributes[:subspaces]) if attributes[:subspaces]
+        end
+      end
+
+      def setup_subspaces(space, name, quantity)
+        space.next_subspace_names(name, quantity).each do |subspace_name|
+          space.subspaces.create!(name: subspace_name, campus: space.campus, description: "Mesa com computador.",
+                                  **space.slice(*Space::RESERVATION_RULES).symbolize_keys)
         end
       end
   end

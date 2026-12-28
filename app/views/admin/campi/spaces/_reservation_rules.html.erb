@@ -1,0 +1,11 @@
+<%# locals: (f:) %>
+<fieldset class="mt-2 border-t border-gray-200 pt-4">
+  <legend class="float-left mb-4 w-full text-lg font-semibold text-ink"><%= t("admin.campi.spaces.reservation_rules.title") %></legend>
+  <div class="clear-both">
+    <%= f.input :min_advance_hours, type: :number, min: 0, max: Space::MAX_ADVANCE_HOURS, step: 1, class: "max-w-40",
+                                    hint: t("admin.campi.spaces.reservation_rules.min_advance_hours.hint") %>
+    <% (Space::RESERVATION_RULES - %w[ min_advance_hours ]).each do |rule| %>
+      <%= f.checkbox rule.to_sym, hint: t("admin.campi.spaces.reservation_rules.#{rule}.hint") %>
+    <% end %>
+  </div>
+</fieldset>

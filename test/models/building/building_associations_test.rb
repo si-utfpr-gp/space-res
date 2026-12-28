@@ -11,7 +11,7 @@ class BuildingAssociationsTest < ActiveSupport::TestCase
 
     assert_not building.destroy
     assert Building.exists?(building.id)
-    assert_equal [ "Não é possível excluir o bloco porque ele tem espaços cadastrados. Mova os espaços para outro bloco ou exclua-os antes." ],
+    assert_equal [ "Não é possível excluir o bloco porque ele tem ambientes cadastrados. Mova os ambientes para outro bloco ou exclua-os antes." ],
                  building.errors.full_messages
   end
 

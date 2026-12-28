@@ -27,12 +27,12 @@ class Users::MainMenuTest < ActionDispatch::IntegrationTest
     campus = create(:campus, name: "Guarapuava")
     sign_in create(:user, :admin)
 
-    { users_root_path => "Dashboard", admin_campus_path(campus) => "Visão geral", admin_campus_spaces_path(campus) => "Espaços",
+    { users_root_path => "Dashboard", admin_campus_path(campus) => "Visão geral", admin_campus_spaces_path(campus) => "Ambientes",
       admin_campus_buildings_path(campus) => "Blocos", new_admin_campus_department_path(campus) => "Departamentos",
       admin_users_path => "Usuários", admin_usage_terms_path => "Termos de uso" }.each do |path, current|
       get path
 
-      assert_equal [ "Dashboard", "Minhas reservas", "Solicitações recebidas", "Visão geral", "Espaços", "Blocos",
+      assert_equal [ "Dashboard", "Minhas reservas", "Solicitações recebidas", "Visão geral", "Ambientes", "Blocos",
                      "Departamentos", "Usuários", "Termos de uso" ], menu_names, path
       assert_select "aside nav h2", text: "Administração"
       assert_select "aside nav a.active[aria-current='page']", { count: 1, text: current }, path
@@ -68,7 +68,7 @@ class Users::MainMenuTest < ActionDispatch::IntegrationTest
 
     get admin_campus_path(pato_branco)
 
-    assert_select "aside nav a[href='#{admin_campus_spaces_path(pato_branco)}']", text: "Espaços"
+    assert_select "aside nav a[href='#{admin_campus_spaces_path(pato_branco)}']", text: "Ambientes"
     assert_select "aside nav a", count: 9
   end
 

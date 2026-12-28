@@ -1,15 +1,15 @@
 require "application_system_test_case"
 
 class ManageSpacesOnPhoneTest < ApplicationSystemTestCase
-  LONG_NAME = "Laboratório de Informática e Desenvolvimento de Software para Dispositivos Móveis".freeze
-  LONG_DEPARTMENT = "Núcleo de Acompanhamento Psicopedagógico e Assistência Estudantil".freeze
+  LONG_NAME = "Laboratório de Desenvolvimento de Software Livre 1".freeze
+  LONG_TERM = "Termo de uso e responsabilidade dos laboratórios de informática e desenvolvimento".freeze
   MIN_TOUCH_TARGET = 44
 
   setup do
     sign_in_as create(:user, :admin)
     @campus = create(:campus, name: "Guarapuava")
     @building = create(:building, campus: @campus, name: "Bloco B")
-    @department = create(:department, campus: @campus, name: LONG_DEPARTMENT)
+    @usage_term = create(:usage_term, title: LONG_TERM)
     page.current_window.resize_to(320, 640)
   end
 
@@ -18,16 +18,16 @@ class ManageSpacesOnPhoneTest < ApplicationSystemTestCase
   end
 
   # 320 CSS px is the width WCAG 1.4.10 (Reflow) requires to work without horizontal scrolling.
-  test "fits a long name in the list on a 320px wide screen, with the building, department and approval" do
-    create(:space, :requiring_approval, :unavailable, campus: @campus, building: @building, department: @department, name: LONG_NAME)
+  test "fits a long name in the list on a 320px wide screen, with the building, category and subspaces" do
+    create(:space, :unavailable, category: :laboratory, campus: @campus, building: @building, name: LONG_NAME)
     visit admin_campus_spaces_path(@campus)
 
     within("tbody tr", text: LONG_NAME) do
       assert_text "Bloco B"
-      assert_text LONG_DEPARTMENT
-      assert_text "Precisa de aprovação"
+      assert_text "Laboratório"
+      assert_text "Sem subambientes"
       assert_text "Indisponível"
-      [ find_link("Ver"), find_link("Editar"), find_button("Excluir") ].each do |action|
+      [ find_link("Ver"), find_link("Editar") ].each do |action|
         assert_operator action.rect.width, :>=, MIN_TOUCH_TARGET
         assert_operator action.rect.height, :>=, MIN_TOUCH_TARGET
       end
@@ -48,12 +48,12 @@ class ManageSpacesOnPhoneTest < ApplicationSystemTestCase
   end
 
   test "fits the space page on a 320px wide screen" do
-    space = create(:space, :requiring_approval, campus: @campus, building: @building, department: @department, name: LONG_NAME,
+    space = create(:space, campus: @campus, building: @building, usage_term: @usage_term, name: LONG_NAME,
                    description: "Reservas pelo endereço https://www.utfpr.edu.br/campus/guarapuava/laboratorios/informatica/reservas")
     visit admin_campus_space_path(@campus, space)
 
     assert_selector "h1", text: LONG_NAME
-    assert_text LONG_DEPARTMENT
+    assert_text LONG_TERM
     [ find_link("Editar"), find_button("Desativar"), find_button("Excluir") ].each do |action|
       assert_operator action.rect.height, :>=, MIN_TOUCH_TARGET
     end
@@ -69,7 +69,7 @@ class ManageSpacesOnPhoneTest < ApplicationSystemTestCase
     assert_no_horizontal_scroll
     click_on "Salvar"
 
-    assert_flash_message "Espaço marcado como indisponível."
+    assert_flash_message "Ambiente marcado como indisponível."
     [ find_link("Alterar motivo"), find_button("Tornar disponível"), find_button("Desativar") ].each do |action|
       assert_operator action.rect.height, :>=, MIN_TOUCH_TARGET
     end
@@ -78,18 +78,39 @@ class ManageSpacesOnPhoneTest < ApplicationSystemTestCase
 
   test "admin registers a space on a phone, with a comfortable checkbox" do
     visit admin_campus_spaces_path(@campus)
-    click_on "Novo espaço"
+    click_on "Novo ambiente"
     select "Bloco B", from: "Bloco"
+    select "Sala de aula", from: "Categoria"
     fill_in "Nome", with: "Sala 1"
     fill_in "Descrição", with: "Sala de aula com 40 carteiras."
-    select LONG_DEPARTMENT, from: "Departamento responsável"
-    assert_operator find("label", text: "A reserva precisa de aprovação").rect.height, :>=, MIN_TOUCH_TARGET
-    find("label", text: "A reserva precisa de aprovação").click
+    select LONG_TERM, from: "Termo de uso"
+    label = find("label", text: "Depende de preparação ou acompanhamento técnico")
+    assert_operator label.rect.height, :>=, MIN_TOUCH_TARGET
+    label.click
     assert_no_horizontal_scroll
     click_on "Salvar"
 
-    assert_flash_message "Espaço cadastrado com sucesso."
-    within("tbody tr", text: "Sala 1") { assert_text "Precisa de aprovação" }
+    assert_flash_message "Ambiente cadastrado com sucesso."
+    assert_text "Precisa de preparação ou acompanhamento técnico"
+    assert_no_horizontal_scroll
+  end
+
+  test "admin adds subspaces on a phone" do
+    space = create(:space, :complete, campus: @campus, name: LONG_NAME)
+    visit admin_campus_space_path(@campus, space)
+
+    click_on "Adicionar subambientes"
+    within "dialog" do
+      fill_in "Nome", with: "Estação"
+      fill_in "Quantidade", with: "3"
+      fill_in "Descrição", with: "Mesa com computador."
+      assert_operator find_button("Adicionar").rect.height, :>=, MIN_TOUCH_TARGET
+    end
+    assert page.evaluate_script("(dialog => dialog.scrollWidth <= dialog.clientWidth)(document.querySelector('dialog'))")
+    within("dialog") { click_on "Adicionar" }
+
+    assert_flash_message "3 subambientes cadastrados com sucesso."
+    assert_selector "#subspaces li", count: 3
     assert_no_horizontal_scroll
   end
 
@@ -98,7 +119,7 @@ class ManageSpacesOnPhoneTest < ApplicationSystemTestCase
 
     click_on "Expandir menu"
     within("nav[aria-label='Menu principal']") do
-      assert_selector "a[aria-current='page']", text: "Espaços"
+      assert_selector "a[aria-current='page']", text: "Ambientes"
       click_on "Blocos"
     end
 

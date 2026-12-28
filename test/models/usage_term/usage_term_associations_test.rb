@@ -12,7 +12,7 @@ class UsageTermAssociationsTest < ActiveSupport::TestCase
     assert_not usage_term.destroy
     assert UsageTerm.exists?(usage_term.id)
     assert usage_term.reload.content.present?
-    assert_equal [ "Não é possível excluir o termo porque ele é usado por espaços. Troque ou remova o termo de uso desses espaços antes." ],
+    assert_equal [ "Não é possível excluir o termo porque ele é usado por ambientes. Troque ou remova o termo de uso desses ambientes antes." ],
                  usage_term.errors.full_messages
   end
 

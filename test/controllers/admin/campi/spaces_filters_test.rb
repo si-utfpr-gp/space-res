@@ -15,7 +15,7 @@ class Admin::Campi::SpacesFiltersTest < ActionDispatch::IntegrationTest
   test "shows the filters above the spaces" do
     get admin_campus_spaces_path(@campus)
 
-    assert_select "form[role='search'][aria-label='Filtrar espaços'][method='get'][action='#{admin_campus_spaces_path(@campus)}']" \
+    assert_select "form[role='search'][aria-label='Filtrar ambientes'][method='get'][action='#{admin_campus_spaces_path(@campus)}']" \
                   "[data-turbo-frame='spaces_results'][data-turbo-action='advance']" do
       assert_select "label", text: "Nome"
       assert_select "input[type='search'][name='filters[name]'][placeholder='Buscar pelo nome']"
@@ -28,7 +28,7 @@ class Admin::Campi::SpacesFiltersTest < ActionDispatch::IntegrationTest
       assert_select "button[type='submit']", text: "Filtrar"
       assert_select "[aria-live='polite']"
     end
-    assert_select "turbo-frame#spaces_results[target='_top'] #spaces_count", text: "4 espaços"
+    assert_select "turbo-frame#spaces_results[target='_top'] #spaces_count", text: "4 ambientes"
     assert_select "a", text: "Limpar filtros", count: 0
     assert_no_match(/translation missing/i, response.body)
   end
@@ -37,7 +37,7 @@ class Admin::Campi::SpacesFiltersTest < ActionDispatch::IntegrationTest
     get admin_campus_spaces_path(@campus, filters: { name: "LABORATORIO" })
 
     assert_equal [ "Laboratório de Física", "Laboratório de Informática C3" ], listed_space_names
-    assert_select "#spaces_count", text: "2 espaços"
+    assert_select "#spaces_count", text: "2 ambientes"
     assert_select "input[name='filters[name]'][value='LABORATORIO']"
   end
 
@@ -52,7 +52,7 @@ class Admin::Campi::SpacesFiltersTest < ActionDispatch::IntegrationTest
     get admin_campus_spaces_path(@campus, filters: { building: "none" })
 
     assert_equal [ "Planetário" ], listed_space_names
-    assert_select "#spaces_count", text: "1 espaço"
+    assert_select "#spaces_count", text: "1 ambiente"
   end
 
   test "filters by status" do
@@ -73,8 +73,8 @@ class Admin::Campi::SpacesFiltersTest < ActionDispatch::IntegrationTest
     get admin_campus_spaces_path(@campus, filters: { name: "auditório" })
 
     assert_select "table", count: 0
-    assert_select "#spaces_count", text: "0 espaços"
-    assert_select "p", text: "Nenhum espaço encontrado com estes filtros."
+    assert_select "#spaces_count", text: "0 ambientes"
+    assert_select "p", text: "Nenhum ambiente encontrado com estes filtros."
     assert_select "a[href='#{admin_campus_spaces_path(@campus)}']", text: "Limpar filtros"
   end
 
@@ -101,7 +101,7 @@ class Admin::Campi::SpacesFiltersTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#spaces_results" do
-      assert_select "#spaces_count[data-filter-summary]", text: "1 espaço"
+      assert_select "#spaces_count[data-filter-summary]", text: "1 ambiente"
       assert_select "tbody tr", count: 1, text: /Planetário/
     end
   end
@@ -112,7 +112,7 @@ class Admin::Campi::SpacesFiltersTest < ActionDispatch::IntegrationTest
     get admin_campus_spaces_path(empty_campus)
 
     assert_select "form[role='search']", count: 0
-    assert_select "turbo-frame#spaces_results [data-filter-summary] p", text: "Nenhum espaço cadastrado."
+    assert_select "turbo-frame#spaces_results [data-filter-summary] p", text: "Nenhum ambiente cadastrado."
   end
 
   # The listing was open with the filters when the last space was deleted in another tab.
@@ -123,7 +123,7 @@ class Admin::Campi::SpacesFiltersTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "turbo-frame#spaces_results" do
-      assert_select "[data-filter-summary] p", text: "Nenhum espaço cadastrado."
+      assert_select "[data-filter-summary] p", text: "Nenhum ambiente cadastrado."
       assert_select "#spaces_count", count: 0
       assert_select "table", count: 0
     end

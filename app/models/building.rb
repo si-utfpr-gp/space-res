@@ -1,4 +1,6 @@
 class Building < ApplicationRecord
+  include AuditedSave
+
   belongs_to :campus
   has_many :spaces, dependent: :restrict_with_error
 
@@ -37,15 +39,6 @@ class Building < ApplicationRecord
 
   # Each change below is saved together with its audit records. Asking for the status the building
   # already has succeeds and records nothing.
-
-  def save_audited(author:)
-    action = new_record? ? "building_created" : "building_updated"
-
-    transaction do
-      save.tap { |saved| AuditLog.record!(action, self, author: author) if saved && saved_changes? }
-    end
-  end
-
   def deactivate(author:)
     with_lock do
       next true if inactive?

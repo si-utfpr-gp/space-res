@@ -5,10 +5,12 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
   include BreadcrumbAssertions
 
   setup do
-    sign_in create(:user, :admin)
+    @admin = create(:user, :admin)
+    sign_in @admin
     @guarapuava = create(:campus, name: "Guarapuava")
     @pato_branco = create(:campus, name: "Pato Branco")
     @bloco_b = create(:building, campus: @guarapuava, name: "Bloco B")
+    @usage_term = create(:usage_term, title: "Termo do laboratório")
   end
 
   # Listing
@@ -26,29 +28,23 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal [ [ "Sala 1", "Bloco B" ], [ "Sala 2", "Bloco B" ], [ "Sala 1", "Bloco C" ], [ "Planetário", "Sem bloco" ] ],
                  listed_spaces
-    assert_select "a[href='#{new_admin_campus_space_path(@guarapuava)}']", text: "Novo espaço"
+    assert_select "a[href='#{new_admin_campus_space_path(@guarapuava)}']", text: "Novo ambiente"
     assert_no_match(/translation missing/i, response.body)
   end
 
-  test "shows the building, the department and the approval of each space" do
-    department = create(:department, campus: @guarapuava, name: "Biblioteca")
-    lab = create(:space, :requiring_approval, campus: @guarapuava, building: @bloco_b, department: department, name: "Laboratório")
+  test "shows the building, the category and the number of subspaces of each space, without listing the subspaces" do
+    lab = create(:space, campus: @guarapuava, building: @bloco_b, category: :laboratory, name: "Laboratório")
+    2.times { create(:space, parent: lab, campus: @guarapuava) }
     quadra = create(:space, campus: @guarapuava, name: "Quadra")
 
     get admin_campus_spaces_path(@guarapuava)
 
-    assert_select "##{dom_id(lab)}" do
-      assert_select "td:nth-child(2)", text: "Bloco B"
-      assert_select "td:nth-child(3)", text: "Biblioteca"
-      assert_select "td:nth-child(4)", text: "Precisa de aprovação"
-      assert_select "td:first-child li", text: "Bloco B"
-      assert_select "td:first-child li", text: "Biblioteca"
-      assert_select "td:first-child li", text: "Precisa de aprovação"
-    end
-    assert_select "##{dom_id(quadra)}" do
-      assert_select "td:nth-child(2)", text: "Sem bloco"
-      assert_select "td:nth-child(3)", text: "Sem departamento"
-      assert_select "td:nth-child(4)", text: "Não precisa de aprovação"
+    assert_equal [ [ "Laboratório", "Bloco B" ], [ "Quadra", "Sem bloco" ] ], listed_spaces
+    { lab => [ "Bloco B", "Laboratório", "2 subambientes" ], quadra => [ "Sem bloco", "Sem categoria", "Sem subambientes" ] }.each do |space, texts|
+      assert_select "##{dom_id(space)}" do
+        texts.each.with_index(2) { |text, column| assert_select "td:nth-child(#{column})", text: text }
+        texts.each { |text| assert_select "td:first-child li", text: text }
+      end
     end
   end
 
@@ -64,7 +60,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(available)} td:first-child span", count: 0
   end
 
-  test "links each space to its page, its edit form and its deletion" do
+  test "links each space to its page and its edit form" do
     space = create(:space, campus: @guarapuava, name: "Sala 1")
 
     get admin_campus_spaces_path(@guarapuava)
@@ -73,20 +69,16 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
       assert_select "td:first-child a[href='#{admin_campus_space_path(@guarapuava, space)}']", text: "Sala 1"
       assert_select "a[href='#{admin_campus_space_path(@guarapuava, space)}']", text: "Ver"
       assert_select "a[href='#{edit_admin_campus_space_path(@guarapuava, space)}']", text: "Editar"
-      assert_select "form[action='#{admin_campus_space_path(@guarapuava, space)}'][data-turbo-confirm^='Excluir o espaço Sala 1?']" do
-        assert_select "input[name='_method'][value='delete']"
-        assert_select "button", text: "Excluir"
-      end
     end
   end
 
   test "shows the list title, subtitle and breadcrumbs" do
     get admin_campus_spaces_path(@guarapuava)
 
-    assert_select "main h1", count: 1, text: "Espaços"
+    assert_select "main h1", count: 1, text: "Ambientes"
     assert_select "header p",
-                  text: "Gerencie as salas, os laboratórios e os outros espaços que podem ser reservados."
-    assert_breadcrumbs(campus_breadcrumbs, current: "Espaços")
+                  text: "Gerencie as salas, os laboratórios e os outros ambientes que podem ser reservados."
+    assert_breadcrumbs(campus_breadcrumbs, current: "Ambientes")
   end
 
   test "names the building column Bloco and has no campus column" do
@@ -106,7 +98,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
       new_admin_campus_space_path(@guarapuava), edit_admin_campus_space_path(@guarapuava, space) ].each do |path|
       get path
 
-      assert_select "aside nav[aria-label='Menu principal'] a.active[aria-current='page']", { text: /Espaços/ }, path
+      assert_select "aside nav[aria-label='Menu principal'] a.active[aria-current='page']", { text: /Ambientes/ }, path
     end
   end
 
@@ -114,9 +106,9 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_spaces_path(@guarapuava)
 
     assert_response :success
-    assert_select "p", text: "Nenhum espaço cadastrado."
+    assert_select "p", text: "Nenhum ambiente cadastrado."
     assert_select "table", count: 0
-    assert_select "a[href='#{new_admin_campus_space_path(@guarapuava)}']", text: "Novo espaço"
+    assert_select "a[href='#{new_admin_campus_space_path(@guarapuava)}']", text: "Novo ambiente"
   end
 
   test "shows the empty message when only other campi have spaces" do
@@ -124,15 +116,15 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
 
     get admin_campus_spaces_path(@guarapuava)
 
-    assert_select "p", text: "Nenhum espaço cadastrado."
+    assert_select "p", text: "Nenhum ambiente cadastrado."
     assert_select "table", count: 0
   end
 
   test "does not run one query per space to list them" do
-    create(:space, :with_building, campus: @guarapuava, department: create(:department, campus: @guarapuava))
+    create(:space, :with_building, campus: @guarapuava, subspaces: [ build(:space, campus: @guarapuava, name: "Estação 1") ])
     get admin_campus_spaces_path(@guarapuava)
     queries_for_one = count_queries { get admin_campus_spaces_path(@guarapuava) }
-    3.times { create(:space, :with_building, campus: @guarapuava, department: create(:department, campus: @guarapuava)) }
+    3.times { create(:space, :with_building, campus: @guarapuava, subspaces: [ build(:space, campus: @guarapuava, name: "Estação 1") ]) }
 
     assert_equal queries_for_one, count_queries { get admin_campus_spaces_path(@guarapuava) }
   end
@@ -140,58 +132,68 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
   # Space page
 
   test "shows a space with all its data, breadcrumbs and actions" do
-    department = create(:department, campus: @guarapuava, name: "Biblioteca")
-    usage_term = create(:usage_term, title: "Termo do laboratório")
-    space = create(:space, :requiring_approval, campus: @guarapuava, building: @bloco_b, department: department,
-                   usage_term: usage_term, name: "Laboratório B3", description: "20 computadores.\n1º andar.")
+    space = create(:space, campus: @guarapuava, building: @bloco_b, category: :laboratory, usage_term: @usage_term, min_advance_hours: 24,
+                   requires_supervision: true, name: "Laboratório B3", description: "20 computadores.\n1º andar.")
 
     get admin_campus_space_path(@guarapuava, space)
 
     assert_response :success
     assert_select "main h1", count: 1, text: "Laboratório B3"
-    assert_select "header p", text: "Dados do espaço e de como ele é reservado."
+    assert_select "header p", text: "Dados do ambiente e de como ele é reservado."
     assert_breadcrumbs(spaces_breadcrumbs, current: "Laboratório B3")
-    assert_select "#space_details" do
-      assert_select "#space_status", text: /Disponível/
-      assert_select "dd", text: "Bloco B"
-      assert_select "dd", text: "Biblioteca"
-      assert_select "#space_approval", text: "Sim. As reservas são liberadas pelos usuários do departamento Biblioteca."
-      assert_select "#space_usage_term a[href='#{admin_usage_term_path(usage_term)}']", text: "Termo do laboratório"
-    end
+    assert_details space_building: "Bloco B", space_category: "Laboratório", space_min_advance_hours: "24 horas",
+                   space_requires_supervision: "Exigida fora do horário institucional",
+                   space_requires_technical_preparation: "Não precisa", space_requires_accompaniment: "Não exigido"
+    assert_select "#space_status", text: /Disponível/
+    assert_select "#space_usage_term a[href='#{admin_usage_term_path(@usage_term)}']", text: "Termo do laboratório"
     assert_equal "20 computadores.\n1º andar.", css_select("#space_description").first.text
     assert_select "#space_description.whitespace-pre-line"
     assert_select "a[href='#{edit_admin_campus_space_path(@guarapuava, space)}']", text: "Editar"
-    assert_select "form[action='#{admin_campus_space_path(@guarapuava, space)}'][data-turbo-confirm^='Excluir o espaço Laboratório B3?']" do
+    assert_select "form[action='#{admin_campus_space_path(@guarapuava, space)}'][data-turbo-confirm^='Excluir o ambiente Laboratório B3?']" do
       assert_select "button", text: "Excluir"
     end
     assert_no_match(/translation missing/i, response.body)
   end
 
-  test "tells that only administrators release the reservations of a space without department" do
-    space = create(:space, :requiring_approval, campus: @guarapuava, name: "Auditório")
+  test "shows the subspaces of a space in number order, each linked to its page, and offers to add more" do
+    space = create(:space, campus: @guarapuava, name: "Laboratório")
+    [ "Estação 10", "Estação 2", "Bancada" ].each { |name| create(:space, parent: space, campus: @guarapuava, name: name) }
 
     get admin_campus_space_path(@guarapuava, space)
 
-    assert_select "#space_approval",
-                  text: "Sim. Como o espaço não tem departamento responsável, só os administradores liberam as reservas."
+    assert_select "#subspaces_count", text: "3 subambientes, que podem ser reservados separadamente."
+    assert_equal [ "Bancada", "Estação 2", "Estação 10" ], css_select("#subspaces li a").map { |link| link.text.strip }
+    assert_select "#subspaces li a[href='#{admin_campus_space_path(@guarapuava, space.subspaces.first)}']"
+    assert_select "#subspaces a[href='#{new_admin_campus_space_subspace_path(@guarapuava, space)}'][data-turbo-frame='modal']",
+                  text: "Adicionar subambientes"
   end
 
-  test "tells that the reservations of a space without approval are confirmed without release" do
-    space = create(:space, campus: @guarapuava, name: "Sala 1")
+  test "asks to reactivate a deactivated space before adding subspaces" do
+    get admin_campus_space_path(@guarapuava, create(:space, :deactivated, campus: @guarapuava))
 
-    get admin_campus_space_path(@guarapuava, space)
-
-    assert_select "#space_approval", text: "Não. As reservas são confirmadas sem liberação."
+    assert_select "#subspaces", text: /Reative o ambiente para adicionar subambientes./
+    assert_select "#subspaces a", count: 0
   end
 
-  test "shows the placeholders of a space without building, department and usage term" do
-    space = create(:space, campus: @guarapuava, name: "Quadra")
+  test "shows a subspace with its own rules and the data of its space" do
+    space = create(:space, campus: @guarapuava, building: @bloco_b, category: :laboratory, usage_term: @usage_term, name: "Laboratório")
+    station = create(:space, parent: space, campus: @guarapuava, name: "Estação 1", requires_accompaniment: true)
 
-    get admin_campus_space_path(@guarapuava, space)
+    get admin_campus_space_path(@guarapuava, station)
 
-    assert_select "#space_details dd", text: "Sem bloco"
-    assert_select "#space_details dd", text: "Sem departamento"
-    assert_select "#space_usage_term", text: "Sem termo de uso"
+    assert_select "header p", text: "Subambiente do Laboratório, com regras de reserva próprias."
+    assert_breadcrumbs(spaces_breadcrumbs.merge("Laboratório" => admin_campus_space_path(@guarapuava, space)), current: "Estação 1")
+    assert_details space_parent: "Laboratório", space_building: "Bloco B", space_category: "Laboratório",
+                   space_min_advance_hours: "Sem antecedência mínima", space_requires_accompaniment: "Exigido"
+    assert_select "#space_usage_term a", text: "Termo do laboratório"
+    assert_select "#subspaces", count: 0
+    assert_no_match(/translation missing/i, response.body)
+  end
+
+  test "shows the placeholders of a space registered before the current rules" do
+    get admin_campus_space_path(@guarapuava, create(:space, campus: @guarapuava, name: "Quadra"))
+
+    assert_details space_building: "Sem bloco", space_category: "Sem categoria", space_usage_term: "Sem termo de uso"
   end
 
   test "shows HTML typed in the name and in the description as text" do
@@ -233,53 +235,30 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
 
   # Registration
 
-  test "shows the new space form with the campus line and the fields in the order of the task" do
+  test "shows the new space form with the active buildings of the campus and the fields in the order of the task" do
     create(:building, campus: @guarapuava, name: "Bloco A")
+    create(:building, campus: @guarapuava, name: "Bloco I", status: :inactive)
     create(:building, campus: @pato_branco, name: "Bloco V")
-    department = create(:department, campus: @guarapuava, name: "Biblioteca")
-    create(:department, campus: @guarapuava, name: "Assessoria de Comunicação")
-    create(:department, campus: @pato_branco, name: "Arquivo")
-    usage_term = create(:usage_term, title: "Termo do laboratório")
 
     get new_admin_campus_space_path(@guarapuava)
 
     assert_response :success
-    assert_select "main h1", count: 1, text: "Novo espaço"
-    assert_select "header p", text: "Preencha as informações do novo espaço."
+    assert_select "main h1", count: 1, text: "Novo ambiente"
+    assert_select "header p", text: "Depois de salvar, você pode dividir o ambiente em subambientes."
     assert_breadcrumbs(spaces_breadcrumbs, current: "Novo")
     assert_select "form[action='#{admin_campus_spaces_path(@guarapuava)}']" do
-      assert_equal %w[ space[building_id] space[name] space[description] space[department_id]
-                       space[requires_approval] space[usage_term_id] ],
-                   css_select("select, input[type='text'], textarea, input[type='checkbox']").map { |field| field["name"] }
-      assert_select "select[name='space[campus_id]']", count: 0
-      assert_select "input[name='space[campus_id]']", count: 0
-      assert_select "select[name='space[building_id]']" do
-        assert_equal [ "Sem bloco", "Bloco A", "Bloco B" ], css_select("select[name='space[building_id]'] > option").map { |option| option.text.strip }
-        assert_select "option:nth-child(1)[value='']", text: "Sem bloco"
-        assert_select "optgroup", count: 0
-        assert_select "option[data-filter-key]", count: 0
-        assert_select "option", text: "Bloco V", count: 0
-      end
-      assert_select "p", text: 'Escolha "Sem bloco" para espaços fora de blocos, como a quadra e o planetário.'
+      assert_equal %w[ space[building_id] space[category] space[name] space[description] space[usage_term_id] space[min_advance_hours]
+                       space[requires_supervision] space[requires_technical_preparation] space[requires_accompaniment] ],
+                   css_select("select, input[type='text'], input[type='number'], textarea, input[type='checkbox']").map { |field| field["name"] }
+      assert_equal [ "Selecione o bloco", "Bloco A", "Bloco B" ], options_of("space[building_id]")
+      assert_equal [ "Selecione a categoria", "Sala de aula", "Laboratório", "Auditório", "Sala de reunião", "Quadra esportiva" ],
+                   options_of("space[category]")
+      assert_equal [ "Selecione o termo", "Termo do laboratório" ], options_of("space[usage_term_id]")
       assert_select "input[name='space[name]'][placeholder='Ex.: Laboratório de Informática B3']"
-      assert_select "textarea[name='space[description]']"
-      assert_select "select[name='space[department_id]']" do
-        assert_equal [ "Sem departamento", "Assessoria de Comunicação", "Biblioteca" ],
-                     css_select("select[name='space[department_id]'] > option").map { |option| option.text.strip }
-        assert_select "option[value='']", text: "Sem departamento"
-        assert_select "option[value='#{department.id}']", text: "Biblioteca"
-        assert_select "option", text: "Arquivo", count: 0
-      end
-      assert_select "input[type='checkbox'][name='space[requires_approval]']:not([checked])"
-      assert_select "label[for='space_requires_approval']", text: "A reserva precisa de aprovação"
-      assert_select ".space_requires_approval p", text: /Sem departamento, só os administradores/
-      assert_select "select[name='space[usage_term_id]']" do
-        assert_select "option[value='']", text: "Sem termo de uso"
-        assert_select "option[value='#{usage_term.id}']", text: "Termo do laboratório"
-      end
+      assert_select "input[name='space[min_advance_hours]'][value='0']"
+      assert_select "input[type='checkbox'][checked]", count: 0
       assert_select "a[href='#{admin_campus_spaces_path(@guarapuava)}']", text: "Cancelar"
     end
-    assert_select "aside nav[aria-label='Menu principal'] a.active[aria-current='page']", text: /Espaços/
     assert_no_match(/translation missing/i, response.body)
   end
 
@@ -295,43 +274,57 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "creates a space in a building and shows a confirmation on the list" do
-    department = create(:department, campus: @guarapuava, name: "Biblioteca")
-    usage_term = create(:usage_term)
-
+  test "creates a space and shows its page with a confirmation" do
     assert_difference("Space.count", 1) do
-      post admin_campus_spaces_path(@guarapuava), params: { space: {
-        building_id: @bloco_b.id, name: "  Laboratório   B3 ", description: "20 computadores.",
-        department_id: department.id, requires_approval: "1", usage_term_id: usage_term.id
-      } }
+      post admin_campus_spaces_path(@guarapuava), params: { space: valid_params(
+        category: "laboratory", name: "  Laboratório   B3 ", min_advance_hours: "24", requires_supervision: "1", requires_accompaniment: "0"
+      ) }
     end
 
     space = Space.last
-    assert_redirected_to admin_campus_spaces_path(@guarapuava)
-    assert_equal [ @guarapuava, @bloco_b, "Laboratório B3", "20 computadores.", department, true, usage_term, true ],
-                 [ space.campus, space.building, space.name, space.description, space.department, space.requires_approval,
-                   space.usage_term, space.available? ]
+    assert_redirected_to admin_campus_space_path(@guarapuava, space)
+    assert_equal [ @guarapuava, @bloco_b, "laboratory", "Laboratório B3", "Térreo", @usage_term, 24, true, false, false, true ],
+                 [ space.campus, space.building, space.category, space.name, space.description, space.usage_term, space.min_advance_hours,
+                   space.requires_supervision, space.requires_technical_preparation, space.requires_accompaniment, space.available? ]
+    assert_equal [ [ "space_created", @admin.id ] ], AuditLog.pluck(:action, :user_id)
     follow_redirect!
-    assert_success_toast "Espaço cadastrado com sucesso."
-    assert_equal [ [ "Laboratório B3", "Bloco B" ] ], listed_spaces
+    assert_success_toast "Ambiente cadastrado com sucesso."
   end
 
-  test "creates a space without building, department, approval and usage term" do
-    assert_difference("Space.count", 1) do
-      post admin_campus_spaces_path(@guarapuava), params: { space: {
-        building_id: "", name: "Quadra poliesportiva", description: "Quadra coberta.",
-        department_id: "", requires_approval: "0", usage_term_id: ""
-      } }
+  test "rejects a space without building, category and usage term" do
+    assert_no_difference([ "Space.count", "AuditLog.count" ]) do
+      post admin_campus_spaces_path(@guarapuava), params: { space: valid_params(building_id: "", category: "", usage_term_id: "") }
     end
 
+    assert_response :unprocessable_content
+    assert_field_error :building_id, "Selecione um bloco cadastrado."
+    assert_field_error :category, "Selecione a categoria."
+    assert_field_error :usage_term_id, "Selecione um termo de uso cadastrado."
+  end
+
+  test "rejects an inactive building and an unknown category sent directly" do
+    inactive = create(:building, campus: @guarapuava, status: :inactive)
+
+    assert_no_difference("Space.count") do
+      post admin_campus_spaces_path(@guarapuava), params: { space: valid_params(building_id: inactive.id, category: "warehouse") }
+    end
+
+    assert_response :unprocessable_content
+    assert_field_error :building_id, "Este bloco está inativo. Selecione um bloco ativo."
+    assert_field_error :category, "Selecione a categoria."
+  end
+
+  test "ignores a parent, a department and an approval sent directly" do
+    parent, department = create(:space, campus: @guarapuava), create(:department, campus: @guarapuava)
+
+    post admin_campus_spaces_path(@guarapuava), params: { space: valid_params(parent_id: parent.id, department_id: department.id, requires_approval: "1") }
+
     space = Space.last
-    assert_redirected_to admin_campus_spaces_path(@guarapuava)
-    assert_equal [ nil, nil, false, nil ], [ space.building, space.department, space.requires_approval, space.usage_term ]
+    assert_equal [ "Sala 1", nil, nil, false ], [ space.name, space.parent, space.department, space.requires_approval ]
   end
 
   test "ignores a forged status or reason when creating and updating a space" do
-    post admin_campus_spaces_path(@guarapuava), params: { space: { name: "Sala 1", description: "Térreo",
-                                               status: "deactivated", unavailability_reason: "Sala em reforma" } }
+    post admin_campus_spaces_path(@guarapuava), params: { space: valid_params(status: "deactivated", unavailability_reason: "Sala em reforma") }
     space = Space.last
     assert_equal [ "available", nil ], [ space.status, space.unavailability_reason ]
 
@@ -343,24 +336,24 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
 
   test "ignores a campus sent when creating a space" do
     assert_difference("@guarapuava.spaces.count", 1) do
-      post admin_campus_spaces_path(@guarapuava), params: { space: { campus_id: @pato_branco.id, name: "Sala 1", description: "Térreo" } }
+      post admin_campus_spaces_path(@guarapuava), params: { space: valid_params(campus_id: @pato_branco.id) }
     end
 
-    assert_redirected_to admin_campus_spaces_path(@guarapuava)
+    assert_redirected_to admin_campus_space_path(@guarapuava, Space.last)
     assert_equal @guarapuava, Space.find_by!(name: "Sala 1").campus
     assert_empty @pato_branco.spaces
   end
 
   test "keeps what was typed when the space is rejected" do
     assert_no_difference("Space.count") do
-      post admin_campus_spaces_path(@guarapuava), params: { space: { name: "", description: "Térreo", requires_approval: "1" } }
+      post admin_campus_spaces_path(@guarapuava), params: { space: { name: "", description: "Térreo", requires_supervision: "1" } }
     end
 
     assert_response :unprocessable_content
-    assert_select "main h1", text: "Novo espaço"
+    assert_select "main h1", text: "Novo ambiente"
     assert_breadcrumbs(spaces_breadcrumbs, current: "Novo")
     assert_select "textarea[name='space[description]']", text: "Térreo"
-    assert_select "input[type='checkbox'][name='space[requires_approval]'][checked]"
+    assert_select "input[type='checkbox'][name='space[requires_supervision]'][checked]"
   end
 
   test "rejects a space without a name and keeps the chosen building" do
@@ -369,7 +362,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_content
-    assert_field_error :name, "Informe o nome do espaço."
+    assert_field_error :name, "Informe o nome do ambiente."
     assert_select "select[name='space[building_id]'] option[selected][value='#{@bloco_b.id}']"
   end
 
@@ -379,7 +372,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_content
-    assert_field_error :description, "Informe a descrição do espaço."
+    assert_field_error :description, "Informe a descrição do ambiente."
     assert_select "input[name='space[name]'][value='Sala 1']"
     assert_select "select[name='space[building_id]'] option[selected][value='#{@bloco_b.id}']"
   end
@@ -396,46 +389,24 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [], Space.pluck(:name)
   end
 
-  test "rejects a building, a department and a usage term that do not exist" do
+  test "rejects a building and a usage term that do not exist" do
     assert_no_difference("Space.count") do
-      post admin_campus_spaces_path(@guarapuava), params: { space: { name: "Sala 1", building_id: 0, department_id: 0, usage_term_id: 0 } }
+      post admin_campus_spaces_path(@guarapuava), params: { space: { name: "Sala 1", building_id: 0, usage_term_id: 0 } }
     end
 
     assert_response :unprocessable_content
     assert_field_error :building_id, "Selecione um bloco cadastrado."
-    assert_field_error :department_id, "Selecione um departamento cadastrado."
     assert_field_error :usage_term_id, "Selecione um termo de uso cadastrado."
   end
 
-  test "rejects a department of another campus sent directly" do
-    department = create(:department, campus: @pato_branco, name: "Biblioteca")
-
+  test "rejects blank and out of range reservation rules sent directly" do
     assert_no_difference("Space.count") do
-      post admin_campus_spaces_path(@guarapuava), params: { space: { name: "Sala 1", description: "Térreo", department_id: department.id } }
+      post admin_campus_spaces_path(@guarapuava), params: { space: valid_params(min_advance_hours: "-1", requires_supervision: "") }
     end
 
     assert_response :unprocessable_content
-    assert_field_error :department_id, "Selecione um departamento cadastrado."
-  end
-
-  test "rejects moving a space to a department of another campus" do
-    space = create(:space, campus: @guarapuava, name: "Sala 1")
-    department = create(:department, campus: @pato_branco, name: "Biblioteca")
-
-    patch admin_campus_space_path(@guarapuava, space), params: { space: { department_id: department.id } }
-
-    assert_response :unprocessable_content
-    assert_field_error :department_id, "Selecione um departamento cadastrado."
-    assert_nil space.reload.department
-  end
-
-  test "rejects a blank approval flag sent directly" do
-    assert_no_difference("Space.count") do
-      post admin_campus_spaces_path(@guarapuava), params: { space: { name: "Sala 1", requires_approval: "" } }
-    end
-
-    assert_response :unprocessable_content
-    assert_field_error :requires_approval, "Informe se a reserva precisa de aprovação."
+    assert_field_error :min_advance_hours, "Informe um número inteiro de horas, de 0 a 8760."
+    assert_field_error :requires_supervision, "Informe se esta regra vale para o ambiente."
   end
 
   test "rejects a name already taken in the building and accepts it in another building" do
@@ -446,66 +417,160 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
       post admin_campus_spaces_path(@guarapuava), params: { space: { building_id: @bloco_b.id, name: "sala 101" } }
     end
     assert_response :unprocessable_content
-    assert_field_error :name, "Já existe um espaço com este nome neste bloco."
+    assert_field_error :name, "Já existe um ambiente com este nome neste bloco."
 
     assert_difference("Space.count", 1) do
-      post admin_campus_spaces_path(@guarapuava), params: { space: { building_id: bloco_c.id, name: "Sala 101", description: "Térreo" } }
+      post admin_campus_spaces_path(@guarapuava), params: { space: valid_params(building_id: bloco_c.id, name: "Sala 101") }
     end
   end
 
-  test "rejects a name already taken among the spaces without building of the campus" do
-    create(:space, campus: @guarapuava, name: "Planetário")
+  test "registers a space with a name and a description of the maximum length" do
+    assert_difference("Space.count", 1) do
+      post admin_campus_spaces_path(@guarapuava), params: { space: valid_params(name: "a" * 50, description: "b" * 255) }
+    end
 
+    assert_equal [ [ "a" * 50, "b" * 255 ] ], Space.pluck(:name, :description)
+  end
+
+  test "rejects a name and a description above the maximum length and keeps what was typed" do
     assert_no_difference("Space.count") do
-      post admin_campus_spaces_path(@guarapuava), params: { space: { building_id: "", name: "PLANETário" } }
+      post admin_campus_spaces_path(@guarapuava), params: { space: valid_params(name: "a" * 51, description: "b" * 256) }
     end
 
     assert_response :unprocessable_content
-    assert_field_error :name, "Já existe um espaço sem bloco com este nome."
+    assert_field_error :name, "O nome deve ter no máximo 50 caracteres."
+    assert_field_error :description, "A descrição deve ter no máximo 255 caracteres."
+    assert_select "input[name='space[name]'][value='#{"a" * 51}']"
+    assert_select "textarea[name='space[description]']", text: "b" * 256
+  end
+
+  test "rejects editing a subspace with a name and a description above the maximum length" do
+    space = create(:space, :complete, campus: @guarapuava)
+    station = create(:space, parent: space, campus: @guarapuava, name: "Estação 1")
+
+    assert_no_changes -> { station.reload.attributes } do
+      patch admin_campus_space_path(@guarapuava, station), params: { space: { name: "a" * 51, description: "b" * 256 } }
+    end
+
+    assert_response :unprocessable_content
+    assert_field_error :name, "O nome deve ter no máximo 50 caracteres."
+    assert_field_error :description, "A descrição deve ter no máximo 255 caracteres."
+  end
+
+  test "limits the name and the description in the forms of a space and of a subspace" do
+    space = create(:space, :complete, campus: @guarapuava)
+    station = create(:space, parent: space, campus: @guarapuava)
+
+    [ new_admin_campus_space_path(@guarapuava), edit_admin_campus_space_path(@guarapuava, station) ].each do |path|
+      get path
+      assert_select "input[name='space[name]'][maxlength='50']"
+      assert_select "textarea[name='space[description]'][maxlength='255']"
+      assert_select "main form", text: /Até 255 caracteres\./
+    end
   end
 
   # Editing
 
-  test "shows the edit form with the current values" do
-    department = create(:department, campus: @guarapuava, name: "Biblioteca")
-    space = create(:space, :requiring_approval, campus: @guarapuava, building: @bloco_b, department: department,
-                   name: "Laboratório B3", description: "20 computadores.")
+  test "shows the edit form with the current values, with its building even when inactive" do
+    space = create(:space, :deactivated, campus: @guarapuava, building: @bloco_b, category: :laboratory, usage_term: @usage_term,
+                   name: "Laboratório B3", description: "20 computadores.", min_advance_hours: 24, requires_supervision: true)
+    @bloco_b.update!(status: :inactive)
 
     get edit_admin_campus_space_path(@guarapuava, space)
 
     assert_response :success
-    assert_select "main h1", count: 1, text: "Editar espaço"
-    assert_select "header p", text: "Altere as informações do espaço."
+    assert_select "main h1", count: 1, text: "Editar ambiente"
+    assert_select "header p", text: "Altere as informações do ambiente."
     assert_breadcrumbs(spaces_breadcrumbs.merge("Laboratório B3" => admin_campus_space_path(@guarapuava, space)), current: "Editar")
     assert_select "form[action='#{admin_campus_space_path(@guarapuava, space)}']" do
-      assert_select "select[name='space[campus_id]']", count: 0
       assert_select "select[name='space[building_id]'] option[selected][value='#{@bloco_b.id}']"
+      assert_select "select[name='space[category]'] option[selected][value='laboratory']"
+      assert_select "select[name='space[usage_term_id]'] option[selected][value='#{@usage_term.id}']"
       assert_select "input[name='space[name]'][value='Laboratório B3']"
       assert_select "textarea[name='space[description]']", text: "20 computadores."
-      assert_select "select[name='space[department_id]'] option[selected][value='#{department.id}']"
-      assert_select "input[type='checkbox'][name='space[requires_approval]'][checked]"
+      assert_select "input[name='space[min_advance_hours]'][value='24']"
+      assert_select "input[type='checkbox'][name='space[requires_supervision]'][checked]"
       assert_select "a[href='#{admin_campus_space_path(@guarapuava, space)}']", text: "Cancelar"
     end
     assert_no_match(/translation missing/i, response.body)
   end
 
   test "updates a space and stays on the form with a confirmation" do
-    department = create(:department, campus: @guarapuava, name: "Biblioteca")
-    space = create(:space, campus: @guarapuava, building: @bloco_b, name: "Sala 1")
+    bloco_c = create(:building, campus: @guarapuava, name: "Bloco C")
+    space = create(:space, :complete, campus: @guarapuava, name: "Sala 1")
 
-    patch admin_campus_space_path(@guarapuava, space), params: { space: { name: "Sala 2", building_id: "", department_id: department.id, requires_approval: "1" } }
+    patch admin_campus_space_path(@guarapuava, space),
+          params: { space: { name: "Sala 2", building_id: bloco_c.id, category: "auditorium", requires_technical_preparation: "1" } }
 
     assert_response :see_other
     assert_redirected_to edit_admin_campus_space_path(@guarapuava, space)
     space.reload
-    assert_equal [ "Sala 2", nil, department, true ], [ space.name, space.building, space.department, space.requires_approval ]
+    assert_equal [ "Sala 2", bloco_c, "auditorium", true ], [ space.name, space.building, space.category, space.requires_technical_preparation ]
+    assert_equal [ [ "space_updated", @admin.id ] ], AuditLog.pluck(:action, :user_id)
     follow_redirect!
-    assert_success_toast "Espaço atualizado com sucesso."
+    assert_success_toast "Ambiente atualizado com sucesso."
+  end
+
+  test "asks for the missing data when a space registered before the current rules is edited" do
+    space = create(:space, campus: @guarapuava, name: "Quadra")
+
+    patch admin_campus_space_path(@guarapuava, space), params: { space: { name: "Quadra coberta" } }
+
+    assert_response :unprocessable_content
+    assert_field_error :category, "Selecione a categoria."
+    assert_equal "Quadra", space.reload.name
+  end
+
+  test "edits one subspace without touching the others nor the data that comes from its space" do
+    space = create(:space, :complete, campus: @guarapuava, name: "Laboratório")
+    first, second = [ "Estação 1", "Estação 2" ].map { |name| create(:space, parent: space, campus: @guarapuava, name: name, description: "Mesa") }
+
+    get edit_admin_campus_space_path(@guarapuava, first)
+    assert_select "main h1", text: "Editar subambiente"
+    assert_select "header p", text: "Altere as informações deste subambiente. Os outros não mudam."
+    assert_select "#subspace_parent", text: "Faz parte do ambiente Laboratório e usa o bloco, a categoria e o termo de uso dele."
+    assert_select "main form select", count: 0
+    assert_no_match(/translation missing/i, response.body)
+
+    assert_no_changes -> { [ second.reload.attributes, space.reload.attributes ] } do
+      patch admin_campus_space_path(@guarapuava, first), params: { space: {
+        name: "Estação do professor", description: "Mesa com dois monitores", min_advance_hours: "48", requires_supervision: "1",
+        building_id: @bloco_b.id, category: "auditorium", usage_term_id: @usage_term.id, parent_id: second.id
+      } }
+    end
+
+    assert_redirected_to edit_admin_campus_space_path(@guarapuava, first)
+    first.reload
+    assert_equal [ "Estação do professor", "Mesa com dois monitores", 48, true, nil, nil, nil, space ],
+                 [ first.name, first.description, first.min_advance_hours, first.requires_supervision, first.building, first.category,
+                   first.usage_term, first.parent ]
+    assert_equal [ "Laboratório / Estação do professor" ], AuditLog.pluck(:auditable_label)
+  end
+
+  test "confirms the edit of a subspace by its own name" do
+    space = create(:space, :complete, campus: @guarapuava)
+    station = create(:space, parent: space, campus: @guarapuava, name: "Estação 1")
+
+    patch admin_campus_space_path(@guarapuava, station), params: { space: { name: "Bancada" } }
+
+    assert_redirected_to edit_admin_campus_space_path(@guarapuava, station)
+    follow_redirect!
+    assert_success_toast "Subambiente atualizado com sucesso."
+  end
+
+  test "rejects renaming a subspace to the name of another one" do
+    space = create(:space, :complete, campus: @guarapuava)
+    first, = [ "Estação 1", "Estação 2" ].map { |name| create(:space, parent: space, campus: @guarapuava, name: name) }
+
+    patch admin_campus_space_path(@guarapuava, first), params: { space: { name: "estação 2" } }
+
+    assert_response :unprocessable_content
+    assert_field_error :name, "Já existe um subambiente com este nome neste ambiente."
   end
 
   test "keeps the status and the reason of a space when it is edited" do
-    unavailable = create(:space, :unavailable, campus: @guarapuava, name: "Sala 1")
-    deactivated = create(:space, :deactivated, campus: @guarapuava, name: "Sala 2")
+    unavailable = create(:space, :complete, :unavailable, campus: @guarapuava, name: "Sala 1")
+    deactivated = create(:space, :complete, :deactivated, campus: @guarapuava, name: "Sala 2")
 
     patch admin_campus_space_path(@guarapuava, unavailable), params: { space: { name: "Sala 3" } }
     patch admin_campus_space_path(@guarapuava, deactivated), params: { space: { name: "Sala 4" } }
@@ -524,12 +589,12 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     assert_select "input[name='space[name]'][value='sala 101']"
     assert_breadcrumbs(spaces_breadcrumbs.merge("Sala 102" => admin_campus_space_path(@guarapuava, space)), current: "Editar")
-    assert_field_error :name, "Já existe um espaço com este nome neste bloco."
+    assert_field_error :name, "Já existe um ambiente com este nome neste bloco."
     assert_equal "Sala 102", space.reload.name
   end
 
   test "keeps the campus of a space when another campus is sent" do
-    space = create(:space, campus: @guarapuava, building: @bloco_b, name: "Sala 1")
+    space = create(:space, :complete, campus: @guarapuava, building: @bloco_b, name: "Sala 1")
 
     patch admin_campus_space_path(@guarapuava, space), params: { space: { campus_id: @pato_branco.id, name: "Sala 2" } }
 
@@ -561,8 +626,8 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     assert_response :see_other
     assert_redirected_to admin_campus_spaces_path(@guarapuava)
     follow_redirect!
-    assert_success_toast "Espaço excluído com sucesso."
-    assert_select "p", text: "Nenhum espaço cadastrado."
+    assert_success_toast "Ambiente excluído com sucesso."
+    assert_select "p", text: "Nenhum ambiente cadastrado."
   end
 
   test "reminds that the deletion cannot be undone and that the space can be deactivated instead" do
@@ -571,8 +636,26 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_space_path(@guarapuava, space)
 
     assert_select "form[action='#{admin_campus_space_path(@guarapuava, space)}']" \
-                  "[data-turbo-confirm='Excluir o espaço Sala 1? A exclusão não pode ser desfeita. " \
-                  "Para só tirar o espaço de uso, desative-o na página do espaço.']"
+                  "[data-turbo-confirm='Excluir o ambiente Sala 1? A exclusão não pode ser desfeita. " \
+                  "Para só tirar o ambiente de uso, desative-o na página do ambiente.']"
+  end
+
+  test "refuses to delete a space that has subspaces" do
+    space = create(:space, campus: @guarapuava)
+    station = create(:space, parent: space, campus: @guarapuava)
+
+    assert_no_difference("Space.count") { delete admin_campus_space_path(@guarapuava, space) }
+
+    assert_redirected_to admin_campus_space_path(@guarapuava, space)
+    follow_redirect!
+    assert_select "[data-ui--toast-message-type-value='alert']" \
+                  "[data-ui--toast-message-text-value='Não é possível excluir o ambiente porque ele tem subambientes. Exclua-os antes.']"
+
+    delete admin_campus_space_path(@guarapuava, station)
+    assert_redirected_to admin_campus_space_path(@guarapuava, space)
+    assert_not Space.exists?(station.id)
+    follow_redirect!
+    assert_success_toast "Subambiente excluído com sucesso."
   end
 
   # Status on the space page
@@ -582,11 +665,11 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
 
     get admin_campus_space_path(@guarapuava, space)
 
-    assert_select "#space_status", text: /O espaço aparece na reserva e pode ser reservado./
+    assert_select "#space_status", text: /O ambiente aparece na reserva e pode ser reservado./
     assert_select "#space_unavailability_reason", count: 0
     assert_select "a[href='#{new_admin_campus_space_unavailability_path(@guarapuava, space)}']", text: "Marcar como indisponível"
     assert_select "form[action='#{admin_campus_space_deactivation_path(@guarapuava, space)}']" \
-                  "[data-turbo-confirm='Desativar o espaço Sala 1? Ele deixará de aparecer na reserva. " \
+                  "[data-turbo-confirm='Desativar o ambiente Sala 1? Ele deixará de aparecer na reserva. " \
                   "Para impedir as reservas só por um tempo, use \"Marcar como indisponível\".']" do
       assert_select "input[name='_method']", count: 0
       assert_select "button", text: "Desativar"
@@ -620,7 +703,7 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_space_path(@guarapuava, space)
 
     assert_select "#space_status", text: /Desativado/
-    assert_select "#space_status", text: /O espaço não aparece na reserva. O cadastro continua guardado./
+    assert_select "#space_status", text: /O ambiente não aparece na reserva. O cadastro continua guardado./
     assert_select "form[action='#{admin_campus_space_deactivation_path(@guarapuava, space)}']" do
       assert_select "input[name='_method'][value='delete']"
       assert_select "button", text: "Reativar"
@@ -633,12 +716,24 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
 
   private
 
+    def valid_params(**changes)
+      { building_id: @bloco_b.id, category: "classroom", name: "Sala 1", description: "Térreo", usage_term_id: @usage_term.id }.merge(changes)
+    end
+
+    def options_of(name)
+      css_select("select[name='#{name}'] > option").map { |option| option.text.strip }
+    end
+
+    def assert_details(texts)
+      texts.each { |id, text| assert_select "#space_details ##{id}", text: text }
+    end
+
     def campus_breadcrumbs
       { "Dashboard" => users_root_path }
     end
 
     def spaces_breadcrumbs
-      campus_breadcrumbs.merge("Espaços" => admin_campus_spaces_path(@guarapuava))
+      campus_breadcrumbs.merge("Ambientes" => admin_campus_spaces_path(@guarapuava))
     end
 
     def listed_spaces

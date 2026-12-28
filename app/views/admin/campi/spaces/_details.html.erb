@@ -1,0 +1,40 @@
+<%# locals: (space:) %>
+<% presenter = Admin::SpacePresenter.new(space) %>
+<dl id="space_details" class="grid gap-4 rounded-xl border border-gray-200 bg-white p-4 text-sm sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+  <div>
+    <dt class="font-medium text-gray-500"><%= Space.human_attribute_name(:status) %></dt>
+    <dd id="space_status" class="text-dark">
+      <span class="font-medium"><%= presenter.status_label %></span>
+      <span class="block text-xs text-gray-500"><%= t("admin.campi.spaces.show.status_hint.#{space.status}") %></span>
+      <%= render "unavailability_reason", space: space if space.unavailable? %>
+    </dd>
+  </div>
+  <% if space.subspace? %>
+    <div>
+      <dt class="font-medium text-gray-500"><%= Space.human_attribute_name(:parent) %></dt>
+      <dd id="space_parent" class="break-words"><%= link_to space.parent.name, admin_campus_space_path(space.campus, space.parent), class: "text-primary" %></dd>
+    </div>
+  <% end %>
+  <div>
+    <dt class="font-medium text-gray-500"><%= Space.human_attribute_name(:building) %></dt>
+    <dd id="space_building" class="break-words text-dark"><%= presenter.building_name %></dd>
+  </div>
+  <div>
+    <dt class="font-medium text-gray-500"><%= Space.human_attribute_name(:category) %></dt>
+    <dd id="space_category" class="text-dark"><%= presenter.category_label %></dd>
+  </div>
+  <div class="sm:col-span-full">
+    <dt class="font-medium text-gray-500"><%= Space.human_attribute_name(:description) %></dt>
+    <dd id="space_description" class="whitespace-pre-line break-words text-dark"><%= space.description %></dd>
+  </div>
+  <div class="sm:col-span-full">
+    <dt class="font-medium text-gray-500"><%= Space.human_attribute_name(:usage_term) %></dt>
+    <dd id="space_usage_term" class="break-words text-dark"><%= render "usage_term", usage_term: space.main_space.usage_term %></dd>
+  </div>
+  <% presenter.reservation_rules.each do |rule, description| %>
+    <div>
+      <dt class="font-medium text-gray-500"><%= t("admin.campi.spaces.reservation_rules.#{rule}.title") %></dt>
+      <dd id="space_<%= rule %>" class="text-dark"><%= description %></dd>
+    </div>
+  <% end %>
+</dl>

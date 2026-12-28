@@ -4,7 +4,7 @@ class Admin::CampusSummariesQuery
   CampusSummary = Data.define(:campus, :spaces_count, :buildings_count, :departments_count, :unavailable_spaces_count)
 
   def call
-    spaces = Space.group(:campus_id).count
+    spaces = Space.main.group(:campus_id).count
     unavailable_spaces = Space.unavailable.group(:campus_id).count
     buildings = Building.group(:campus_id).count
     departments = Department.group(:campus_id).count

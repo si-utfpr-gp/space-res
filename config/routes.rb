@@ -40,6 +40,7 @@ Rails.application.routes.draw do
           scope module: :spaces do
             resource :unavailability, only: [ :new, :create, :edit, :update, :destroy ]
             resource :deactivation, only: [ :create, :destroy ]
+            resources :subspaces, only: [ :new, :create ]
           end
         end
       end
