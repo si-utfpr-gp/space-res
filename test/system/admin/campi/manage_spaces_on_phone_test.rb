@@ -1,7 +1,7 @@
 require "application_system_test_case"
 
 class ManageSpacesOnPhoneTest < ApplicationSystemTestCase
-  LONG_NAME = "Laboratório de Informática e Desenvolvimento de Software para Dispositivos Móveis".freeze
+  LONG_NAME = "Laboratório de Desenvolvimento de Software Livre 1".freeze
   LONG_TERM = "Termo de uso e responsabilidade dos laboratórios de informática e desenvolvimento".freeze
   MIN_TOUCH_TARGET = 44
 

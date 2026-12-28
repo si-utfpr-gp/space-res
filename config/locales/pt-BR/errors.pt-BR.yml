@@ -68,11 +68,13 @@ pt-BR:
               blank: Selecione um termo de uso cadastrado.
             name:
               blank: Informe o nome do ambiente.
+              too_long: O nome deve ter no máximo %{count} caracteres.
               taken: Já existe um ambiente com este nome neste bloco.
               taken_in_parent: Já existe um subambiente com este nome neste ambiente.
               taken_without_building: Já existe um ambiente sem bloco com este nome.
             description:
               blank: Informe a descrição do ambiente.
+              too_long: A descrição deve ter no máximo %{count} caracteres.
             requires_approval:
               inclusion: Informe se a reserva precisa de aprovação.
             unavailability_reason:

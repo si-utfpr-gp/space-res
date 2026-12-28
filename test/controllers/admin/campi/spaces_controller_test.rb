@@ -424,6 +424,51 @@ class Admin::Campi::SpacesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "registers a space with a name and a description of the maximum length" do
+    assert_difference("Space.count", 1) do
+      post admin_campus_spaces_path(@guarapuava), params: { space: valid_params(name: "a" * 50, description: "b" * 255) }
+    end
+
+    assert_equal [ [ "a" * 50, "b" * 255 ] ], Space.pluck(:name, :description)
+  end
+
+  test "rejects a name and a description above the maximum length and keeps what was typed" do
+    assert_no_difference("Space.count") do
+      post admin_campus_spaces_path(@guarapuava), params: { space: valid_params(name: "a" * 51, description: "b" * 256) }
+    end
+
+    assert_response :unprocessable_content
+    assert_field_error :name, "O nome deve ter no máximo 50 caracteres."
+    assert_field_error :description, "A descrição deve ter no máximo 255 caracteres."
+    assert_select "input[name='space[name]'][value='#{"a" * 51}']"
+    assert_select "textarea[name='space[description]']", text: "b" * 256
+  end
+
+  test "rejects editing a subspace with a name and a description above the maximum length" do
+    space = create(:space, :complete, campus: @guarapuava)
+    station = create(:space, parent: space, campus: @guarapuava, name: "Estação 1")
+
+    assert_no_changes -> { station.reload.attributes } do
+      patch admin_campus_space_path(@guarapuava, station), params: { space: { name: "a" * 51, description: "b" * 256 } }
+    end
+
+    assert_response :unprocessable_content
+    assert_field_error :name, "O nome deve ter no máximo 50 caracteres."
+    assert_field_error :description, "A descrição deve ter no máximo 255 caracteres."
+  end
+
+  test "limits the name and the description in the forms of a space and of a subspace" do
+    space = create(:space, :complete, campus: @guarapuava)
+    station = create(:space, parent: space, campus: @guarapuava)
+
+    [ new_admin_campus_space_path(@guarapuava), edit_admin_campus_space_path(@guarapuava, station) ].each do |path|
+      get path
+      assert_select "input[name='space[name]'][maxlength='50']"
+      assert_select "textarea[name='space[description]'][maxlength='255']"
+      assert_select "main form", text: /Até 255 caracteres\./
+    end
+  end
+
   # Editing
 
   test "shows the edit form with the current values, with its building even when inactive" do

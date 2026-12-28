@@ -5,8 +5,9 @@
     <%= f.select :building_id, buildings.pluck(:name, :id), { include_blank: t(".choose_building") }, autofocus: true, hint: t(".building_hint") %>
     <%= f.select :category, Admin::SpacePresenter.category_options, { include_blank: t(".choose_category") }, hint: t(".category_hint") %>
   </div>
-  <%= f.input :name, placeholder: true %>
-  <%= f.input :description, type: :textarea, rows: 3, placeholder: true %>
+  <%= f.input :name, maxlength: Space::NAME_MAX_LENGTH, placeholder: true %>
+  <%= f.input :description, type: :textarea, rows: 3, maxlength: Space::DESCRIPTION_MAX_LENGTH, placeholder: true,
+                            hint: t("admin.campi.spaces.form.description_hint", count: Space::DESCRIPTION_MAX_LENGTH) %>
   <%= f.select :usage_term_id, usage_terms.pluck(:title, :id), { include_blank: t(".choose_usage_term") }, hint: t(".usage_term_hint") %>
 
   <%= render "admin/campi/spaces/reservation_rules", f: f %>

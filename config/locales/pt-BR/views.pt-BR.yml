@@ -361,6 +361,7 @@ pt-BR:
           building_hint: Só aparecem os blocos ativos.
           choose_category: Selecione a categoria
           category_hint: Vale também para os subambientes.
+          description_hint: Até %{count} caracteres.
           choose_usage_term: Selecione o termo
           usage_term_hint: Quem reservar o ambiente ou um subambiente dele precisa aceitar este termo.
         subspace_form:
@@ -379,7 +380,7 @@ pt-BR:
             parent: "Ficam dentro do ambiente %{name} e usam o bloco, a categoria e o termo de uso dele."
             name_placeholder: "Ex.: Estação"
             description_placeholder: "Ex.: Mesa com computador."
-            description_hint: A mesma para todos. Depois, você pode editar cada um.
+            description_hint: A mesma para todos, com até %{count} caracteres. Depois, você pode editar cada um.
             submit: Adicionar
             preview:
               one: "Será criado: {first}."

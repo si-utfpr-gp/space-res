@@ -11,13 +11,13 @@
     <p class="mb-4 text-sm text-red-600" role="alert"><%= message %></p>
   <% end %>
   <div class="grid grid-cols-[minmax(0,1fr)_7rem] gap-x-3">
-    <%= f.input :name, autofocus: true, autocomplete: "off", placeholder: t("admin.campi.spaces.subspaces.new.name_placeholder"),
+    <%= f.input :name, autofocus: true, autocomplete: "off", maxlength: Space::NAME_MAX_LENGTH, placeholder: t("admin.campi.spaces.subspaces.new.name_placeholder"),
                        data: { admin__subspace_names_target: "name", action: "input->admin--subspace-names#preview" } %>
     <%= f.input :quantity, type: :number, min: 1, max: Admin::SubspacesForm::MAX_QUANTITY, step: 1,
                            data: { admin__subspace_names_target: "quantity", action: "input->admin--subspace-names#preview" } %>
   </div>
   <p data-admin--subspace-names-target="summary" role="status" class="wrap-anywhere mb-4 rounded-md bg-primary/10 px-3 py-2 text-sm text-primary-hover"></p>
-  <%= f.input :description, type: :textarea, rows: 2, placeholder: t("admin.campi.spaces.subspaces.new.description_placeholder"),
-                            hint: t("admin.campi.spaces.subspaces.new.description_hint") %>
+  <%= f.input :description, type: :textarea, rows: 2, maxlength: Space::DESCRIPTION_MAX_LENGTH, placeholder: t("admin.campi.spaces.subspaces.new.description_placeholder"),
+                            hint: t("admin.campi.spaces.subspaces.new.description_hint", count: Space::DESCRIPTION_MAX_LENGTH) %>
   <%= render "admin/campi/spaces/reservation_rules", f: f %>
 <% end %>

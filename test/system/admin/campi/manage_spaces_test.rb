@@ -11,6 +11,21 @@ class ManageSpacesTest < ApplicationSystemTestCase
     create(:usage_term, title: "Termo do laboratório")
   end
 
+  test "the fields stop at the maximum length and the space is saved" do
+    visit new_admin_campus_space_path(@guarapuava)
+    select "Bloco B", from: "Bloco"
+    select "Laboratório", from: "Categoria"
+    select "Termo do laboratório", from: "Termo de uso"
+    find_field("Nome").send_keys("a" * 60)
+    find_field("Descrição").send_keys("b" * 100, :enter, "b" * 200)
+
+    assert_field "Nome", with: "a" * 50
+    click_on "Salvar"
+
+    assert_flash_message "Ambiente cadastrado com sucesso."
+    assert_equal [ [ "a" * 50, "#{"b" * 100}\n#{"b" * 154}" ] ], Space.pluck(:name, :description)
+  end
+
   test "admin registers a space, checks it, edits it and deletes it" do
     visit admin_campus_path(@guarapuava)
     within("#spaces_summary") { click_on "Cadastrar" }

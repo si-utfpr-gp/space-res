@@ -13,7 +13,16 @@ class SpaceValidationsTest < ActiveSupport::TestCase
 
   should validate_presence_of(:name)
   should validate_presence_of(:description)
+  should validate_length_of(:name).is_at_most(50).with_message("O nome deve ter no máximo 50 caracteres.")
+  should validate_length_of(:description).is_at_most(255).with_message("A descrição deve ter no máximo 255 caracteres.")
   should validate_uniqueness_of(:name).scoped_to(:building_id).case_insensitive.with_message(TAKEN_IN_BUILDING)
+
+  test "counts a line break of the description as one character, as the field does" do
+    @space.description = "#{"a" * 127}\r\n#{"b" * 127}"
+
+    assert @space.valid?
+    assert_equal 255, @space.description.length
+  end
 
   test "requires a campus" do
     space = build(:space, campus: nil)

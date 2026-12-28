@@ -16,6 +16,8 @@ class Space < ApplicationRecord
   # the same campus (assign_attributes(campus:), campus.spaces << space).
   attr_readonly :campus_id
 
+  NAME_MAX_LENGTH = 50
+  DESCRIPTION_MAX_LENGTH = 255
   UNAVAILABILITY_REASON_MAX_LENGTH = 100
   MAX_ADVANCE_HOURS = 365 * 24
   # What each space and subspace defines about its own reservations (RN13).
@@ -33,10 +35,12 @@ class Space < ApplicationRecord
                   validate: { allow_nil: true }
 
   normalizes :name, with: ->(name) { name.squish }
+  # Browsers send a line break as two characters, but count it as one in the maxlength of the field.
+  normalizes :description, with: ->(description) { description.gsub("\r\n", "\n") }
   normalizes :unavailability_reason, with: ->(reason) { reason.squish.presence }
 
-  validates :name, presence: true
-  validates :description, presence: true
+  validates :name, presence: true, length: { maximum: NAME_MAX_LENGTH }
+  validates :description, presence: true, length: { maximum: DESCRIPTION_MAX_LENGTH }
   validates :name, uniqueness: { case_sensitive: false, scope: :building_id }, unless: :without_building?
   validates :name, uniqueness: { case_sensitive: false, scope: :campus_id, conditions: -> { where(building_id: nil, parent_id: nil) },
                                  message: :taken_without_building }, if: -> { without_building? && parent_id.nil? }

@@ -31,6 +31,14 @@ class Admin::Campi::Spaces::SubspacesControllerTest < ActionDispatch::Integratio
     assert_no_match(/translation missing/i, response.body)
   end
 
+  test "limits the name and the description in the modal" do
+    get new_admin_campus_space_subspace_path(@campus, @space), headers: MODAL
+
+    assert_select "input[name='subspaces[name]'][maxlength='50']"
+    assert_select "textarea[name='subspaces[description]'][maxlength='255']"
+    assert_select "form#new_subspaces", text: /A mesma para todos, com até 255 caracteres\./
+  end
+
   test "sends the form opened outside the modal to the space" do
     get new_admin_campus_space_subspace_path(@campus, @space)
 

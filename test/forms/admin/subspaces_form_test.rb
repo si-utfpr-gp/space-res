@@ -45,6 +45,21 @@ class Admin::SubspacesFormTest < ActiveSupport::TestCase
     assert_equal [ "Informe um número inteiro de horas, de 0 a 8760." ], form.errors[:min_advance_hours]
   end
 
+  test "refuses a name and a description that are too long, without creating any" do
+    form = new_form(name: "a" * 51, description: "b" * 256, quantity: "3")
+
+    assert_no_difference("Space.count") { assert_not form.save(author: @author) }
+    assert_equal [ "O nome deve ter no máximo 50 caracteres." ], form.errors[:name]
+    assert_equal [ "A descrição deve ter no máximo 255 caracteres." ], form.errors[:description]
+  end
+
+  test "counts the number of each subspace in the length of its name" do
+    assert_no_difference("Space.count") { assert_not new_form(name: "a" * 50, quantity: "2").save(author: @author) }
+
+    assert_difference("Space.count", 2) { assert new_form(name: "a" * 48, quantity: "2").save(author: @author) }
+    assert_equal [ 50 ], @space.subspaces.map { |subspace| subspace.name.length }.uniq
+  end
+
   test "refuses a single repeated name" do
     create(:space, :subspace, parent: @space, name: "Bancada")
 
