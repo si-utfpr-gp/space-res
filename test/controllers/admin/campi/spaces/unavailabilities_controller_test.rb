@@ -17,17 +17,17 @@ class Admin::Campi::Spaces::UnavailabilitiesControllerTest < ActionDispatch::Int
 
     assert_response :success
     assert_select "main h1", text: "Marcar como indisponível"
-    assert_select "header p", text: "O espaço Sala 101 vai continuar aparecendo na reserva, mas não poderá ser reservado."
+    assert_select "header p", text: "O ambiente Sala 101 vai continuar aparecendo na reserva, mas não poderá ser reservado."
     assert_breadcrumbs(space_breadcrumbs, current: "Indisponibilidade")
     assert_select "form[action='#{admin_campus_space_unavailability_path(@campus, @space)}'][method='post']" do
       assert_select "input[name='_method']", count: 0
       assert_select "label[for='space_unavailability_reason']", text: "Motivo"
       assert_select "input#space_unavailability_reason[maxlength='100'][placeholder='Ex.: Sala em reforma'][autofocus]"
       assert_select "input#space_unavailability_reason[value]", count: 0
-      assert_select "p", text: "Aparece para quem tenta reservar o espaço. Até 100 caracteres."
+      assert_select "p", text: "Aparece para quem tenta reservar o ambiente. Até 100 caracteres."
       assert_select "a[href='#{admin_campus_space_path(@campus, @space)}']", text: "Cancelar"
     end
-    assert_select "aside nav[aria-label='Menu principal'] a.active[aria-current='page']", text: /Espaços/
+    assert_select "aside nav[aria-label='Menu principal'] a.active[aria-current='page']", text: /Ambientes/
     assert_no_match(/translation missing/i, response.body)
   end
 
@@ -38,7 +38,7 @@ class Admin::Campi::Spaces::UnavailabilitiesControllerTest < ActionDispatch::Int
     @space.reload
     assert_equal [ "unavailable", "Sala em reforma" ], [ @space.status, @space.unavailability_reason ]
     follow_redirect!
-    assert_success_toast "Espaço marcado como indisponível. Ele continua aparecendo na reserva, mas não pode ser reservado."
+    assert_success_toast "Ambiente marcado como indisponível. Ele continua aparecendo na reserva, mas não pode ser reservado."
     assert_select "#space_status", text: /Indisponível/
     assert_select "#space_unavailability_reason", text: /Sala em reforma/
   end
@@ -81,7 +81,7 @@ class Admin::Campi::Spaces::UnavailabilitiesControllerTest < ActionDispatch::Int
 
     assert_response :success
     assert_select "main h1", text: "Alterar motivo"
-    assert_select "header p", text: "O novo motivo aparece para quem tenta reservar o espaço Sala 101."
+    assert_select "header p", text: "O novo motivo aparece para quem tenta reservar o ambiente Sala 101."
     assert_breadcrumbs(space_breadcrumbs, current: "Indisponibilidade")
     assert_select "form[action='#{admin_campus_space_unavailability_path(@campus, @space)}']" do
       assert_select "input[name='_method'][value='patch']"
@@ -124,7 +124,7 @@ class Admin::Campi::Spaces::UnavailabilitiesControllerTest < ActionDispatch::Int
     assert_redirected_to admin_campus_space_path(@campus, @space)
     assert_equal [ "available", nil ], [ @space.reload.status, @space.unavailability_reason ]
     follow_redirect!
-    assert_success_toast "Espaço disponível de novo. Ele pode voltar a ser reservado."
+    assert_success_toast "Ambiente disponível de novo. Ele pode voltar a ser reservado."
     assert_select "#space_status", text: /Disponível/
     assert_select "#space_unavailability_reason", count: 0
   end
@@ -139,13 +139,13 @@ class Admin::Campi::Spaces::UnavailabilitiesControllerTest < ActionDispatch::Int
     assert_redirected_to admin_campus_space_path(@campus, unavailable)
     assert_equal "Sala em reforma", unavailable.reload.unavailability_reason
     follow_redirect!
-    assert_warning_toast "Nada foi alterado: o espaço está indisponível."
+    assert_warning_toast "Nada foi alterado: o ambiente está indisponível."
 
     post admin_campus_space_unavailability_path(@campus, deactivated), params: { space: { unavailability_reason: "Outro motivo" } }
     assert_redirected_to admin_campus_space_path(@campus, deactivated)
     assert deactivated.reload.deactivated?
     follow_redirect!
-    assert_warning_toast "Nada foi alterado: o espaço está desativado."
+    assert_warning_toast "Nada foi alterado: o ambiente está desativado."
   end
 
   test "does not change the reason of a space that is no longer unavailable" do
@@ -155,7 +155,7 @@ class Admin::Campi::Spaces::UnavailabilitiesControllerTest < ActionDispatch::Int
     assert_redirected_to admin_campus_space_path(@campus, @space)
     assert_equal [ "available", nil ], [ @space.reload.status, @space.unavailability_reason ]
     follow_redirect!
-    assert_warning_toast "Nada foi alterado: o espaço está disponível."
+    assert_warning_toast "Nada foi alterado: o ambiente está disponível."
 
     patch admin_campus_space_unavailability_path(@campus, deactivated), params: { space: { unavailability_reason: "Sala em reforma" } }
     assert deactivated.reload.deactivated?
@@ -169,24 +169,24 @@ class Admin::Campi::Spaces::UnavailabilitiesControllerTest < ActionDispatch::Int
     assert_redirected_to admin_campus_space_path(@campus, deactivated)
     assert deactivated.reload.deactivated?
     follow_redirect!
-    assert_warning_toast "Nada foi alterado: o espaço está desativado."
+    assert_warning_toast "Nada foi alterado: o ambiente está desativado."
 
     delete admin_campus_space_unavailability_path(@campus, @space)
     assert @space.reload.available?
     follow_redirect!
-    assert_warning_toast "Nada foi alterado: o espaço está disponível."
+    assert_warning_toast "Nada foi alterado: o ambiente está disponível."
   end
 
   test "opens the reason forms only for the status they change" do
     get new_admin_campus_space_unavailability_path(@campus, create(:space, :deactivated, campus: @campus))
     assert_response :see_other
     follow_redirect!
-    assert_warning_toast "Nada foi alterado: o espaço está desativado."
+    assert_warning_toast "Nada foi alterado: o ambiente está desativado."
 
     get edit_admin_campus_space_unavailability_path(@campus, @space)
     assert_redirected_to admin_campus_space_path(@campus, @space)
     follow_redirect!
-    assert_warning_toast "Nada foi alterado: o espaço está disponível."
+    assert_warning_toast "Nada foi alterado: o ambiente está disponível."
   end
 
   test "does not find a space of another campus through this campus" do
@@ -227,7 +227,7 @@ class Admin::Campi::Spaces::UnavailabilitiesControllerTest < ActionDispatch::Int
   private
 
     def space_breadcrumbs
-      { "Dashboard" => users_root_path, "Espaços" => admin_campus_spaces_path(@campus), "Sala 101" => admin_campus_space_path(@campus, @space) }
+      { "Dashboard" => users_root_path, "Ambientes" => admin_campus_spaces_path(@campus), "Sala 101" => admin_campus_space_path(@campus, @space) }
     end
 
     def assert_field_error(message)

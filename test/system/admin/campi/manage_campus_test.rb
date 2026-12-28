@@ -21,7 +21,7 @@ class ManageCampusTest < ApplicationSystemTestCase
     create(:campus, name: "Guarapuava")
     visit admin_root_path
 
-    [ "Espaços", "Blocos", "Departamentos", "Usuários", "Termos de uso", "Visão geral" ].each do |section|
+    [ "Ambientes", "Blocos", "Departamentos", "Usuários", "Termos de uso", "Visão geral" ].each do |section|
       within("nav[aria-label='Menu principal']") { click_on section }
 
       assert_selector "h1", text: section
@@ -37,7 +37,7 @@ class ManageCampusTest < ApplicationSystemTestCase
     visit admin_root_path
 
     within("#campus_#{campus.id}") do
-      assert_text "1 espaço indisponível"
+      assert_text "1 ambiente indisponível"
       click_on "Gerenciar Guarapuava"
     end
 
@@ -45,7 +45,7 @@ class ManageCampusTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Visão geral"
     within("#spaces_summary") { assert_link "Ver todos" }
     within("#buildings_summary") { assert_link "Cadastrar" }
-    within("#unavailable_spaces") { assert_link "Ver espaço" }
+    within("#unavailable_spaces") { assert_link "Ver ambiente" }
   end
 
   test "shows the error when the name is already taken" do

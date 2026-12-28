@@ -8,8 +8,6 @@ class ManageSpacesTest < ApplicationSystemTestCase
     @bloco_b = create(:building, campus: @guarapuava, name: "Bloco B")
     create(:building, campus: @guarapuava, name: "Bloco C")
     create(:building, campus: @pato_branco, name: "Bloco V")
-    create(:department, campus: @guarapuava, name: "Biblioteca")
-    create(:department, campus: @pato_branco, name: "Arquivo")
     create(:usage_term, title: "Termo do laboratório")
   end
 
@@ -18,71 +16,109 @@ class ManageSpacesTest < ApplicationSystemTestCase
     within("#spaces_summary") { click_on "Cadastrar" }
 
     select "Bloco B", from: "Bloco"
+    select "Laboratório", from: "Categoria"
     fill_in "Nome", with: "Laboratório B3"
     fill_in "Descrição", with: "20 computadores."
-    select "Biblioteca", from: "Departamento responsável"
-    check "A reserva precisa de aprovação"
     select "Termo do laboratório", from: "Termo de uso"
+    fill_in "Antecedência mínima (horas)", with: "24"
+    check "Exige supervisão"
     click_on "Salvar"
 
-    assert_flash_message "Espaço cadastrado com sucesso."
-    assert_current_path admin_campus_spaces_path(@guarapuava)
-    within("tbody tr", text: "Laboratório B3") do
-      assert_text "Bloco B"
-      assert_text "Biblioteca"
-      assert_text "Precisa de aprovação"
-      click_on "Laboratório B3"
-    end
-
+    assert_flash_message "Ambiente cadastrado com sucesso."
     assert_selector "h1", text: "Laboratório B3"
-    assert_text "Sim. As reservas são liberadas pelos usuários do departamento Biblioteca."
-    assert_link "Termo do laboratório"
-    assert_text "20 computadores."
+    within("#space_details") do
+      [ "Bloco B", "20 computadores.", "Termo do laboratório", "24 horas", "Exigida fora do horário institucional" ].each { |text| assert_text text }
+    end
 
     click_on "Editar"
     fill_in "Nome", with: "Laboratório B4"
-    select "Sem departamento", from: "Departamento responsável"
     click_on "Salvar"
 
-    assert_flash_message "Espaço atualizado com sucesso."
+    assert_flash_message "Ambiente atualizado com sucesso."
     assert_field "Nome", with: "Laboratório B4"
     visit admin_campus_spaces_path(@guarapuava)
-    within("tbody tr", text: "Laboratório B4") { assert_text "Sem departamento" }
-
-    accept_confirm(/Excluir o espaço Laboratório B4\?/) do
-      within("tbody tr", text: "Laboratório B4") { click_on "Excluir" }
+    within("tbody tr", text: "Laboratório B4") do
+      assert_text "Sem subambientes"
+      click_on "Ver"
     end
 
-    assert_flash_message "Espaço excluído com sucesso."
-    assert_text "Nenhum espaço cadastrado."
+    accept_confirm(/Excluir o ambiente Laboratório B4\?/) { click_on "Excluir" }
+
+    assert_flash_message "Ambiente excluído com sucesso."
+    assert_text "Nenhum ambiente cadastrado."
+  end
+
+  test "admin adds many subspaces at once and then edits only one" do
+    space = create(:space, :complete, campus: @guarapuava, name: "Laboratório", min_advance_hours: 24)
+    visit admin_campus_space_path(@guarapuava, space)
+
+    click_on "Adicionar subambientes"
+    within "dialog" do
+      assert_text "Informe o nome e uma quantidade de 1 a 50."
+      fill_in "Nome", with: "Estação"
+      assert_text "Será criado: Estação."
+      fill_in "Quantidade", with: "20"
+      assert_text "Serão criados 20: de Estação 1 a Estação 20."
+      assert_field "Antecedência mínima (horas)", with: "24"
+      fill_in "Descrição", with: "Mesa com computador."
+      click_on "Adicionar"
+    end
+
+    assert_flash_message "20 subambientes cadastrados com sucesso."
+    assert_no_selector "dialog"
+    assert_selector "#subspaces li", count: 20
+
+    click_on "Adicionar subambientes"
+    within "dialog" do
+      fill_in "Nome", with: "estação"
+      fill_in "Quantidade", with: "2"
+      assert_text "Serão criados 2: de estação 21 a estação 22."
+      click_on "Cancelar"
+    end
+    assert_no_selector "dialog"
+
+    within("#subspaces") { click_on "Estação 7" }
+    click_on "Editar"
+    fill_in "Descrição", with: "Mesa com dois monitores."
+    fill_in "Antecedência mínima (horas)", with: "48"
+    click_on "Salvar"
+
+    assert_flash_message "Subambiente atualizado com sucesso."
+    assert_equal [ [ "Estação 7", "Mesa com dois monitores.", 48 ] ],
+                 space.subspaces.where.not(description: "Mesa com computador.").pluck(:name, :description, :min_advance_hours)
+  end
+
+  test "keeps the modal open with the error when the subspaces are refused" do
+    space = create(:space, :complete, campus: @guarapuava)
+    create(:space, parent: space, campus: @guarapuava, name: "Bancada")
+    visit admin_campus_space_path(@guarapuava, space)
+
+    click_on "Adicionar subambientes"
+    within "dialog" do
+      fill_in "Nome", with: "Bancada"
+      fill_in "Descrição", with: "Bancada de química."
+      click_on "Adicionar"
+    end
+
+    within "dialog" do
+      assert_text "Já existe um subambiente com este nome neste ambiente."
+      assert_field "Descrição", with: "Bancada de química."
+      fill_in "Nome", with: "Bancada nova"
+      click_on "Adicionar"
+    end
+    assert_flash_message "Subambiente cadastrado com sucesso."
+    assert_selector "#subspaces li", count: 2
   end
 
   test "the form offers only the buildings of the campus" do
     visit new_admin_campus_space_path(@guarapuava)
 
     assert_no_field "Campus"
-    assert_equal [ "Sem bloco", "Bloco B", "Bloco C" ], building_options
+    assert_equal [ "Selecione o bloco", "Bloco B", "Bloco C" ], building_options
 
     visit new_admin_campus_space_path(@pato_branco)
 
-    assert_equal [ "Sem bloco", "Bloco V" ], building_options
-  end
-
-  test "the form offers only the departments of the campus" do
-    visit new_admin_campus_space_path(@guarapuava)
-
-    assert_equal [ "Sem departamento", "Biblioteca" ], all("#space_department_id option").map(&:text)
-
-    visit new_admin_campus_space_path(@pato_branco)
-
-    assert_equal [ "Sem departamento", "Arquivo" ], all("#space_department_id option").map(&:text)
-  end
-
-  test "offers only the option without building for a campus without buildings" do
-    apucarana = create(:campus, name: "Apucarana")
-    visit new_admin_campus_space_path(apucarana)
-
-    assert_equal [ "Sem bloco" ], building_options
+    assert_equal [ "Selecione o bloco", "Bloco V" ], building_options
   end
 
   test "keeps the chosen building when the form comes back with an error and when a space is edited" do
@@ -90,28 +126,15 @@ class ManageSpacesTest < ApplicationSystemTestCase
     select "Bloco C", from: "Bloco"
     click_on "Salvar"
 
-    assert_text "Informe o nome do espaço."
+    assert_text "Informe o nome do ambiente."
     assert_select "Bloco", selected: "Bloco C"
-    assert_equal [ "Sem bloco", "Bloco B", "Bloco C" ], building_options
+    assert_equal [ "Selecione o bloco", "Bloco B", "Bloco C" ], building_options
 
     space = create(:space, campus: @guarapuava, building: @bloco_b, name: "Sala 1")
     visit edit_admin_campus_space_path(@guarapuava, space)
 
     assert_select "Bloco", selected: "Bloco B"
-    assert_equal [ "Sem bloco", "Bloco B", "Bloco C" ], building_options
-  end
-
-  test "admin registers a space without building" do
-    visit new_admin_campus_space_path(@guarapuava)
-    fill_in "Nome", with: "Quadra poliesportiva"
-    fill_in "Descrição", with: "Quadra coberta, ao lado do estacionamento."
-    click_on "Salvar"
-
-    assert_flash_message "Espaço cadastrado com sucesso."
-    within("tbody tr", text: "Quadra poliesportiva") do
-      assert_text "Sem bloco"
-      assert_text "Não precisa de aprovação"
-    end
+    assert_equal [ "Selecione o bloco", "Bloco B", "Bloco C" ], building_options
   end
 
   test "cancelling the form goes back to the spaces of the campus" do
@@ -120,7 +143,7 @@ class ManageSpacesTest < ApplicationSystemTestCase
     click_on "Cancelar"
 
     assert_current_path admin_campus_spaces_path(@guarapuava)
-    assert_selector "h1", text: "Espaços"
+    assert_selector "h1", text: "Ambientes"
   end
 
   test "admin marks a space as unavailable, changes the reason and makes it available again" do
@@ -133,7 +156,7 @@ class ManageSpacesTest < ApplicationSystemTestCase
     fill_in "Motivo", with: "Sala em reforma"
     click_on "Salvar"
 
-    assert_flash_message "Espaço marcado como indisponível."
+    assert_flash_message "Ambiente marcado como indisponível."
     within("#space_status") do
       assert_text "Indisponível"
       assert_text "Motivo: Sala em reforma"
@@ -157,7 +180,7 @@ class ManageSpacesTest < ApplicationSystemTestCase
     visit admin_campus_space_path(@guarapuava, space)
     click_on "Tornar disponível"
 
-    assert_flash_message "Espaço disponível de novo."
+    assert_flash_message "Ambiente disponível de novo."
     within("#space_status") do
       assert_text "Disponível"
       assert_no_text "Sala em reforma"
@@ -168,7 +191,7 @@ class ManageSpacesTest < ApplicationSystemTestCase
     space = create(:space, :unavailable, campus: @guarapuava, name: "Sala 1")
     visit admin_campus_path(@guarapuava)
 
-    within("#unavailable_spaces") { click_on "Ver espaço" }
+    within("#unavailable_spaces") { click_on "Ver ambiente" }
 
     assert_current_path admin_campus_space_path(@guarapuava, space)
     assert_selector "h1", text: "Sala 1"
@@ -190,11 +213,11 @@ class ManageSpacesTest < ApplicationSystemTestCase
     space = create(:space, campus: @guarapuava, building: @bloco_b, name: "Sala 1")
     visit admin_campus_space_path(@guarapuava, space)
 
-    accept_confirm(/Desativar o espaço Sala 1\? Ele deixará de aparecer na reserva/) do
+    accept_confirm(/Desativar o ambiente Sala 1\? Ele deixará de aparecer na reserva/) do
       click_on "Desativar"
     end
 
-    assert_flash_message "Espaço desativado. Ele deixa de aparecer na reserva."
+    assert_flash_message "Ambiente desativado. Ele deixa de aparecer na reserva."
     within("#space_status") { assert_text "Desativado" }
     assert_button "Reativar"
     assert_no_button "Desativar"
@@ -206,7 +229,7 @@ class ManageSpacesTest < ApplicationSystemTestCase
     visit admin_campus_space_path(@guarapuava, space)
     click_on "Reativar"
 
-    assert_flash_message "Espaço reativado. Ele volta a aparecer na reserva e pode ser reservado."
+    assert_flash_message "Ambiente reativado. Ele volta a aparecer na reserva e pode ser reservado."
     within("#space_status") { assert_text "Disponível" }
     assert_button "Desativar"
   end
@@ -239,14 +262,12 @@ class ManageSpacesTest < ApplicationSystemTestCase
     visit new_admin_campus_space_path(@guarapuava)
 
     assert_equal "space_building_id", page.evaluate_script("document.activeElement.id")
-    send_keys "Bloco B", :tab, "Sala 7", :tab, "Térreo", :tab, "Biblioteca", :tab, :space, :tab, :tab, :tab, :enter
+    send_keys "Bloco B", :tab, "Audit", :tab, "Sala 7", :tab, "Térreo", :tab, "Termo", :tab, :tab, :tab, :tab, :space, :tab, :tab, :enter
 
-    assert_flash_message "Espaço cadastrado com sucesso."
-    within("tbody tr", text: "Sala 7") do
-      assert_text "Bloco B"
-      assert_text "Biblioteca"
-      assert_text "Precisa de aprovação"
-    end
+    assert_flash_message "Ambiente cadastrado com sucesso."
+    assert_selector "h1", text: "Sala 7"
+    within("#space_category") { assert_text "Auditório" }
+    within("#space_requires_accompaniment") { assert_text "Exigido" }
   end
 
   private

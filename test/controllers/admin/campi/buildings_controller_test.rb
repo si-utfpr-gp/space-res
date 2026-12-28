@@ -29,7 +29,7 @@ class Admin::Campi::BuildingsControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_buildings_path(@guarapuava)
 
     assert_select "main h1", count: 1, text: "Blocos"
-    assert_select "header p", text: "Gerencie os blocos, que organizam os espaços."
+    assert_select "header p", text: "Gerencie os blocos, que organizam os ambientes."
     assert_breadcrumbs(campus_breadcrumbs, current: "Blocos")
     assert_select "aside nav[aria-label='Menu principal'] a.active[aria-current='page']", text: /Blocos/
   end

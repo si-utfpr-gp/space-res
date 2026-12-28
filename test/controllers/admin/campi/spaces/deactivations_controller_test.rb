@@ -15,7 +15,7 @@ class Admin::Campi::Spaces::DeactivationsControllerTest < ActionDispatch::Integr
     assert_redirected_to admin_campus_space_path(@campus, space)
     assert space.reload.deactivated?
     follow_redirect!
-    assert_success_toast "Espaço desativado. Ele deixa de aparecer na reserva."
+    assert_success_toast "Ambiente desativado. Ele deixa de aparecer na reserva."
     assert_select "#space_status", text: /Desativado/
     assert_select "form[action='#{admin_campus_space_deactivation_path(@campus, space)}'] button", text: "Reativar"
   end
@@ -50,7 +50,7 @@ class Admin::Campi::Spaces::DeactivationsControllerTest < ActionDispatch::Integr
     assert_redirected_to admin_campus_space_path(@campus, space)
     assert space.reload.available?
     follow_redirect!
-    assert_success_toast "Espaço reativado. Ele volta a aparecer na reserva e pode ser reservado."
+    assert_success_toast "Ambiente reativado. Ele volta a aparecer na reserva e pode ser reservado."
     assert_select "#space_status", text: /Disponível/
   end
 
@@ -63,7 +63,7 @@ class Admin::Campi::Spaces::DeactivationsControllerTest < ActionDispatch::Integr
     assert_redirected_to admin_campus_space_path(@campus, deactivated)
     assert deactivated.reload.deactivated?
     follow_redirect!
-    assert_warning_toast "Nada foi alterado: o espaço está desativado."
+    assert_warning_toast "Nada foi alterado: o ambiente está desativado."
   end
 
   test "does not reactivate a space that is not deactivated, and says why" do
@@ -74,7 +74,7 @@ class Admin::Campi::Spaces::DeactivationsControllerTest < ActionDispatch::Integr
     assert_redirected_to admin_campus_space_path(@campus, unavailable)
     assert_equal [ "unavailable", "Sala em reforma" ], [ unavailable.reload.status, unavailable.unavailability_reason ]
     follow_redirect!
-    assert_warning_toast "Nada foi alterado: o espaço está indisponível."
+    assert_warning_toast "Nada foi alterado: o ambiente está indisponível."
   end
 
   test "does not find a space of another campus through this campus" do

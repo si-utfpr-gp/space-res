@@ -30,8 +30,8 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
     assert_select "#spaces_summary" do
       assert_select "p", text: "7"
       assert_select "p", text: "5 disponíveis, 1 indisponível e 1 desativado."
-      assert_select "a[href='#{admin_campus_spaces_path(@campus)}']", text: "Ver todos os espaços"
-      assert_select "a[href='#{new_admin_campus_space_path(@campus)}']", text: "Cadastrar espaço"
+      assert_select "a[href='#{admin_campus_spaces_path(@campus)}']", text: "Ver todos os ambientes"
+      assert_select "a[href='#{new_admin_campus_space_path(@campus)}']", text: "Cadastrar ambiente"
     end
   end
 
@@ -57,7 +57,7 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#departments_summary" do
       assert_select "p", text: "2"
-      assert_select "p", text: "Respondem pelos espaços e liberam as reservas."
+      assert_select "p", text: "Respondem pelos ambientes e liberam as reservas."
       assert_select "a[href='#{admin_campus_departments_path(@campus)}']", text: "Ver todos os departamentos"
       assert_select "a[href='#{new_admin_campus_department_path(@campus)}']", text: "Cadastrar departamento"
     end
@@ -72,11 +72,11 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_path(@campus)
 
     assert_select "#unavailable_spaces" do
-      assert_select "h2", text: "Espaços indisponíveis"
+      assert_select "h2", text: "Ambientes indisponíveis"
       assert_select "li", count: 1
       assert_select "li p", text: /Sala B102\s+· Bloco B/
       assert_select "li p", text: "Motivo: Sala em reforma"
-      assert_select "li a[href='#{admin_campus_space_path(@campus, space)}']", text: "Ver espaço Sala B102"
+      assert_select "li a[href='#{admin_campus_space_path(@campus, space)}']", text: "Ver ambiente Sala B102"
     end
   end
 
@@ -87,17 +87,17 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_path(@campus)
 
     assert_select "#buildings_summary p", text: "<b>Bloco</b>."
-    assert_select "#unavailable_spaces li a", text: "Ver espaço Sala \"<i>1</i>\""
+    assert_select "#unavailable_spaces li a", text: "Ver ambiente Sala \"<i>1</i>\""
     assert_select "#buildings_summary b, #unavailable_spaces i", count: 0
   end
 
   test "tells when the campus has no registrations" do
     get admin_campus_path(@campus)
 
-    assert_select "#spaces_summary p", text: "Nenhum espaço cadastrado."
+    assert_select "#spaces_summary p", text: "Nenhum ambiente cadastrado."
     assert_select "#buildings_summary p", text: "Nenhum bloco cadastrado."
     assert_select "#departments_summary p", text: "Nenhum departamento cadastrado."
-    assert_select "#unavailable_spaces p", text: "Nenhum espaço indisponível."
+    assert_select "#unavailable_spaces p", text: "Nenhum ambiente indisponível."
   end
 
   test "shows the new campus form" do
@@ -213,7 +213,7 @@ class Admin::CampiControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to admin_campus_path(@campus)
     follow_redirect!
-    assert_alert_toast "Não é possível excluir o campus porque ele tem espaços cadastrados. Exclua-os antes."
+    assert_alert_toast "Não é possível excluir o campus porque ele tem ambientes cadastrados. Exclua-os antes."
   end
 
   test "refuses to delete a campus that has departments and stays on its page" do

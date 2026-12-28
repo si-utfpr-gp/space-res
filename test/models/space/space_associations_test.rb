@@ -9,8 +9,8 @@ class SpaceAssociationsTest < ActiveSupport::TestCase
   should belong_to(:usage_term).optional
 
   test "translates the model name" do
-    assert_equal "Espaço", Space.model_name.human
-    assert_equal "Espaços", Space.model_name.human(count: 2)
+    assert_equal "Ambiente", Space.model_name.human
+    assert_equal "Ambientes", Space.model_name.human(count: 2)
   end
 
   test "translates the attributes shown in the forms" do

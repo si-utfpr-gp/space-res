@@ -45,7 +45,7 @@ class ManageDepartmentsOnPhoneTest < ApplicationSystemTestCase
     visit admin_campus_path(@campus)
 
     within("#departments_summary") do
-      assert_text "Respondem pelos espaços e liberam as reservas."
+      assert_text "Respondem pelos ambientes e liberam as reservas."
       assert_operator find_link("Cadastrar").rect.height, :>=, 44
     end
     assert_no_horizontal_scroll

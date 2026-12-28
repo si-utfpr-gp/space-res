@@ -43,7 +43,7 @@ pt-BR:
         unavailability_reason: "Ex.: Sala em reforma"
       usage_term:
         title: "Ex.: Termo de uso do laboratório de informática"
-        content: Escreva as regras de uso e as responsabilidades de quem reserva o espaço.
+        content: Escreva as regras de uso e as responsabilidades de quem reserva o ambiente.
     search:
       no_results: Nenhum resultado para "%{term}"
   users:
@@ -57,7 +57,7 @@ pt-BR:
           admin: Área administrativa
           administration: Administração
           overview: Visão geral
-          spaces: Espaços
+          spaces: Ambientes
           buildings: Blocos
           departments: Departamentos
           users: Usuários
@@ -137,12 +137,12 @@ pt-BR:
         campi: Campi
         new_campus: Cadastrar campus
         no_campi: Nenhum campus cadastrado.
-        spaces: Espaços
+        spaces: Ambientes
         buildings: Blocos
         departments: Departamentos
         unavailable_spaces:
-          one: 1 espaço indisponível
-          other: "%{count} espaços indisponíveis"
+          one: 1 ambiente indisponível
+          other: "%{count} ambientes indisponíveis"
         manage: Gerenciar %{campus}
     campi:
       show:
@@ -152,10 +152,10 @@ pt-BR:
         summaries: Cadastros
         sentence: "%{list}."
         spaces_summary:
-          title: Espaços
-          empty: Nenhum espaço cadastrado.
-          view_all_html: Ver todos<span class="sr-only"> os espaços</span>
-          new_html: Cadastrar<span class="sr-only"> espaço</span>
+          title: Ambientes
+          empty: Nenhum ambiente cadastrado.
+          view_all_html: Ver todos<span class="sr-only"> os ambientes</span>
+          new_html: Cadastrar<span class="sr-only"> ambiente</span>
         spaces_by_status:
           available:
             one: 1 disponível
@@ -173,16 +173,16 @@ pt-BR:
           new_html: Cadastrar<span class="sr-only"> bloco</span>
         departments_summary:
           title: Departamentos
-          description: Respondem pelos espaços e liberam as reservas.
+          description: Respondem pelos ambientes e liberam as reservas.
           empty: Nenhum departamento cadastrado.
           view_all_html: Ver todos<span class="sr-only"> os departamentos</span>
           new_html: Cadastrar<span class="sr-only"> departamento</span>
         unavailable_spaces:
-          title: Espaços indisponíveis
+          title: Ambientes indisponíveis
           description: Aparecem na reserva, mas não podem ser reservados até voltarem a ficar disponíveis.
-          empty: Nenhum espaço indisponível.
+          empty: Nenhum ambiente indisponível.
           reason: "Motivo: %{reason}"
-          show_html: Ver espaço<span class="sr-only"> %{name}</span>
+          show_html: Ver ambiente<span class="sr-only"> %{name}</span>
       new:
         title: Novo campus
         subtitle: Preencha as informações do novo campus.
@@ -200,7 +200,7 @@ pt-BR:
       buildings:
         index:
           title: Blocos
-          subtitle: Gerencie os blocos, que organizam os espaços.
+          subtitle: Gerencie os blocos, que organizam os ambientes.
           breadcrumb: Blocos
           new: Novo bloco
           empty: Nenhum bloco cadastrado.
@@ -246,7 +246,7 @@ pt-BR:
       departments:
         index:
           title: Departamentos
-          subtitle: Gerencie os departamentos, que respondem pelos espaços e liberam as reservas.
+          subtitle: Gerencie os departamentos, que respondem pelos ambientes e liberam as reservas.
           breadcrumb: Departamentos
           new: Novo departamento
           empty: Nenhum departamento cadastrado.
@@ -267,110 +267,177 @@ pt-BR:
         destroy:
           success: Departamento excluído com sucesso.
       spaces:
-        confirm_destroy: Excluir o espaço %{name}? A exclusão não pode ser desfeita. Para só tirar o espaço de uso, desative-o na página do espaço.
-        confirm_deactivation: Desativar o espaço %{name}? Ele deixará de aparecer na reserva. Para impedir as reservas só por um tempo, use "Marcar como indisponível".
+        confirm_destroy: Excluir o ambiente %{name}? A exclusão não pode ser desfeita. Para só tirar o ambiente de uso, desative-o na página do ambiente.
+        confirm_deactivation: Desativar o ambiente %{name}? Ele deixará de aparecer na reserva. Para impedir as reservas só por um tempo, use "Marcar como indisponível".
         no_building: Sem bloco
-        no_department: Sem departamento
         no_usage_term: Sem termo de uso
         status:
           available: Disponível
           unavailable: Indisponível
           deactivated: Desativado
-        status_unchanged: "Nada foi alterado: o espaço está %{status}."
-        approval:
-          required: Precisa de aprovação
-          not_required: Não precisa de aprovação
-          description:
-            not_required: Não. As reservas são confirmadas sem liberação.
-            by_department: Sim. As reservas são liberadas pelos usuários do departamento %{department}.
-            by_administrators: Sim. Como o espaço não tem departamento responsável, só os administradores liberam as reservas.
+        status_unchanged: "Nada foi alterado: o ambiente está %{status}."
+        category:
+          classroom: Sala de aula
+          laboratory: Laboratório
+          auditorium: Auditório
+          meeting_room: Sala de reunião
+          sports_court: Quadra esportiva
+          none: Sem categoria
+        reservation_rules:
+          title: Regras de reserva
+          min_advance_hours:
+            title: Antecedência mínima
+            hint: Tempo entre o pedido e o início da reserva. Use 0 para aceitar pedidos até a hora.
+            description:
+              zero: Sem antecedência mínima
+              one: 1 hora
+              other: "%{count} horas"
+          requires_supervision:
+            title: Supervisão
+            hint: Fora do horário institucional, o responsável precisa confirmar que vai supervisionar.
+            "on": Exigida fora do horário institucional
+            "off": Não exigida
+          requires_technical_preparation:
+            title: Preparação técnica
+            hint: Só avisa o responsável na hora de decidir.
+            "on": Precisa de preparação ou acompanhamento técnico
+            "off": Não precisa
+          requires_accompaniment:
+            title: Acompanhamento de discente
+            hint: Quando quem pede é discente, o responsável precisa confirmar que vai acompanhar.
+            "on": Exigido
+            "off": Não exigido
         index:
-          title: Espaços
-          subtitle: Gerencie as salas, os laboratórios e os outros espaços que podem ser reservados.
-          breadcrumb: Espaços
-          new: Novo espaço
-          empty: Nenhum espaço cadastrado.
-          approval: Aprovação
+          title: Ambientes
+          subtitle: Gerencie as salas, os laboratórios e os outros ambientes que podem ser reservados.
+          breadcrumb: Ambientes
+          new: Novo ambiente
+          empty: Nenhum ambiente cadastrado.
+          subspaces: Subambientes
+          subspaces_count:
+            zero: Sem subambientes
+            one: 1 subambiente
+            other: "%{count} subambientes"
           actions: Ações
         filters:
-          label: Filtrar espaços
+          label: Filtrar ambientes
           name_placeholder: Buscar pelo nome
           all_buildings: Todos os blocos
+          all_categories: Todas as categorias
           all_statuses: Todas as situações
           submit: Filtrar
           count:
-            one: 1 espaço
-            other: "%{count} espaços"
-          no_results: Nenhum espaço encontrado com estes filtros.
+            one: 1 ambiente
+            other: "%{count} ambientes"
+          no_results: Nenhum ambiente encontrado com estes filtros.
           clear: Limpar filtros
         show:
-          subtitle: Dados do espaço e de como ele é reservado.
+          subtitle: Dados do ambiente e de como ele é reservado.
+          subspace_subtitle: "Subambiente do %{name}, com regras de reserva próprias."
           status_hint:
-            available: O espaço aparece na reserva e pode ser reservado.
-            unavailable: O espaço aparece na reserva, mas não pode ser reservado. Quem tenta reservar vê o motivo.
-            deactivated: O espaço não aparece na reserva. O cadastro continua guardado.
+            available: O ambiente aparece na reserva e pode ser reservado.
+            unavailable: O ambiente aparece na reserva, mas não pode ser reservado. Quem tenta reservar vê o motivo.
+            deactivated: O ambiente não aparece na reserva. O cadastro continua guardado.
           mark_unavailable: Marcar como indisponível
           change_reason: Alterar motivo
           end_unavailability: Tornar disponível
           deactivate: Desativar
           reactivate: Reativar
         new:
-          title: Novo espaço
-          subtitle: Preencha as informações do novo espaço.
+          title: Novo ambiente
+          subtitle: Depois de salvar, você pode dividir o ambiente em subambientes.
           breadcrumb: Novo
         edit:
-          title: Editar espaço
-          subtitle: Altere as informações do espaço.
           breadcrumb: Editar
+          space:
+            title: Editar ambiente
+            subtitle: Altere as informações do ambiente.
+          subspace:
+            title: Editar subambiente
+            subtitle: Altere as informações deste subambiente. Os outros não mudam.
         form:
-          building_hint: Escolha "Sem bloco" para espaços fora de blocos, como a quadra e o planetário.
-          approval_hint: Com departamento responsável, os usuários do departamento liberam as reservas. Sem departamento, só os administradores.
-          usage_term_hint: Quem reservar o espaço precisará aceitar este termo.
+          space_data: Dados do ambiente
+          choose_building: Selecione o bloco
+          building_hint: Só aparecem os blocos ativos.
+          choose_category: Selecione a categoria
+          category_hint: Vale também para os subambientes.
+          choose_usage_term: Selecione o termo
+          usage_term_hint: Quem reservar o ambiente ou um subambiente dele precisa aceitar este termo.
+        subspace_form:
+          subspace_data: Dados do subambiente
+          parent_html: "Faz parte do ambiente <strong>%{name}</strong> e usa o bloco, a categoria e o termo de uso dele."
+        subspaces:
+          title: Subambientes
+          add: Adicionar subambientes
+          reactivate_first: Reative o ambiente para adicionar subambientes.
+          count:
+            zero: Nenhum subambiente. Divida o ambiente em partes que possam ser reservadas separadamente.
+            one: 1 subambiente, que pode ser reservado separadamente.
+            other: "%{count} subambientes, que podem ser reservados separadamente."
+          new:
+            title: Adicionar subambientes
+            parent: "Ficam dentro do ambiente %{name} e usam o bloco, a categoria e o termo de uso dele."
+            name_placeholder: "Ex.: Estação"
+            description_placeholder: "Ex.: Mesa com computador."
+            description_hint: A mesma para todos. Depois, você pode editar cada um.
+            submit: Adicionar
+            preview:
+              one: "Será criado: {first}."
+              many: "Serão criados {count}: de {first} a {last}."
+              none: "Informe o nome e uma quantidade de 1 a %{max}."
+          create:
+            success:
+              one: Subambiente cadastrado com sucesso.
+              other: "%{count} subambientes cadastrados com sucesso."
         create:
-          success: Espaço cadastrado com sucesso.
+          success: Ambiente cadastrado com sucesso.
         update:
-          success: Espaço atualizado com sucesso.
+          success:
+            space: Ambiente atualizado com sucesso.
+            subspace: Subambiente atualizado com sucesso.
         destroy:
-          success: Espaço excluído com sucesso.
+          success:
+            space: Ambiente excluído com sucesso.
+            subspace: Subambiente excluído com sucesso.
         unavailabilities:
           breadcrumb: Indisponibilidade
           new:
             title: Marcar como indisponível
-            subtitle: O espaço %{name} vai continuar aparecendo na reserva, mas não poderá ser reservado.
+            subtitle: O ambiente %{name} vai continuar aparecendo na reserva, mas não poderá ser reservado.
           edit:
             title: Alterar motivo
-            subtitle: O novo motivo aparece para quem tenta reservar o espaço %{name}.
+            subtitle: O novo motivo aparece para quem tenta reservar o ambiente %{name}.
           form:
-            reason_hint: Aparece para quem tenta reservar o espaço. Até %{count} caracteres.
+            reason_hint: Aparece para quem tenta reservar o ambiente. Até %{count} caracteres.
           create:
-            success: Espaço marcado como indisponível. Ele continua aparecendo na reserva, mas não pode ser reservado.
+            success: Ambiente marcado como indisponível. Ele continua aparecendo na reserva, mas não pode ser reservado.
           update:
             success: Motivo da indisponibilidade alterado.
           destroy:
-            success: Espaço disponível de novo. Ele pode voltar a ser reservado.
+            success: Ambiente disponível de novo. Ele pode voltar a ser reservado.
         deactivations:
           create:
-            success: Espaço desativado. Ele deixa de aparecer na reserva.
+            success: Ambiente desativado. Ele deixa de aparecer na reserva.
           destroy:
-            success: Espaço reativado. Ele volta a aparecer na reserva e pode ser reservado.
+            success: Ambiente reativado. Ele volta a aparecer na reserva e pode ser reservado.
     usage_terms:
       confirm_destroy: Excluir o termo %{title}?
       index:
         title: Termos de uso
-        subtitle: Gerencie os termos de uso e responsabilidade que os espaços podem exigir.
+        subtitle: Gerencie os termos de uso e responsabilidade que os ambientes podem exigir.
         breadcrumb: Termos de uso
         new: Novo termo
         empty: Nenhum termo de uso cadastrado.
         actions: Ações
       show:
-        subtitle: Termo de uso e responsabilidade dos espaços.
+        subtitle: Termo de uso e responsabilidade dos ambientes.
       new:
         title: Novo termo de uso
         subtitle: Preencha o título e o texto do novo termo.
         breadcrumb: Novo
       edit:
         title: Editar termo de uso
-        subtitle: Altere o título ou o texto. A alteração vale para todos os espaços que usam o termo.
+        subtitle: Altere o título ou o texto. A alteração vale para todos os ambientes que usam o termo.
         breadcrumb: Editar
       create:
         success: Termo de uso cadastrado com sucesso.
@@ -393,7 +460,7 @@ pt-BR:
         no_department: Sem departamento
         role_hint: O responsável analisa as solicitações dos seus ambientes. O administrador também gerencia o sistema. Os vínculos com ambientes são mantidos ao mudar o perfil.
         no_institutional_link: Não informado
-        institutional_link_hint: Opcional. Alguns espaços exigem acompanhamento quando quem reserva é discente.
+        institutional_link_hint: Opcional. Alguns ambientes exigem acompanhamento quando quem reserva é discente.
         department_hint: Atribua departamento apenas a docentes e técnicos.
       update:
         success: Usuário atualizado com sucesso.

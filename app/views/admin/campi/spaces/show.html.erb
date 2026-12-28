@@ -1,7 +1,6 @@
 <% provide :title, @space.name %>
 <% provide :head_title, @space.name %>
-<% provide :head_subtitle, t(".subtitle") %>
-<% presenter = Admin::SpacePresenter.new(@space) %>
+<% provide :head_subtitle, @space.subspace? ? t(".subspace_subtitle", name: @space.parent.name) : t(".subtitle") %>
 
 <div class="space-y-4 sm:space-y-6">
   <div class="flex flex-wrap gap-2 sm:justify-end">
@@ -20,34 +19,6 @@
     <% end %>
   </div>
 
-  <dl id="space_details" class="grid gap-4 rounded-xl border border-gray-200 bg-white p-4 text-sm sm:grid-cols-2 sm:p-6">
-    <div>
-      <dt class="font-medium text-gray-500"><%= Space.human_attribute_name(:status) %></dt>
-      <dd id="space_status" class="text-dark">
-        <span class="font-medium"><%= presenter.status_label %></span>
-        <span class="block text-xs text-gray-500"><%= t(".status_hint.#{@space.status}") %></span>
-        <%= render "unavailability_reason", space: @space if @space.unavailable? %>
-      </dd>
-    </div>
-    <div>
-      <dt class="font-medium text-gray-500"><%= Space.human_attribute_name(:requires_approval) %></dt>
-      <dd id="space_approval" class="text-dark"><%= presenter.approval_description %></dd>
-    </div>
-    <div>
-      <dt class="font-medium text-gray-500"><%= Space.human_attribute_name(:building) %></dt>
-      <dd class="break-words text-dark"><%= presenter.building_name %></dd>
-    </div>
-    <div>
-      <dt class="font-medium text-gray-500"><%= Space.human_attribute_name(:department) %></dt>
-      <dd class="break-words text-dark"><%= presenter.department_name %></dd>
-    </div>
-    <div>
-      <dt class="font-medium text-gray-500"><%= Space.human_attribute_name(:usage_term) %></dt>
-      <dd id="space_usage_term" class="break-words text-dark"><%= render "usage_term", usage_term: @space.usage_term %></dd>
-    </div>
-    <div class="sm:col-span-2">
-      <dt class="font-medium text-gray-500"><%= Space.human_attribute_name(:description) %></dt>
-      <dd id="space_description" class="whitespace-pre-line break-words text-dark"><%= @space.description %></dd>
-    </div>
-  </dl>
+  <%= render "details", space: @space %>
+  <%= render "subspaces", campus: @campus, space: @space unless @space.subspace? %>
 </div>

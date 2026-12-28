@@ -10,6 +10,13 @@ FactoryBot.define do
       building { association :building, campus: campus }
     end
 
+    # With everything the registration asks for; without it, a space as registered before those rules.
+    trait :complete do
+      with_building
+      category { :classroom }
+      usage_term
+    end
+
     trait :subspace do
       parent { association :space, :with_building }
       campus { parent.campus }

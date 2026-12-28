@@ -1,27 +1,38 @@
-# The texts that show a space in the administrative area, including the ones shown when an optional record is missing.
+# The texts that show a space in the administrative area, including the ones shown when a record is missing.
 class Admin::SpacePresenter
+  def self.category_options
+    Space.categories.keys.map { |category| [ I18n.t("admin.campi.spaces.category.#{category}"), category ] }
+  end
+
   def initialize(space)
     @space = space
   end
 
   def building_name
-    @space.building&.name || I18n.t("admin.campi.spaces.no_building")
+    @space.main_space.building&.name || I18n.t("admin.campi.spaces.no_building")
   end
 
-  def department_name
-    @space.department&.name || I18n.t("admin.campi.spaces.no_department")
+  # Spaces registered before the categories have none until they are edited.
+  def category_label
+    I18n.t("admin.campi.spaces.category.#{@space.main_space.category || "none"}")
   end
 
-  def approval_label
-    I18n.t(@space.requires_approval? ? "admin.campi.spaces.approval.required" : "admin.campi.spaces.approval.not_required")
+  def subspaces_label
+    I18n.t("admin.campi.spaces.index.subspaces_count", count: @space.subspaces.size)
   end
 
-  # Who releases the reservations of the space, so the administrator does not need to know the rule beforehand.
-  def approval_description
-    return I18n.t("admin.campi.spaces.approval.description.not_required") unless @space.requires_approval?
-    return I18n.t("admin.campi.spaces.approval.description.by_administrators") if @space.department.nil?
+  # Estação 2 before Estação 10.
+  def ordered_subspaces
+    @space.subspaces.sort_by { |subspace| subspace.name.downcase.split(/(\d+)/).map { |part| part.match?(/\A\d+\z/) ? [ 0, part.to_i, "" ] : [ 1, 0, part ] } }
+  end
 
-    I18n.t("admin.campi.spaces.approval.description.by_department", department: @space.department.name)
+  # What each reservation rule means for this space, by rule.
+  def reservation_rules
+    { "min_advance_hours" => I18n.t("admin.campi.spaces.reservation_rules.min_advance_hours.description", count: @space.min_advance_hours) }.merge(
+      %w[ requires_supervision requires_technical_preparation requires_accompaniment ].index_with do |rule|
+        I18n.t("admin.campi.spaces.reservation_rules.#{rule}.#{@space.public_send(rule) ? "on" : "off"}")
+      end
+    )
   end
 
   def status_label

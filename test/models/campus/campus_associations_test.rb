@@ -21,7 +21,7 @@ class CampusAssociationsTest < ActiveSupport::TestCase
 
     assert_not campus.destroy
     assert Campus.exists?(campus.id)
-    assert_equal [ "Não é possível excluir o campus porque ele tem espaços cadastrados. Exclua-os antes." ],
+    assert_equal [ "Não é possível excluir o campus porque ele tem ambientes cadastrados. Exclua-os antes." ],
                  campus.errors.full_messages
   end
 
@@ -48,7 +48,7 @@ class CampusAssociationsTest < ActiveSupport::TestCase
     create(:department, campus:)
 
     assert_not campus.destroy
-    assert_equal [ "Não é possível excluir o campus porque ele tem espaços cadastrados. Exclua-os antes." ],
+    assert_equal [ "Não é possível excluir o campus porque ele tem ambientes cadastrados. Exclua-os antes." ],
                  campus.errors.full_messages
   end
 

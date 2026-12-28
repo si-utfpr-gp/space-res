@@ -2,10 +2,10 @@ class Admin::CampiController < Admin::BaseController
   before_action :set_campus, :require_campus_access, only: [ :show, :edit, :update, :destroy ]
 
   def show
-    @space_counts = @campus.spaces.counts_by_status
+    @space_counts = @campus.spaces.main.counts_by_status
     @building_names = @campus.buildings.ordered_by_name.pluck(:name)
     @departments_count = @campus.departments.count
-    @unavailable_spaces = @campus.spaces.unavailable.ordered_by_campus_building_and_name
+    @unavailable_spaces = @campus.spaces.unavailable.ordered_by_campus_building_and_name.preload(parent: :building)
   end
 
   def new

@@ -17,6 +17,7 @@ class Admin::Campi::Spaces::BaseController < Admin::Campi::BaseController
 
     def set_breadcrumbs
       add_breadcrumb t("admin.campi.spaces.index.breadcrumb"), admin_campus_spaces_path(@campus)
+      add_breadcrumb @space.parent.name, admin_campus_space_path(@campus, @space.parent) if @space.parent
       add_breadcrumb @space.name_in_database, admin_campus_space_path(@campus, @space)
     end
 end

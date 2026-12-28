@@ -5,18 +5,19 @@
 class Admin::SpaceFiltersForm < BaseForm
   WITHOUT_BUILDING = "none"
 
-  attr_reader :campus, :name, :building, :status
+  attr_reader :campus, :name, :building, :category, :status
 
-  def initialize(campus:, name: nil, building: nil, status: nil)
+  def initialize(campus:, name: nil, building: nil, category: nil, status: nil)
     @campus = campus
     @buildings = campus.buildings.ordered_by_name.to_a
     @name = comparable_name(name)
     @building = building.to_s if known_building?(building.to_s)
+    @category = category.to_s if Space.categories.key?(category.to_s)
     @status = status.to_s if Space.statuses.key?(status.to_s)
   end
 
   def applied?
-    [ name, building, status ].any?
+    [ name, building, category, status ].any?
   end
 
   def without_building?
@@ -27,6 +28,10 @@ class Admin::SpaceFiltersForm < BaseForm
   def building_options
     [ [ I18n.t("admin.campi.spaces.no_building"), WITHOUT_BUILDING ] ] +
       @buildings.map { |item| [ item.name, item.id.to_s ] }
+  end
+
+  def category_options
+    Admin::SpacePresenter.category_options
   end
 
   def status_options

@@ -30,7 +30,7 @@ class Admin::Campi::DepartmentsControllerTest < ActionDispatch::IntegrationTest
     get admin_campus_departments_path(@guarapuava)
 
     assert_select "main h1", count: 1, text: "Departamentos"
-    assert_select "header p", text: "Gerencie os departamentos, que respondem pelos espaços e liberam as reservas."
+    assert_select "header p", text: "Gerencie os departamentos, que respondem pelos ambientes e liberam as reservas."
     assert_breadcrumbs(campus_breadcrumbs, current: "Departamentos")
     assert_select "aside nav[aria-label='Menu principal'] a.active[aria-current='page']", text: /Departamentos/
   end
@@ -221,7 +221,7 @@ class Admin::Campi::DepartmentsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to admin_campus_departments_path(@guarapuava)
     follow_redirect!
-    assert_alert_toast "Não é possível excluir o departamento porque ele tem espaços vinculados. Troque ou remova o departamento desses espaços antes."
+    assert_alert_toast "Não é possível excluir o departamento porque ele tem ambientes vinculados. Troque ou remova o departamento desses ambientes antes."
     assert_equal [ "Biblioteca" ], listed_department_names
   end
 

@@ -1,0 +1,7 @@
+<% content_for :modal_actions do %>
+  <button type="submit" form="new_subspaces" class="btn btn-md btn-primary"><%= t(".submit") %></button>
+<% end %>
+
+<%= render layout: "shared/modal", locals: { title: t(".title") } do %>
+  <%= render "form", campus: @campus, space: @space, form: @form %>
+<% end %>

@@ -14,12 +14,12 @@ class FilterSpacesTest < ApplicationSystemTestCase
 
   test "choosing a building updates the table without reloading the page and the URL gains the filter" do
     visit admin_campus_spaces_path(@campus)
-    assert_selector "#spaces_count", text: "3 espaços"
+    assert_selector "#spaces_count", text: "3 ambientes"
     mark_page
 
     select "Bloco C", from: "Bloco"
 
-    assert_selector "#spaces_count", text: "1 espaço"
+    assert_selector "#spaces_count", text: "1 ambiente"
     assert_selector "tbody tr", count: 1
     assert_selector "tbody tr", text: "Laboratório de Informática C3"
     assert_no_text "Sala 1"
@@ -46,7 +46,7 @@ class FilterSpacesTest < ApplicationSystemTestCase
 
     fill_in "Nome", with: "laboratorio"
 
-    assert_selector "#spaces_count", text: "1 espaço"
+    assert_selector "#spaces_count", text: "1 ambiente"
     assert_selector "tbody tr", count: 1
     assert_selector "tbody tr", text: "Laboratório de Informática C3"
     assert_current_path(/filters(%5B|\[)name(%5D|\])=laboratorio/, ignore_query: false)
@@ -57,12 +57,12 @@ class FilterSpacesTest < ApplicationSystemTestCase
     visit admin_campus_spaces_path(@campus)
 
     fill_in "Nome", with: "sala"
-    assert_selector "#spaces_count", text: "1 espaço"
+    assert_selector "#spaces_count", text: "1 ambiente"
     assert_selector "tbody tr", text: "Sala 1"
 
     assert_equal find_field("Nome"), page.active_element
     send_keys "x"
-    assert_text "Nenhum espaço encontrado com estes filtros."
+    assert_text "Nenhum ambiente encontrado com estes filtros."
     assert_field "Nome", with: "salax"
   end
 
@@ -77,7 +77,7 @@ class FilterSpacesTest < ApplicationSystemTestCase
 
     assert_field "Nome", with: "informatica"
     assert_select "Bloco", selected: "Bloco C"
-    assert_selector "#spaces_count", text: "1 espaço"
+    assert_selector "#spaces_count", text: "1 ambiente"
     assert_selector "tbody tr", count: 1
     assert_selector "tbody tr", text: "Laboratório de Informática C3"
   end
@@ -95,7 +95,7 @@ class FilterSpacesTest < ApplicationSystemTestCase
     assert_field "Nome", with: ""
     assert_select "Bloco", selected: "Todos os blocos"
     assert_select "Situação", selected: "Todas as situações"
-    assert_selector "#spaces_count", text: "3 espaços"
+    assert_selector "#spaces_count", text: "3 ambientes"
     assert_selector "tbody tr", count: 3
     assert_no_link "Limpar filtros"
   end
@@ -105,8 +105,8 @@ class FilterSpacesTest < ApplicationSystemTestCase
 
     fill_in "Nome", with: "auditório"
 
-    assert_text "Nenhum espaço encontrado com estes filtros."
-    assert_selector "#spaces_count", text: "0 espaços"
+    assert_text "Nenhum ambiente encontrado com estes filtros."
+    assert_selector "#spaces_count", text: "0 ambientes"
     assert_no_selector "table"
     assert_link "Limpar filtros"
   end
@@ -115,16 +115,16 @@ class FilterSpacesTest < ApplicationSystemTestCase
     campus = create(:campus, name: "Toledo")
     space = create(:space, campus: campus, name: "Sala T1")
     visit admin_campus_spaces_path(campus)
-    assert_selector "#spaces_count", text: "1 espaço"
+    assert_selector "#spaces_count", text: "1 ambiente"
     mark_page
 
     space.destroy!
     fill_in "Nome", with: "sala"
 
-    assert_text "Nenhum espaço cadastrado."
+    assert_text "Nenhum ambiente cadastrado."
     assert_no_text "Content missing"
     assert_no_selector "table"
-    assert_selector "[aria-live='polite']", text: "Nenhum espaço cadastrado.", visible: :all
+    assert_selector "[aria-live='polite']", text: "Nenhum ambiente cadastrado.", visible: :all
     assert_page_not_reloaded
   end
 

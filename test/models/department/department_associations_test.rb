@@ -23,7 +23,7 @@ class DepartmentAssociationsTest < ActiveSupport::TestCase
 
     assert_not department.destroy
     assert Department.exists?(department.id)
-    assert_equal [ "Não é possível excluir o departamento porque ele tem espaços vinculados. Troque ou remova o departamento desses espaços antes." ],
+    assert_equal [ "Não é possível excluir o departamento porque ele tem ambientes vinculados. Troque ou remova o departamento desses ambientes antes." ],
                  department.errors.full_messages
   end
 

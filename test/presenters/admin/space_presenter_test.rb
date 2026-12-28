@@ -4,7 +4,6 @@ class Admin::SpacePresenterTest < ActiveSupport::TestCase
   setup do
     @campus = create(:campus, name: "Guarapuava")
     @building = create(:building, campus: @campus, name: "Bloco B")
-    @department = create(:department, name: "Biblioteca")
   end
 
   test "shows the building of a space" do
@@ -15,23 +14,22 @@ class Admin::SpacePresenterTest < ActiveSupport::TestCase
     assert_equal "Sem bloco", present(building: nil).building_name
   end
 
-  test "shows the department, or a placeholder when there is none" do
-    assert_equal "Biblioteca", present(department: @department).department_name
-    assert_equal "Sem departamento", present(department: nil).department_name
+  test "shows the building and the category of the parent of a subspace" do
+    laboratory = create(:space, campus: @campus, building: @building, category: :laboratory)
+    presenter = present(parent: laboratory)
+
+    assert_equal [ "Bloco B", "Laboratório" ], [ presenter.building_name, presenter.category_label ]
   end
 
-  test "labels whether the reservations need approval" do
-    assert_equal "Precisa de aprovação", present(requires_approval: true).approval_label
-    assert_equal "Não precisa de aprovação", present(requires_approval: false).approval_label
+  test "shows a placeholder for a space without category" do
+    assert_equal "Sem categoria", present.category_label
   end
 
-  test "describes who releases the reservations" do
-    assert_equal "Não. As reservas são confirmadas sem liberação.",
-                 present(requires_approval: false, department: @department).approval_description
-    assert_equal "Sim. As reservas são liberadas pelos usuários do departamento Biblioteca.",
-                 present(requires_approval: true, department: @department).approval_description
-    assert_equal "Sim. Como o espaço não tem departamento responsável, só os administradores liberam as reservas.",
-                 present(requires_approval: true, department: nil).approval_description
+  test "describes the reservation rules" do
+    assert_equal [ "Sem antecedência mínima", "Não exigida", "Não precisa", "Não exigido" ], present.reservation_rules.values
+    assert_equal [ "1 hora", "Exigida fora do horário institucional", "Precisa de preparação ou acompanhamento técnico", "Exigido" ],
+                 present(min_advance_hours: 1, requires_supervision: true, requires_technical_preparation: true, requires_accompaniment: true)
+                   .reservation_rules.values
   end
 
   test "labels each status" do

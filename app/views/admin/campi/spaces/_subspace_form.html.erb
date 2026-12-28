@@ -1,0 +1,10 @@
+<%# locals: (campus:, space:, cancel_path:) %>
+<%= form_with model: [ :admin, campus, space ], class: "rounded-xl border border-gray-200 bg-white p-4 sm:p-6" do |f| %>
+  <h2 class="mb-4 text-lg font-semibold text-ink"><%= t(".subspace_data") %></h2>
+  <p id="subspace_parent" class="wrap-anywhere mb-4 rounded-lg bg-neutral p-3 text-sm text-ink"><%= t(".parent_html", name: space.parent.name) %></p>
+  <%= f.input :name, autofocus: true, placeholder: t("admin.campi.spaces.subspaces.new.name_placeholder") %>
+  <%= f.input :description, type: :textarea, rows: 3, placeholder: t("admin.campi.spaces.subspaces.new.description_placeholder") %>
+
+  <%= render "admin/campi/spaces/reservation_rules", f: f %>
+  <%= render "admin/campi/spaces/form_actions", f: f, cancel_path: cancel_path %>
+<% end %>

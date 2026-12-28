@@ -1,4 +1,13 @@
 pt-BR:
+  activemodel:
+    errors:
+      models:
+        subspaces:
+          attributes:
+            name:
+              blank: Informe o nome dos subambientes.
+            quantity:
+              inclusion: Informe uma quantidade de 1 a 50.
   activerecord:
     errors:
       models:
@@ -32,11 +41,25 @@ pt-BR:
               blank: Informe o nome do departamento.
               taken: Já existe um departamento com este nome.
         space:
+          restrict_dependent_destroy:
+            has_many: Não é possível excluir o ambiente porque ele tem subambientes. Exclua-os antes.
           attributes:
             campus:
               required: Selecione o campus.
+            base:
+              parent_deactivated: O ambiente está desativado. Reative-o antes de adicionar subambientes.
+              parent_is_subspace: Um subambiente não pode ser dividido.
+            category:
+              inclusion: Selecione a categoria.
+            min_advance_hours:
+              invalid_hours: Informe um número inteiro de horas, de 0 a 8760.
+            requires_supervision: &reservation_rule
+              inclusion: Informe se esta regra vale para o ambiente.
+            requires_technical_preparation: *reservation_rule
+            requires_accompaniment: *reservation_rule
             building:
               blank: Selecione um bloco cadastrado.
+              inactive: Este bloco está inativo. Selecione um bloco ativo.
               other_campus: Selecione um bloco cadastrado.
             department:
               blank: Selecione um departamento cadastrado.
@@ -44,11 +67,12 @@ pt-BR:
             usage_term:
               blank: Selecione um termo de uso cadastrado.
             name:
-              blank: Informe o nome do espaço.
-              taken: Já existe um espaço com este nome neste bloco.
-              taken_without_building: Já existe um espaço sem bloco com este nome.
+              blank: Informe o nome do ambiente.
+              taken: Já existe um ambiente com este nome neste bloco.
+              taken_in_parent: Já existe um subambiente com este nome neste ambiente.
+              taken_without_building: Já existe um ambiente sem bloco com este nome.
             description:
-              blank: Informe a descrição do espaço.
+              blank: Informe a descrição do ambiente.
             requires_approval:
               inclusion: Informe se a reserva precisa de aprovação.
             unavailability_reason:
