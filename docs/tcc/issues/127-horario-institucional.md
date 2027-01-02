@@ -1,6 +1,6 @@
 # #127: Horário institucional e períodos de aula
 
-- **Situação:** código pronto em 2027-01-01, só na máquina do autor; aguarda a avaliação dele.
+- **Situação:** concluída em 2027-01-02, com o PR #177 mergeado na `ambientesutf` pelo autor.
 - **Branch:** `feat/LuizGustavoSantiagoo/127-horario-institucional`, a partir da `ambientesutf`.
 - **PR:** para a `ambientesutf`.
 - **Requisitos:** RF12; RN16; RNF03.
