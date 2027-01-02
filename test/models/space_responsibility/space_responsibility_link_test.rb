@@ -2,36 +2,47 @@ require "test_helper"
 
 class SpaceResponsibilityLinkTest < ActiveSupport::TestCase
   setup do
-    @author = create(:user, :admin)
+    @author = create(:user, :admin, name: "Ana")
     @space = create(:space, name: "Laboratório")
     @rita = create(:user, :responsible, name: "Rita Lima")
   end
 
-  test "links many users to a space and records each one" do
-    [ @rita, @author ].each { |user| assert link(user) }
+  test "links many users at once and records each one" do
+    assert link(@rita, @author)
 
-    assert_equal [ @rita, @author ].sort_by(&:id), @space.responsibles.sort_by(&:id)
-    assert_equal [ [ "responsible_linked", "Laboratório: #{@author.name}", @author.id ], [ "responsible_linked", "Laboratório: Rita Lima", @author.id ] ].sort, audit
+    assert_equal [ "Ana", "Rita Lima" ], @space.responsibles.pluck(:name).sort
+    assert_equal [ [ "responsible_linked", "Laboratório: Ana", @author.id ], [ "responsible_linked", "Laboratório: Rita Lima", @author.id ] ], audit
   end
 
-  test "refuses the same user twice, a user without the role, a subspace and nobody" do
+  test "who is already linked is neither repeated nor recorded again" do
     link(@rita)
 
-    assert_refused :taken, user: @rita
-    assert_refused :without_role, user: create(:user)
-    assert_refused :required, user: nil
-    assert_refused :subspace, attribute: :space, user: @rita, space: create(:space, parent: @space, campus: @space.campus)
+    assert link(@rita, @author)
+    assert_equal 2, @space.responsibilities.count
+    assert_equal 2, AuditLog.count
   end
 
-  test "refuses a user linked by another administrator at the same time" do
-    link(@rita)
-    late = SpaceResponsibility.new(space: @space, user: @rita)
-    late.define_singleton_method(:save) { super(validate: false) }
+  test "links nobody when one of them has no role, and tells who" do
+    assert_not link(@rita, create(:user, name: "Davi"))
 
-    # The failed insertion needs a transaction of its own inside the one of the test.
-    assert_not SpaceResponsibility.transaction(requires_new: true) { late.link(author: @author) || raise(ActiveRecord::Rollback) }
-    assert late.errors.added?(:user, :taken)
-    assert_equal 1, AuditLog.count
+    assert_equal [ "Davi não tem mais o perfil de responsável. Ninguém foi vinculado." ], @space.errors.full_messages
+    assert_empty @space.responsibles.reload
+    assert_empty AuditLog.all
+  end
+
+  test "asks for at least one user" do
+    assert_not link
+    assert_equal [ "Selecione ao menos uma pessoa." ], @space.errors.full_messages
+  end
+
+  test "does not accept a subspace, a user without the role or the same user twice" do
+    subspace = create(:space, parent: @space, campus: @space.campus)
+    link(@rita)
+
+    assert SpaceResponsibility.new(space: subspace, user: @rita).invalid?
+    assert SpaceResponsibility.new(space: @space, user: create(:user)).invalid?
+    assert SpaceResponsibility.new(space: @space, user: @rita).invalid?
+    assert SpaceResponsibility.new(space: @space, user: @author).valid?
   end
 
   test "unlinks and records it" do
@@ -45,15 +56,8 @@ class SpaceResponsibilityLinkTest < ActiveSupport::TestCase
 
   private
 
-    def link(user, space: @space)
-      SpaceResponsibility.new(space: space, user: user).link(author: @author)
-    end
-
-    def assert_refused(error, user:, attribute: :user, space: @space)
-      responsibility = SpaceResponsibility.new(space: space, user: user)
-
-      assert_no_difference([ "SpaceResponsibility.count", "AuditLog.count" ]) { assert_not responsibility.link(author: @author) }
-      assert_includes responsibility.errors.details[attribute].pluck(:error), error == :required ? :blank : error
+    def link(*users)
+      @space.link_responsibles(users.map(&:id), author: @author)
     end
 
     def audit

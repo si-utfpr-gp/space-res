@@ -15,15 +15,7 @@ class SpaceResponsibility < ApplicationRecord
     user.reviews_requests?
   end
 
-  # Saves the link together with its audit record.
-  def link(author:)
-    transaction { save.tap { |saved| AuditLog.record!("responsible_linked", self, author: author) if saved } }
-  rescue ActiveRecord::RecordNotUnique
-    # Another administrator linked the same user between the validation and the insertion.
-    errors.add(:user, :taken)
-    false
-  end
-
+  # The opposite of Space#link_responsibles, for one user.
   def unlink(author:)
     with_lock do
       AuditLog.record!("responsible_unlinked", self, author: author)

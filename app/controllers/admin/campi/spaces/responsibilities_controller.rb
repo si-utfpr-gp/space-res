@@ -3,17 +3,11 @@ class Admin::Campi::Spaces::ResponsibilitiesController < Admin::Campi::Spaces::B
   include OpensInModal
 
   before_action :set_users, only: [ :new, :create ]
-
-  def new
-    @responsibility = SpaceResponsibility.new
-    super
-  end
+  before_action :set_chosen_ids, only: [ :new, :create ]
 
   def create
-    @responsibility = SpaceResponsibility.new(space: @space, **params.expect(responsibility: [ :user_id ]))
-
-    if @responsibility.link(author: Current.user)
-      flash[:success] = t(".success")
+    if @space.link_responsibles(@chosen_ids, author: Current.user)
+      flash[:success] = t(".success", count: @chosen_ids.size)
       # The form is inside the modal frame; the refresh loads the whole page of the space again.
       render turbo_stream: turbo_stream.refresh(request_id: nil)
     else
@@ -34,9 +28,15 @@ class Admin::Campi::Spaces::ResponsibilitiesController < Admin::Campi::Spaces::B
       @space = @campus.spaces.main.find(params.expect(:space_id))
     end
 
-    # Lazy relation: only queried when the form is rendered.
+    # Who can be linked and who already is, even without the role. Lazy relation: only queried when the
+    # form is rendered.
     def set_users
-      @users = User.reviewers.where.not(id: @space.responsibilities.select(:user_id)).ordered_by_name
+      @users = User.reviewers.or(User.where(id: @space.responsibilities.select(:user_id))).ordered_by_name
+    end
+
+    # Without anyone checked, the form sends only a blank.
+    def set_chosen_ids
+      @chosen_ids = action_name == "create" ? params.expect(responsibility: { user_ids: [] })[:user_ids].compact_blank.map(&:to_i) : []
     end
 
     def modal_origin_path

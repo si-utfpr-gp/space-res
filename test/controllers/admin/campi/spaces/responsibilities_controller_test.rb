@@ -11,24 +11,19 @@ class Admin::Campi::Spaces::ResponsibilitiesControllerTest < ActionDispatch::Int
     @space = create(:space, :complete, campus: @campus, name: "Laboratório")
   end
 
-  test "the modal offers only who has the role and is not linked yet" do
+  test "the modal offers who has the role, with who is already linked checked and locked" do
     create(:user, name: "Comum")
-    create(:space_responsibility, space: @space, user: create(:user, :responsible, name: "Bia"))
+    bia, caio = %w[ Bia Caio ].map { |name| create(:space_responsibility, space: @space, user: create(:user, :responsible, name: name)).user }
+    caio.update!(role: :user)
 
     get new_admin_campus_space_responsibility_path(@campus, @space), headers: MODAL
 
     assert_response :success
-    assert_equal [ "Selecione", "Ana (#{@admin.email_address})", "Rita (rita@example.com)" ], css_select("dialog option").map(&:text)
+    assert_equal [ "Ana", "Bia", "Caio", "Rita" ], css_select("dialog li[data-name]").pluck("data-name")
+    assert_equal [ bia.id, caio.id ].map(&:to_s), css_select("dialog input[type='checkbox'][checked][disabled]").pluck("value")
+    assert_select "dialog li[data-name='Bia']", text: /Já vinculado/
+    assert_select "dialog input[type='checkbox']:not([disabled])[checked]", count: 0
     assert_no_match(/translation missing/i, response.body)
-  end
-
-  test "the modal tells when everyone is already linked" do
-    [ @admin, @rita ].each { |user| create(:space_responsibility, space: @space, user: user) }
-
-    get new_admin_campus_space_responsibility_path(@campus, @space), headers: MODAL
-
-    assert_select "dialog p", text: "Todas as pessoas com o perfil de responsável já estão vinculadas a este ambiente."
-    assert_select "dialog select, dialog [type='submit']", count: 0
   end
 
   test "sends the form opened outside the modal to the space" do
@@ -37,26 +32,28 @@ class Admin::Campi::Spaces::ResponsibilitiesControllerTest < ActionDispatch::Int
     assert_redirected_to admin_campus_space_path(@campus, @space)
   end
 
-  test "links a user, records the author and refreshes the page" do
-    link @rita.id
+  test "links the chosen users, records the author and refreshes the page" do
+    link @rita.id, @admin.id
 
     assert_response :success
     assert_select "turbo-stream[action='refresh']:not([request-id])"
-    assert_equal [ @rita ], @space.responsibles
-    assert_equal [ [ "responsible_linked", @admin.id ] ], AuditLog.pluck(:action, :user_id)
+    assert_equal [ @admin, @rita ], @space.responsibles.order(:name)
+    assert_equal [ [ "responsible_linked", @admin.id ] ] * 2, AuditLog.pluck(:action, :user_id)
   end
 
-  test "shows the error in the modal" do
-    link ""
+  test "asks in the modal for at least one user" do
+    link
 
     assert_response :unprocessable_content
-    assert_select "turbo-frame#modal dialog p.text-red-600", text: "Selecione uma pessoa."
+    assert_select "turbo-frame#modal dialog [role='alert']", text: "Selecione ao menos uma pessoa."
   end
 
-  test "refuses a user without the role sent directly" do
-    link create(:user).id
+  test "tells who lost the role meanwhile and keeps the others checked" do
+    link @rita.id, create(:user, name: "Davi").id
 
     assert_response :unprocessable_content
+    assert_select "dialog [role='alert']", text: /Davi não tem mais o perfil/
+    assert_select "dialog input[value='#{@rita.id}'][checked]"
     assert_empty @space.responsibles
   end
 
@@ -135,7 +132,7 @@ class Admin::Campi::Spaces::ResponsibilitiesControllerTest < ActionDispatch::Int
 
   private
 
-    def link(user_id, space: @space)
-      post admin_campus_space_responsibilities_path(@campus, space), headers: MODAL, params: { responsibility: { user_id: user_id } }
+    def link(*user_ids, space: @space)
+      post admin_campus_space_responsibilities_path(@campus, space), headers: MODAL, params: { responsibility: { user_ids: [ "", *user_ids ] } }
     end
 end
