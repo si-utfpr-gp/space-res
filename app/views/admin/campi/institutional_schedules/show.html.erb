@@ -1,0 +1,21 @@
+<% provide :title, t(".title") %>
+<% provide :head_title, t(".title") %>
+<% provide :head_subtitle, t(".subtitle") %>
+
+<%= form_with url: admin_campus_institutional_schedule_path(@campus), method: :patch, class: "@container space-y-4 @xl:space-y-6",
+              data: { controller: "admin--schedule-grid", action: "change->admin--schedule-grid#refresh",
+                      admin__schedule_grid_mark_value: t(".mark"), admin__schedule_grid_clear_value: t(".clear"),
+                      admin__schedule_grid_repeated_value: t(".repeated") } do |f| %>
+  <p role="status" class="rounded-lg bg-gray-100 px-4 py-3 text-sm text-ink"
+     data-admin--schedule-grid-target="empty" <%= "hidden" if @marked.any? %>><%= t(".empty") %></p>
+
+  <%= render "days", marked: @marked, day: @day %>
+
+  <% ClassPeriod::SHIFTS.each do |shift, periods| %>
+    <%= render "shift", shift: shift, periods: periods, marked: @marked, day: @day %>
+  <% end %>
+
+  <div class="flex justify-end bg-white @max-xl:sticky @max-xl:bottom-0 @max-xl:z-10 @max-xl:border-t @max-xl:border-gray-300 @max-xl:py-3">
+    <%= f.submit t("actions.save"), class: "@max-xl:w-full" %>
+  </div>
+<% end %>

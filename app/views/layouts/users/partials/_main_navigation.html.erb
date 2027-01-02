@@ -16,6 +16,7 @@
           <%= render "layouts/users/partials/menu_item", name: :spaces, path: admin_campus_spaces_path(current_campus), icon_name: :door %>
           <%= render "layouts/users/partials/menu_item", name: :buildings, path: admin_campus_buildings_path(current_campus), icon_name: :building_office %>
           <%= render "layouts/users/partials/menu_item", name: :departments, path: admin_campus_departments_path(current_campus), icon_name: :users %>
+          <%= render "layouts/users/partials/menu_item", name: :institutional_schedule, path: admin_campus_institutional_schedule_path(current_campus), icon_name: :clock %>
         <% else %>
           <%= render "layouts/users/partials/menu_item", name: :admin, path: admin_root_path, icon_name: :shield_check, active: :exclusive %>
         <% end %>

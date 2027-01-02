@@ -1,5 +1,5 @@
 <%# locals: (user:, departments:) %>
-<%= form_with model: [ :admin, user ], class: "rounded-xl border border-gray-200 bg-white p-4 sm:p-6" do |f| %>
+<%= form_with model: [ :admin, user ] do |f| %>
   <dl class="mb-4 space-y-3 text-sm">
     <div>
       <dt class="font-medium text-gray-500"><%= User.human_attribute_name(:name) %></dt>

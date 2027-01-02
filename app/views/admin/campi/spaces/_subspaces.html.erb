@@ -1,6 +1,6 @@
 <%# locals: (campus:, space:) %>
 <% subspaces = Admin::SpacePresenter.new(space).ordered_subspaces %>
-<section id="subspaces" aria-labelledby="subspaces_title" class="rounded-xl border border-gray-200 bg-white p-4 sm:p-6">
+<section id="subspaces" aria-labelledby="subspaces_title" class="border-t border-gray-200 pt-4 sm:pt-6">
   <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
       <h2 id="subspaces_title" class="text-lg font-semibold text-ink"><%= t("admin.campi.spaces.subspaces.title") %></h2>
@@ -10,7 +10,7 @@
       <p class="text-sm text-gray-600"><%= t("admin.campi.spaces.subspaces.reactivate_first") %></p>
     <% else %>
       <%= link_to new_admin_campus_space_subspace_path(campus, space), data: { turbo_frame: :modal },
-                  class: "btn btn-md btn-primary w-full no-underline sm:w-auto" do %>
+                  class: "btn btn-md btn-primary w-full shrink-0 no-underline sm:w-auto" do %>
         <%= icon(:add, class: "btn-icon") %>
         <span><%= t("admin.campi.spaces.subspaces.add") %></span>
       <% end %>

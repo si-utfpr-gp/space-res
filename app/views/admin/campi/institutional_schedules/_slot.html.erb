@@ -1,0 +1,11 @@
+<%# locals: (weekday:, code:, time:, shift:, marked:) %>
+<label class="relative flex cursor-pointer items-center justify-center has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/40
+              @max-xl:h-14 @max-xl:flex-col @max-xl:rounded-lg @max-xl:border @max-xl:border-gray-500 @max-xl:bg-white @max-xl:has-[:checked]:border-primary @max-xl:has-[:checked]:bg-primary @max-xl:has-[:checked]:text-white
+              @xl:h-11 @xl:hover:bg-primary/20 @xl:has-[:checked]:bg-primary/10 @xl:has-[:checked]:hover:bg-primary/20">
+  <%= check_box_tag "slots[]", "#{weekday}-#{code}", marked, id: nil,
+                    class: "h-5 w-5 cursor-pointer rounded border-gray-500 text-primary focus:ring-primary @max-xl:sr-only",
+                    aria: { label: "#{weekday_name(weekday)}, #{code}, #{time}" },
+                    data: { admin__schedule_grid_target: "slot", day: weekday, shift: shift } %>
+  <span class="text-base/5 font-semibold @xl:hidden"><%= code %></span>
+  <span class="whitespace-nowrap text-xs @xl:hidden"><%= time %></span>
+</label>

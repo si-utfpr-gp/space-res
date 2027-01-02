@@ -1,0 +1,20 @@
+<%# locals: (marked:, day:) %>
+<% scope = "admin.campi.institutional_schedules.show" %>
+<%# Without room for the seven days, as on phones, shows one at a time; the others stay in the form, only hidden. %>
+<div class="@xl:hidden">
+  <%= hidden_field_tag :day, day, id: nil, data: { admin__schedule_grid_target: "day" } %>
+  <div role="group" aria-label="<%= t("#{scope}.day") %>" class="grid grid-cols-4 gap-1.5 @3xs:gap-2">
+    <% InstitutionalScheduleSlot::WEEKDAYS.each do |weekday| %>
+      <button type="button" aria-pressed="<%= weekday == day %>" data-day="<%= weekday %>" data-label="<%= weekday_label(weekday) %>"
+              data-admin--schedule-grid-target="dayButton" data-action="admin--schedule-grid#openDay"
+              class="flex h-14 cursor-pointer flex-col items-center justify-center rounded-lg border border-gray-500 bg-white text-ink aria-pressed:border-ink aria-pressed:bg-secondary">
+        <span class="text-sm font-semibold"><span aria-hidden="true"><%= weekday_name(weekday).first(3) %></span><span class="sr-only"><%= weekday_name(weekday) %></span></span>
+        <span class="text-xs"><span data-count><%= marked.count { |marked_day, _| marked_day == weekday } %></span>/<%= ClassPeriod::CODES.size %></span>
+      </button>
+    <% end %>
+  </div>
+
+  <p class="mb-2 mt-4 text-lg font-semibold text-ink" data-admin--schedule-grid-target="dayTitle"><%= weekday_label(day) %></p>
+  <button type="button" class="btn btn-md btn-outline w-full bg-white" data-action="admin--schedule-grid#repeatOnWorkdays"><%= t("#{scope}.repeat") %></button>
+  <p role="status" class="mt-1 min-h-4 text-xs text-gray-700" data-admin--schedule-grid-target="repeated"></p>
+</div>

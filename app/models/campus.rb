@@ -10,4 +10,8 @@ class Campus < ApplicationRecord
   validates :name, presence: true, normalized_uniqueness: true
 
   scope :ordered_by_name, -> { order(:name) }
+
+  def audit_label
+    name
+  end
 end

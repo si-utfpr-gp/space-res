@@ -6,7 +6,8 @@ export default class extends Controller {
 
     static values = {
         messageType: String,
-        messageText: String
+        messageText: String,
+        closeLabel: String
     };
 
     static bgMap = {
@@ -26,17 +27,29 @@ export default class extends Controller {
         const type = this.messageTypeValue;
         const bgColor = this.constructor.bgMap[type];
 
-        Toastify({
+        const toast = Toastify({
             text,
             duration: "3000",
-            gravity: "bottom",
-            position: "left",
+            gravity: "top",
+            position: "right",
+            offset: { y: 72 }, // the height of the header, to leave the user menu free
+            close: true,
             className: "flash-success",
             style: {
                 background: bgColor,
                 borderRadius: "8px",
-                padding: "12px 20px"
+                padding: "4px 4px 4px 20px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "8px",
+                maxWidth: "min(24rem, calc(100% - 30px))"
             }
         }).showToast();
+
+        // Toastify names its button in English and draws it too small and faint to touch.
+        const button = toast.toastElement.querySelector(".toast-close");
+        button.setAttribute("aria-label", this.closeLabelValue);
+        Object.assign(button.style, { minWidth: "44px", minHeight: "44px", opacity: "1" });
     };
 }

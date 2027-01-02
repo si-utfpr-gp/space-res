@@ -60,6 +60,7 @@ pt-BR:
           spaces: Ambientes
           buildings: Blocos
           departments: Departamentos
+          institutional_schedule: Horário institucional
           users: Usuários
           usage_terms: Termos de uso
           collapse: Recolher menu
@@ -128,6 +129,8 @@ pt-BR:
         thursday: "Qui"
         friday: "Sex"
         saturday: "Sáb"
+  # By Date#wday: Sunday is 0.
+  weekdays: [ Domingo, Segunda, Terça, Quarta, Quinta, Sexta, Sábado ]
   admin:
     home:
       index:
@@ -266,6 +269,29 @@ pt-BR:
           success: Departamento atualizado com sucesso.
         destroy:
           success: Departamento excluído com sucesso.
+      institutional_schedules:
+        show:
+          title: Horário institucional
+          subtitle: Marque os períodos de aula em que a instituição funciona em cada dia. O que ficar desmarcado conta como fora do horário institucional.
+          breadcrumb: Horário institucional
+          empty: "Nenhum período marcado: todas as reservas contam como fora do horário institucional."
+          day: Dia da semana
+          repeat: Repetir de segunda a sexta
+          repeated: Copiado. Falta salvar.
+          period: Período
+          mark: Marcar
+          clear: Limpar
+          shifts:
+            morning: Manhã
+            afternoon: Tarde
+            evening: Noite
+          shift_of_day:
+            morning: a manhã de %{day}
+            afternoon: a tarde de %{day}
+            evening: a noite de %{day}
+        update:
+          success: Horário institucional salvo com sucesso.
+          unknown_slot: "O horário não foi salvo: um dos períodos enviados não existe. Confira a grade e salve de novo."
       spaces:
         confirm_destroy: Excluir o ambiente %{name}? A exclusão não pode ser desfeita. Para só tirar o ambiente de uso, desative-o na página do ambiente.
         confirm_deactivation: Desativar o ambiente %{name}? Ele deixará de aparecer na reserva. Para impedir as reservas só por um tempo, use "Marcar como indisponível".

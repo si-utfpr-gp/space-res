@@ -2,7 +2,8 @@
   <% messages.each do |type, message| %>
     <div data-controller="ui--toast"
          data-ui--toast-message-type-value="<%= type %>"
-         data-ui--toast-message-text-value="<%= helpers.sanitize_text message %>">
+         data-ui--toast-message-text-value="<%= helpers.sanitize_text message %>"
+         data-ui--toast-close-label-value="<%= helpers.t("actions.close") %>">
     </div>
   <% end %>
 </div>

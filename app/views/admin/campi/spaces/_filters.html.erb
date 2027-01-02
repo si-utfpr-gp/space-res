@@ -5,7 +5,7 @@
               data: { controller: "ui--filter-form", turbo_frame: "spaces_results", turbo_action: "advance",
                       ui__filter_form_frame_value: "spaces_results",
                       action: "turbo:frame-load@document->ui--filter-form#announce" },
-              class: "grid gap-x-4 rounded-xl border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4" do |f| %>
+              class: "grid gap-x-4 sm:grid-cols-2 lg:grid-cols-4" do |f| %>
   <%= f.input :name, type: :search, placeholder: t("admin.campi.spaces.filters.name_placeholder"),
                      autocomplete: "off", data: { action: "input->ui--filter-form#submitLater" } %>
   <%= f.select :building, filters.building_options, { include_blank: t("admin.campi.spaces.filters.all_buildings") },

@@ -1,0 +1,40 @@
+<%# locals: (shift:, periods:, marked:, day:) %>
+<% scope = "admin.campi.institutional_schedules.show" %>
+<%# A table with the seven days or, without room for them, the periods of one day as blocks: the same fields in both. %>
+<section aria-labelledby="<%= shift %>_title" class="relative border-gray-200 @max-xl:border-t @max-xl:pt-3">
+  <h2 id="<%= shift %>_title" class="text-lg font-semibold text-ink @max-xl:mb-2 @max-xl:flex @max-xl:min-h-11 @max-xl:items-center @xl:mb-2"><%= t("#{scope}.shifts.#{shift}") %></h2>
+  <div class="@xl:border-y @xl:border-gray-200">
+    <table class="w-full table-fixed text-sm text-ink @max-xl:block">
+      <thead class="bg-gray-100">
+        <tr>
+          <th scope="col" class="w-[22%] p-3 text-left align-top font-semibold @max-xl:hidden @4xl:w-[16%]"><%= t("#{scope}.period") %></th>
+          <% InstitutionalScheduleSlot::WEEKDAYS.each do |weekday| %>
+            <th scope="col" class="<%= class_names("px-1 pb-2 pt-3 text-center align-top font-semibold @max-xl:absolute @max-xl:right-0 @max-xl:top-3 @max-xl:p-0", "@max-xl:hidden": weekday != day) %>" data-day="<%= weekday %>">
+              <span class="hidden @4xl:block"><%= weekday_label(weekday) %></span>
+              <span class="@max-xl:hidden @4xl:hidden"><%= weekday_label(weekday, short: true) %></span>
+              <button type="button" class="btn btn-md btn-outline bg-white @xl:mt-2 @xl:@max-4xl:px-1 @xl:@max-4xl:text-xs"
+                      data-action="admin--schedule-grid#toggleShift" data-admin--schedule-grid-target="toggle" data-shift="<%= shift %>" data-day="<%= weekday %>">
+                <span>
+                  <span data-label><%= t("#{scope}.#{periods.all? { |code, _| marked.include?([ weekday, code ]) } ? "clear" : "mark"}") %></span>
+                  <span class="sr-only"><%= t("#{scope}.shift_of_day.#{shift}", day: weekday_name(weekday).downcase) %></span>
+                </span>
+              </button>
+            </th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody class="@max-xl:grid @max-xl:grid-cols-2 @max-xl:gap-2">
+        <% periods.each do |code, time| %>
+          <tr class="border-gray-200 @max-xl:contents @xl:border-t">
+            <th scope="row" class="whitespace-nowrap px-2 text-left text-xs font-normal @max-xl:hidden @4xl:px-3 @4xl:text-sm"><strong class="mr-1 font-semibold @4xl:mr-2"><%= code %></strong> <%= time %></th>
+            <% InstitutionalScheduleSlot::WEEKDAYS.each do |weekday| %>
+              <td class="<%= class_names("border-gray-200 p-0 @xl:border-l", "@max-xl:hidden": weekday != day) %>" data-day="<%= weekday %>">
+                <%= render "slot", weekday: weekday, code: code, time: time, shift: shift, marked: marked.include?([ weekday, code ]) %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
