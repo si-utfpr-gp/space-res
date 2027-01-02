@@ -36,6 +36,7 @@ Rails.application.routes.draw do
           end
         end
         resources :departments, except: :show
+        resource :institutional_schedule, only: [ :show, :update ]
         resources :spaces do
           scope module: :spaces do
             resource :unavailability, only: [ :new, :create, :edit, :update, :destroy ]

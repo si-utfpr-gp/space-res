@@ -33,7 +33,7 @@ class Users::MainMenuTest < ActionDispatch::IntegrationTest
       get path
 
       assert_equal [ "Dashboard", "Minhas reservas", "Solicitações recebidas", "Visão geral", "Ambientes", "Blocos",
-                     "Departamentos", "Usuários", "Termos de uso" ], menu_names, path
+                     "Departamentos", "Horário institucional", "Usuários", "Termos de uso" ], menu_names, path
       assert_select "aside nav h2", text: "Administração"
       assert_select "aside nav a.active[aria-current='page']", { count: 1, text: current }, path
     end
@@ -69,7 +69,7 @@ class Users::MainMenuTest < ActionDispatch::IntegrationTest
     get admin_campus_path(pato_branco)
 
     assert_select "aside nav a[href='#{admin_campus_spaces_path(pato_branco)}']", text: "Ambientes"
-    assert_select "aside nav a", count: 9
+    assert_select "aside nav a", count: 10
   end
 
   private
