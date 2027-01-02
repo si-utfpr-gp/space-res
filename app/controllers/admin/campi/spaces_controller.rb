@@ -40,7 +40,7 @@ class Admin::Campi::SpacesController < Admin::Campi::BaseController
   end
 
   def destroy
-    if @space.destroy
+    if @space.destroy_with_responsibilities(author: Current.user)
       redirect_to (@space.parent ? admin_campus_space_path(@campus, @space.parent) : admin_campus_spaces_path(@campus)),
                   success: t(".success.#{space_kind}"), status: :see_other
     else

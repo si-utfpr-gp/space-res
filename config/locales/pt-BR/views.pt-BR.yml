@@ -393,6 +393,34 @@ pt-BR:
         subspace_form:
           subspace_data: Dados do subambiente
           parent_html: "Faz parte do ambiente <strong>%{name}</strong> e usa o bloco, a categoria e o termo de uso dele."
+        responsibilities:
+          title: Responsáveis
+          subtitle: Decidem as solicitações deste ambiente e dos seus subambientes.
+          inherited_html: "São os mesmos do ambiente. Para mudar, abra %{link}."
+          add: Vincular responsáveis
+          none_active: Sem responsável ativo. Os administradores decidem as solicitações deste ambiente e dos seus subambientes.
+          inactive: "Sem efeito: a pessoa não tem mais o perfil de responsável. O vínculo volta a valer se o perfil for devolvido."
+          remove: Desvincular
+          remove_user: "Desvincular %{name}"
+          confirm_removal:
+            last: "Desvincular %{name}? O ambiente fica sem responsável ativo, e os administradores passam a decidir as solicitações."
+            other: "Desvincular %{name}? A pessoa deixa de ser responsável por este ambiente e pelos seus subambientes."
+          new:
+            title: Vincular responsáveis
+            users: Pessoas
+            choose_users: Selecione
+            search: Buscar pelo nome ou e-mail
+            not_found: Nenhuma pessoa encontrada.
+            already_linked: Já vinculado
+            more: "Mostrando {shown} de {total}. Busque para encontrar as outras."
+            hint_html: "Só aparece quem tem o perfil de responsável ou de administrador. O perfil é dado em %{link}."
+            submit: Vincular
+          create:
+            success:
+              one: Responsável vinculado com sucesso.
+              other: Responsáveis vinculados com sucesso.
+          destroy:
+            success: Responsável desvinculado com sucesso.
         subspaces:
           title: Subambientes
           add: Adicionar subambientes

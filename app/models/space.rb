@@ -118,6 +118,39 @@ class Space < ApplicationRecord
     (first...first + quantity).map { |number| "#{name} #{number}" }
   end
 
+  # Who reviews the requests of the space (RN08): linked to it, or to the space it is part of, and with a
+  # role that reviews requests. Without anyone, the administrators review them.
+  def active_responsibles
+    main_space.responsibles.reviewers
+  end
+
+  # Links all the given users, with an audit record for each one, or none of them. Who is already linked
+  # stays as it is. The lock makes two administrators linking at the same time wait for each other.
+  def link_responsibles(user_ids, author:)
+    with_lock do
+      errors.clear
+      users = User.where(id: user_ids).order(:id).to_a
+      errors.add(:base, :no_responsible_chosen) if users.empty?
+      users.reject(&:reviews_requests?).each { |user| errors.add(:base, :responsible_without_role, name: user.name) }
+      next false if errors.any?
+
+      linked_ids = responsibilities.pluck(:user_id)
+      users.reject { |user| user.id.in?(linked_ids) }.each do |user|
+        AuditLog.record!("responsible_linked", responsibilities.create!(user: user), author: author)
+      end
+      true
+    end
+  end
+
+  # A space with subspaces is not deleted, and keeps its responsible users.
+  def destroy_with_responsibilities(author:)
+    transaction do
+      responsibilities.each { |responsibility| responsibility.unlink(author: author) }
+      responsibilities.reset
+      destroy || raise(ActiveRecord::Rollback)
+    end
+  end
+
   def audit_label
     parent ? "#{parent.name} / #{name}" : name
   end

@@ -60,6 +60,23 @@ class ManageSpacesOnPhoneTest < ApplicationSystemTestCase
     assert_no_horizontal_scroll
   end
 
+  test "shows the whole text of the actions of a space on every phone width" do
+    spaces = [ create(:space, campus: @campus), create(:space, :unavailable, campus: @campus), create(:space, :deactivated, campus: @campus) ]
+
+    spaces.each do |space|
+      visit admin_campus_space_path(@campus, space)
+      [ 320, 360, 390, 430, 461, 540, 639, 640, 768 ].each do |width|
+        page.current_window.resize_to(width, 640)
+        cut = page.evaluate_script(<<~JS)
+          [...document.querySelectorAll("#space_actions .btn")]
+            .filter((button) => button.scrollHeight > button.clientHeight || button.scrollWidth > button.clientWidth)
+            .map((button) => button.textContent.trim())
+        JS
+        assert_empty cut, "#{space.status}, #{width}px"
+      end
+    end
+  end
+
   test "admin marks a space as unavailable on a phone and finds the actions easy to tap" do
     space = create(:space, campus: @campus, building: @building, name: LONG_NAME)
     visit admin_campus_space_path(@campus, space)

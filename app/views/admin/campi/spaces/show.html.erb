@@ -3,8 +3,9 @@
 <% provide :head_subtitle, @space.subspace? ? t(".subspace_subtitle", name: @space.parent.name) : t(".subtitle") %>
 
 <div class="space-y-4 sm:space-y-6">
-  <div class="flex flex-wrap gap-2 sm:justify-end">
-    <%= link_to edit_admin_campus_space_path(@campus, @space), class: "btn btn-md btn-primary flex-1 no-underline sm:flex-none" do %>
+  <%# On phones, as many equal columns as fit without breaking a word of the buttons. %>
+  <div id="space_actions" class="grid grid-cols-[repeat(auto-fit,minmax(7.25rem,1fr))] gap-2 sm:flex sm:flex-wrap sm:justify-end">
+    <%= link_to edit_admin_campus_space_path(@campus, @space), class: "btn btn-md btn-secondary flex-1 no-underline sm:flex-none" do %>
       <%= icon(:pen, class: "btn-icon-sm") %>
       <span><%= t("actions.edit") %></span>
     <% end %>
@@ -20,5 +21,6 @@
   </div>
 
   <%= render "details", space: @space %>
+  <%= render "responsibilities", campus: @campus, space: @space %>
   <%= render "subspaces", campus: @campus, space: @space unless @space.subspace? %>
 </div>

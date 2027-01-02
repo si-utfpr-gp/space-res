@@ -1,0 +1,53 @@
+<%# locals: (campus:, space:) %>
+<%# A subspace shows those of its space, which are changed on the page of the space. %>
+<% responsibilities = space.main_space.responsibilities.includes(:user).sort_by { |responsibility| responsibility.user.name.downcase } %>
+<% active_count = responsibilities.count(&:active?) %>
+<section id="responsibilities" aria-labelledby="responsibilities_title" class="border-t border-gray-200 pt-4 sm:pt-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h2 id="responsibilities_title" class="text-lg font-semibold text-ink"><%= t("admin.campi.spaces.responsibilities.title") %></h2>
+      <p class="wrap-anywhere text-sm text-gray-600">
+        <% if space.subspace? %>
+          <%= t("admin.campi.spaces.responsibilities.inherited_html", link: link_to(space.parent.name, admin_campus_space_path(campus, space.parent))) %>
+        <% else %>
+          <%= t("admin.campi.spaces.responsibilities.subtitle") %>
+        <% end %>
+      </p>
+    </div>
+    <% unless space.subspace? %>
+      <%= link_to new_admin_campus_space_responsibility_path(campus, space), data: { turbo_frame: :modal },
+                  class: "btn btn-md btn-primary w-full shrink-0 no-underline sm:w-auto" do %>
+        <%= icon(:add, class: "btn-icon") %>
+        <span><%= t("admin.campi.spaces.responsibilities.add") %></span>
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if active_count.zero? %>
+    <p id="no_active_responsible" class="mt-4 rounded-lg border border-outline px-4 py-3 text-sm text-ink"><%= t("admin.campi.spaces.responsibilities.none_active") %></p>
+  <% end %>
+
+  <% if responsibilities.any? %>
+    <ul class="mt-4 divide-y divide-gray-200 border-t border-gray-200">
+      <% responsibilities.each do |responsibility| %>
+        <% user = responsibility.user %>
+        <li id="<%= dom_id(responsibility) %>" class="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="wrap-anywhere min-w-0 text-sm">
+            <p class="text-base font-semibold text-ink"><%= user.name %></p>
+            <p class="text-gray-600"><%= user.email_address %></p>
+            <% unless responsibility.active? %>
+              <p class="mt-1 font-medium text-amber-800"><%= t("admin.campi.spaces.responsibilities.inactive") %></p>
+            <% end %>
+          </div>
+          <% unless space.subspace? %>
+            <% last_active = responsibility.active? && active_count == 1 %>
+            <%= button_to t("admin.campi.spaces.responsibilities.remove"), admin_campus_space_responsibility_path(campus, space, responsibility), method: :delete,
+                          class: "btn btn-md w-full border border-red-700 text-red-700 hover:bg-red-50", form_class: "shrink-0",
+                          aria: { label: t("admin.campi.spaces.responsibilities.remove_user", name: user.name) },
+                          form: { data: { turbo_confirm: t("admin.campi.spaces.responsibilities.confirm_removal.#{last_active ? "last" : "other"}", name: user.name) } } %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

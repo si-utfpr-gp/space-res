@@ -42,6 +42,7 @@ Rails.application.routes.draw do
             resource :unavailability, only: [ :new, :create, :edit, :update, :destroy ]
             resource :deactivation, only: [ :create, :destroy ]
             resources :subspaces, only: [ :new, :create ]
+            resources :responsibilities, only: [ :new, :create, :destroy ]
           end
         end
       end

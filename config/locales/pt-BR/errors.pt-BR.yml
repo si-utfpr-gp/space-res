@@ -48,6 +48,8 @@ pt-BR:
               required: Selecione o campus.
             base:
               parent_deactivated: O ambiente está desativado. Reative-o antes de adicionar subambientes.
+              no_responsible_chosen: Selecione ao menos uma pessoa.
+              responsible_without_role: "%{name} não tem mais o perfil de responsável. Ninguém foi vinculado."
               parent_is_subspace: Um subambiente não pode ser dividido.
             category:
               inclusion: Selecione a categoria.
@@ -80,6 +82,12 @@ pt-BR:
             unavailability_reason:
               blank: Informe o motivo da indisponibilidade.
               too_long: O motivo deve ter no máximo %{count} caracteres.
+        space_responsibility:
+          attributes:
+            user:
+              without_role: Esta pessoa não tem o perfil de responsável.
+            space:
+              subspace: Os responsáveis são os do ambiente, não os do subambiente.
         user:
           attributes:
             institutional_link:

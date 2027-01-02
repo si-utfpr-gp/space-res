@@ -1,0 +1,51 @@
+<%# locals: (campus:, space:, users:, chosen_ids:) %>
+<% linked_ids = space.responsibilities.pluck(:user_id) %>
+<%= form_with scope: :responsibility, url: admin_campus_space_responsibilities_path(campus, space), id: "new_responsibility", class: "mt-4",
+              data: { controller: "admin--user-picker", action: "click@window->admin--user-picker#closeOutside",
+                      admin__user_picker_limit_value: 10,
+                      admin__user_picker_prompt_value: t("admin.campi.spaces.responsibilities.new.choose_users"),
+                      admin__user_picker_more_value: t("admin.campi.spaces.responsibilities.new.more") } do |f| %>
+  <% space.errors[:base].each do |message| %>
+    <p class="mb-3 text-sm text-red-600" role="alert"><%= message %></p>
+  <% end %>
+  <input type="hidden" name="responsibility[user_ids][]" value="" autocomplete="off">
+
+  <span id="users_label" class="mb-1 block text-sm font-medium text-gray-700"><%= t("admin.campi.spaces.responsibilities.new.users") %></span>
+  <%# The list opens in the flow of the page: over it, the modal would cut it. %>
+  <details class="group rounded-md border border-gray-500 bg-white" data-admin--user-picker-target="select"
+           data-action="toggle->admin--user-picker#opened keydown.esc->admin--user-picker#closeList">
+    <summary aria-labelledby="users_label users_chosen"
+             class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-md px-3 py-2 text-base text-ink focus:outline-2 focus:outline-primary [&::-webkit-details-marker]:hidden">
+      <span id="users_chosen" data-admin--user-picker-target="chosen" class="wrap-anywhere min-w-0"><%= t("admin.campi.spaces.responsibilities.new.choose_users") %></span>
+      <%= icon(:chevron_down, class: "h-4 w-4 shrink-0 group-open:rotate-180") %>
+    </summary>
+
+    <div class="border-t border-gray-300 p-2">
+      <%# The search only filters the list: it has no name, so it is not sent, and Enter does not send the form. %>
+      <input type="search" autocomplete="off" aria-label="<%= t("admin.campi.spaces.responsibilities.new.search") %>" placeholder="<%= t("admin.campi.spaces.responsibilities.new.search") %>"
+             class="min-h-11 w-full rounded-md border border-gray-500 px-3 text-base text-ink focus:border-primary focus:ring-primary"
+             data-admin--user-picker-target="query" data-action="input->admin--user-picker#filter keydown.enter->admin--user-picker#filter:prevent">
+    </div>
+    <ul aria-labelledby="users_label" class="max-h-60 divide-y divide-gray-200 overflow-y-auto overscroll-contain border-t border-gray-200">
+      <% users.each do |user| %>
+        <%# Already linked: checked and locked, since unlinking asks for a confirmation on the page of the space. %>
+        <% linked = linked_ids.include?(user.id) %>
+        <li data-admin--user-picker-target="option" data-name="<%= user.name %>">
+          <label class="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 hover:bg-primary/10 has-checked:bg-primary/10 has-disabled:cursor-default">
+            <input type="checkbox" name="responsibility[user_ids][]" value="<%= user.id %>" <%= "checked" if linked || chosen_ids.include?(user.id) %> <%= "disabled" if linked %>
+                   class="h-5 w-5 shrink-0 rounded border-gray-500 text-primary focus:ring-primary disabled:opacity-60" data-action="admin--user-picker#summarize">
+            <span class="wrap-anywhere min-w-0 text-sm">
+              <span class="block font-medium text-ink"><%= user.name %></span>
+              <span class="block text-gray-600"><%= user.email_address %></span>
+              <% if linked %>
+                <span class="block font-medium text-primary-hover"><%= t("admin.campi.spaces.responsibilities.new.already_linked") %></span>
+              <% end %>
+            </span>
+          </label>
+        </li>
+      <% end %>
+      <li data-admin--user-picker-target="empty" hidden class="p-3 text-sm text-gray-600"><%= t("admin.campi.spaces.responsibilities.new.not_found") %></li>
+      <li data-admin--user-picker-target="more" hidden class="p-3 text-sm text-gray-600"></li>
+    </ul>
+  </details>
+<% end %>

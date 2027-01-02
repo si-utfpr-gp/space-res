@@ -84,6 +84,10 @@ pt-BR:
         requires_approval: A reserva precisa de aprovação
         status: Situação
         unavailability_reason: Motivo
+      space_responsibility:
+        user: Pessoa
+        user_id: Pessoa
+        space: Ambiente
       usage_term:
         <<: *defaults
         title: Título
