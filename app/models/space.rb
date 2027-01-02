@@ -118,6 +118,21 @@ class Space < ApplicationRecord
     (first...first + quantity).map { |number| "#{name} #{number}" }
   end
 
+  # Who reviews the requests of the space (RN08): linked to it, or to the space it is part of, and with a
+  # role that reviews requests. Without anyone, the administrators review them.
+  def active_responsibles
+    main_space.responsibles.reviewers
+  end
+
+  # A space with subspaces is not deleted, and keeps its responsible users.
+  def destroy_with_responsibilities(author:)
+    transaction do
+      responsibilities.each { |responsibility| responsibility.unlink(author: author) }
+      responsibilities.reset
+      destroy || raise(ActiveRecord::Rollback)
+    end
+  end
+
   def audit_label
     parent ? "#{parent.name} / #{name}" : name
   end

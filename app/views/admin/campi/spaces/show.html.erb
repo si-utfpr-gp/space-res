@@ -20,5 +20,6 @@
   </div>
 
   <%= render "details", space: @space %>
+  <%= render "responsibilities", campus: @campus, space: @space %>
   <%= render "subspaces", campus: @campus, space: @space unless @space.subspace? %>
 </div>

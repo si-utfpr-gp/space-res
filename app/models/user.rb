@@ -21,6 +21,9 @@ class User < ApplicationRecord
 
   scope :ordered_by_name, -> { order(:name) }
 
+  # The users for whom reviews_requests? is true.
+  scope :reviewers, -> { where(role: %w[ responsible admin ]) }
+
   # Responsible users review the requests of their spaces; administrators, those of any space.
   def reviews_requests?
     responsible? || admin?

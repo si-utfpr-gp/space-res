@@ -80,6 +80,14 @@ pt-BR:
             unavailability_reason:
               blank: Informe o motivo da indisponibilidade.
               too_long: O motivo deve ter no máximo %{count} caracteres.
+        space_responsibility:
+          attributes:
+            user:
+              required: Selecione uma pessoa.
+              taken: Esta pessoa já é responsável pelo ambiente.
+              without_role: Esta pessoa não tem o perfil de responsável.
+            space:
+              subspace: Os responsáveis são os do ambiente, não os do subambiente.
         user:
           attributes:
             institutional_link:
