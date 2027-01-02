@@ -68,7 +68,7 @@
     }
 
     .btn-secondary {
-        @apply bg-secondary text-dark hover:bg-secondary-hover focus:ring-secondary/40;
+        @apply bg-secondary text-ink hover:bg-secondary-hover focus:ring-secondary/40;
     }
 
     .btn-outline {
