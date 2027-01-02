@@ -1,7 +1,7 @@
 <%# locals: (user:) %>
 <% department_name = Admin::UserPresenter.new(user).department_name %>
 <tr id="<%= dom_id(user) %>">
-  <td class="px-4 py-3">
+  <td class="px-3 sm:px-4 py-3">
     <div class="flex flex-wrap items-center gap-2">
       <span class="break-words font-medium"><%= user.name %></span>
       <% unless user.user? %>
@@ -12,7 +12,7 @@
     <p class="mt-1 break-words sm:hidden"><%= department_name %></p>
   </td>
   <td class="hidden break-words px-4 py-3 sm:table-cell"><%= department_name %></td>
-  <td class="px-4 py-3">
+  <td class="px-3 sm:px-4 py-3">
     <div class="flex items-center justify-end">
       <%= link_to edit_admin_user_path(user), title: t("actions.edit"),
                   class: "btn btn-md btn-outline min-w-11 px-3 no-underline sm:px-4" do %>

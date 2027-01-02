@@ -35,7 +35,7 @@ class NewReservationOnPhoneTest < ApplicationSystemTestCase
       layout = page.evaluate_script(<<~JS)
         (() => {
           const main = document.querySelector("main")
-          const card = main.querySelector(":scope > header + div")
+          const card = main.querySelector(":scope > div")
           const mainLeft = main.getBoundingClientRect().left
           const cardRect = card.getBoundingClientRect()
 

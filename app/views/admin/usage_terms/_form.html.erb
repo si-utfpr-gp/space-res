@@ -1,5 +1,5 @@
 <%# locals: (usage_term:, cancel_path:) %>
-<%= form_with model: [ :admin, usage_term ], class: "rounded-xl border border-gray-200 bg-white p-4 sm:p-6" do |f| %>
+<%= form_with model: [ :admin, usage_term ] do |f| %>
   <%= f.input :title, autofocus: true, placeholder: true %>
   <%= f.input :content, type: :rich_textarea, class: "min-h-64", placeholder: t("helpers.placeholder.usage_term.content") %>
 

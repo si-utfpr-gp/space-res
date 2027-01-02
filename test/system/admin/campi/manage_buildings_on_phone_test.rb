@@ -65,7 +65,7 @@ class ManageBuildingsOnPhoneTest < ApplicationSystemTestCase
     building = create(:building, campus: @campus, name: "Bloco C")
     12.times { create(:space, :deactivated, campus: @campus, building: building) }
     visit admin_campus_buildings_path(@campus)
-    assert_equal page.evaluate_script("window.innerWidth"), page.evaluate_script("document.documentElement.scrollWidth")
+    assert_equal page.evaluate_script("document.documentElement.clientWidth"), page.evaluate_script("document.documentElement.scrollWidth")
 
     click_on "Excluir"
     within("dialog") do

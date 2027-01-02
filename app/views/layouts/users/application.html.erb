@@ -16,11 +16,14 @@
       <%= render "layouts/users/partials/sidebar" %>
 
       <main data-ui--sidebar-target="content" class="min-w-0 flex-1 overflow-x-clip px-3 py-6 md:p-6 lg:p-10">
-        <%= render Page::HeaderComponent.new(title: content_for(:head_title),
-                                             subtitle: content_for(:head_subtitle),
-                                             breadcrumbs: breadcrumbs) %>
+        <%# The only card of the page: what is inside is separated by lines, not by other cards. %>
+        <div class="rounded-xl border border-gray-300 bg-white p-3 sm:p-4 md:p-6">
+          <%= render Page::HeaderComponent.new(title: content_for(:head_title),
+                                               subtitle: content_for(:head_subtitle),
+                                               breadcrumbs: breadcrumbs) %>
 
-        <%= yield %>
+          <%= yield %>
+        </div>
       </main>
     </div>
 
